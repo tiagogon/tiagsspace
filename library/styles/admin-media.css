@@ -393,23 +393,38 @@ body.wp-admin.dark-mode .media-modal .wp-core-ui .attachments-browser .attachmen
 }
 
 /* The post's featured image: a small badge in the cell's corner (the word
-   comes from the attribute, set by media-toolbar.js from tiagsspaceFeatured). */
-.wp-core-ui .media-modal .attachments-browser .attachment[data-featured] .attachment-preview::before {
+   comes from the <li>'s data-featured, set by media-toolbar.js from
+   tiagsspaceFeatured). It is the <li>'s own ::after — the theme's
+   `content: none` above is outranked by the attribute selector — because:
+   - attr() reads the pseudo-element's own element, so on .attachment-preview
+     it came out empty;
+   - .attachment-preview::before is core's padding-top:100% spacer that gives
+     the cell its height; taking it over collapsed the cell to 0 and the
+     featured image vanished from the grid.
+   Core's aria-label band (`.attachment:not(:has(.filename))::after`) also
+   styles this pseudo-element, so its width, shadow and weight are reset.
+   The <li> has 8px padding, hence 14px = 6px inside the image cell. */
+.wp-core-ui .media-modal .attachments-browser .attachment[data-featured]::after {
 	content: attr(data-featured);
 	position: absolute;
-	left: 6px;
-	bottom: 6px;
+	left: 14px;
+	bottom: 14px;
+	width: auto;
+	max-height: none;
 	z-index: 2;
 	padding: 3px 6px;
 	border-radius: 3px;
 	background: #1d2327;
 	color: #fff;
+	box-shadow: none;
 	font-size: 11px;
+	font-weight: 400;
 	line-height: 1.2;
+	text-align: left;
 	pointer-events: none;
 }
-body.dark-mode .media-modal .wp-core-ui .attachments-browser .attachment[data-featured] .attachment-preview::before,
-body.dark-mode.wp-core-ui .media-modal .attachments-browser .attachment[data-featured] .attachment-preview::before {
+body.dark-mode .media-modal .wp-core-ui .attachments-browser .attachment[data-featured]::after,
+body.dark-mode.wp-core-ui .media-modal .attachments-browser .attachment[data-featured]::after {
 	background: var(--dm-text-primary, #eceff4);
 	color: #2e3440;
 }
