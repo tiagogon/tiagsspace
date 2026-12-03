@@ -1161,7 +1161,7 @@
    "slug": "algarve",
    "parent": 0,
    "count": 2,
-   "url": "https://tiags.space/in/algarve/"
+   "url": "https://tiags.space/place/algarve/"
   },
   {
    "id": 122,
@@ -1169,7 +1169,7 @@
    "slug": "amsterdam",
    "parent": 0,
    "count": 3,
-   "url": "https://tiags.space/in/amsterdam/"
+   "url": "https://tiags.space/place/amsterdam/"
   },
   {
    "id": 395,
@@ -1177,7 +1177,7 @@
    "slug": "arctic",
    "parent": 0,
    "count": 1,
-   "url": "https://tiags.space/in/arctic/"
+   "url": "https://tiags.space/place/arctic/"
   },
   {
    "id": 372,
@@ -1185,7 +1185,7 @@
    "slug": "auschwitz-birkenau",
    "parent": 0,
    "count": 1,
-   "url": "https://tiags.space/in/auschwitz-birkenau/"
+   "url": "https://tiags.space/place/auschwitz-birkenau/"
   },
   {
    "id": 371,
@@ -1193,7 +1193,7 @@
    "slug": "baalbek",
    "parent": 0,
    "count": 1,
-   "url": "https://tiags.space/in/baalbek/"
+   "url": "https://tiags.space/place/baalbek/"
   },
   {
    "id": 203,
@@ -1201,7 +1201,7 @@
    "slug": "baltic",
    "parent": 0,
    "count": 1,
-   "url": "https://tiags.space/in/baltic/"
+   "url": "https://tiags.space/place/baltic/"
   },
   {
    "id": 337,
@@ -1209,7 +1209,7 @@
    "slug": "barcelona",
    "parent": 0,
    "count": 1,
-   "url": "https://tiags.space/in/barcelona/"
+   "url": "https://tiags.space/place/barcelona/"
   },
   {
    "id": 352,
@@ -1217,7 +1217,7 @@
    "slug": "beirut",
    "parent": 0,
    "count": 3,
-   "url": "https://tiags.space/in/beirut/"
+   "url": "https://tiags.space/place/beirut/"
   },
   {
    "id": 126,
@@ -1225,7 +1225,7 @@
    "slug": "berlin",
    "parent": 0,
    "count": 591,
-   "url": "https://tiags.space/in/berlin/"
+   "url": "https://tiags.space/place/berlin/"
   },
   {
    "id": 343,
@@ -1233,7 +1233,7 @@
    "slug": "bologna",
    "parent": 0,
    "count": 1,
-   "url": "https://tiags.space/in/bologna/"
+   "url": "https://tiags.space/place/bologna/"
   },
   {
    "id": 362,
@@ -1241,7 +1241,7 @@
    "slug": "bosnia",
    "parent": 0,
    "count": 2,
-   "url": "https://tiags.space/in/bosnia/"
+   "url": "https://tiags.space/place/bosnia/"
   },
   {
    "id": 293,
@@ -1249,7 +1249,7 @@
    "slug": "cacinheira",
    "parent": 0,
    "count": 36,
-   "url": "https://tiags.space/in/cacinheira/"
+   "url": "https://tiags.space/place/cacinheira/"
   },
   {
    "id": 330,
@@ -1257,7 +1257,7 @@
    "slug": "cadaques",
    "parent": 0,
    "count": 2,
-   "url": "https://tiags.space/in/cadaques/"
+   "url": "https://tiags.space/place/cadaques/"
   },
   {
    "id": 404,
@@ -1265,7 +1265,7 @@
    "slug": "casal-dos-bernardos",
    "parent": 0,
    "count": 1,
-   "url": "https://tiags.space/in/casal-dos-bernardos/"
+   "url": "https://tiags.space/place/casal-dos-bernardos/"
   },
   {
    "id": 391,
@@ -1273,7 +1273,7 @@
    "slug": "caucasus",
    "parent": 0,
    "count": 3,
-   "url": "https://tiags.space/in/caucasus/"
+   "url": "https://tiags.space/place/caucasus/"
   },
   {
    "id": 328,
@@ -1281,7 +1281,7 @@
    "slug": "copenhagen",
    "parent": 0,
    "count": 2,
-   "url": "https://tiags.space/in/copenhagen/"
+   "url": "https://tiags.space/place/copenhagen/"
   },
   {
    "id": 211,
@@ -1289,7 +1289,7 @@
    "slug": "costa-alentejana",
    "parent": 0,
    "count": 1,
-   "url": "https://tiags.space/in/costa-alentejana/"
+   "url": "https://tiags.space/place/costa-alentejana/"
   },
   {
    "id": 361,
@@ -1297,7 +1297,7 @@
    "slug": "croatia",
    "parent": 0,
    "count": 1,
-   "url": "https://tiags.space/in/croatia/"
+   "url": "https://tiags.space/place/croatia/"
   },
   {
    "id": 334,
@@ -1305,7 +1305,7 @@
    "slug": "dead-sea",
    "parent": 0,
    "count": 2,
-   "url": "https://tiags.space/in/dead-sea/"
+   "url": "https://tiags.space/place/dead-sea/"
   },
   {
    "id": 288,
@@ -1313,7 +1313,7 @@
    "slug": "denmark",
    "parent": 0,
    "count": 4,
-   "url": "https://tiags.space/in/denmark/"
+   "url": "https://tiags.space/place/denmark/"
   },
   {
    "id": 397,
@@ -1321,7 +1321,7 @@
    "slug": "desierto-de-tabernas",
    "parent": 0,
    "count": 2,
-   "url": "https://tiags.space/in/desierto-de-tabernas/"
+   "url": "https://tiags.space/place/desierto-de-tabernas/"
   },
   {
    "id": 177,
@@ -1329,7 +1329,7 @@
    "slug": "erlangen",
    "parent": 0,
    "count": 1,
-   "url": "https://tiags.space/in/erlangen/"
+   "url": "https://tiags.space/place/erlangen/"
   },
   {
    "id": 374,
@@ -1337,7 +1337,7 @@
    "slug": "estrela",
    "parent": 0,
    "count": 1,
-   "url": "https://tiags.space/in/estrela/"
+   "url": "https://tiags.space/place/estrela/"
   },
   {
    "id": 318,
@@ -1345,7 +1345,7 @@
    "slug": "favacal",
    "parent": 0,
    "count": 54,
-   "url": "https://tiags.space/in/favacal/"
+   "url": "https://tiags.space/place/favacal/"
   },
   {
    "id": 333,
@@ -1353,7 +1353,7 @@
    "slug": "haifa",
    "parent": 0,
    "count": 1,
-   "url": "https://tiags.space/in/haifa/"
+   "url": "https://tiags.space/place/haifa/"
   },
   {
    "id": 137,
@@ -1361,7 +1361,7 @@
    "slug": "hamburg",
    "parent": 0,
    "count": 8,
-   "url": "https://tiags.space/in/hamburg/"
+   "url": "https://tiags.space/place/hamburg/"
   },
   {
    "id": 376,
@@ -1369,7 +1369,7 @@
    "slug": "heidelberg",
    "parent": 0,
    "count": 1,
-   "url": "https://tiags.space/in/heidelberg/"
+   "url": "https://tiags.space/place/heidelberg/"
   },
   {
    "id": 367,
@@ -1377,7 +1377,7 @@
    "slug": "helsinki",
    "parent": 0,
    "count": 16,
-   "url": "https://tiags.space/in/helsinki/"
+   "url": "https://tiags.space/place/helsinki/"
   },
   {
    "id": 223,
@@ -1385,7 +1385,7 @@
    "slug": "iran",
    "parent": 0,
    "count": 1,
-   "url": "https://tiags.space/in/iran/"
+   "url": "https://tiags.space/place/iran/"
   },
   {
    "id": 327,
@@ -1393,7 +1393,7 @@
    "slug": "israel",
    "parent": 0,
    "count": 1,
-   "url": "https://tiags.space/in/israel/"
+   "url": "https://tiags.space/place/israel/"
   },
   {
    "id": 382,
@@ -1401,7 +1401,7 @@
    "slug": "kassel",
    "parent": 0,
    "count": 1,
-   "url": "https://tiags.space/in/kassel/"
+   "url": "https://tiags.space/place/kassel/"
   },
   {
    "id": 373,
@@ -1409,7 +1409,7 @@
    "slug": "krakow",
    "parent": 0,
    "count": 1,
-   "url": "https://tiags.space/in/krakow/"
+   "url": "https://tiags.space/place/krakow/"
   },
   {
    "id": 394,
@@ -1417,7 +1417,7 @@
    "slug": "lapland",
    "parent": 0,
    "count": 2,
-   "url": "https://tiags.space/in/lapland/"
+   "url": "https://tiags.space/place/lapland/"
   },
   {
    "id": 198,
@@ -1425,7 +1425,7 @@
    "slug": "lausanne",
    "parent": 0,
    "count": 7,
-   "url": "https://tiags.space/in/lausanne/"
+   "url": "https://tiags.space/place/lausanne/"
   },
   {
    "id": 196,
@@ -1433,7 +1433,7 @@
    "slug": "leipzig",
    "parent": 0,
    "count": 1,
-   "url": "https://tiags.space/in/leipzig/"
+   "url": "https://tiags.space/place/leipzig/"
   },
   {
    "id": 176,
@@ -1441,7 +1441,7 @@
    "slug": "lisbon",
    "parent": 0,
    "count": 88,
-   "url": "https://tiags.space/in/lisbon/"
+   "url": "https://tiags.space/place/lisbon/"
   },
   {
    "id": 407,
@@ -1449,7 +1449,7 @@
    "slug": "ljubljana",
    "parent": 0,
    "count": 1,
-   "url": "https://tiags.space/in/ljubljana/"
+   "url": "https://tiags.space/place/ljubljana/"
   },
   {
    "id": 319,
@@ -1457,7 +1457,7 @@
    "slug": "london",
    "parent": 0,
    "count": 3,
-   "url": "https://tiags.space/in/london/"
+   "url": "https://tiags.space/place/london/"
   },
   {
    "id": 379,
@@ -1465,7 +1465,7 @@
    "slug": "madrid",
    "parent": 0,
    "count": 1,
-   "url": "https://tiags.space/in/madrid/"
+   "url": "https://tiags.space/place/madrid/"
   },
   {
    "id": 378,
@@ -1473,7 +1473,7 @@
    "slug": "magdeburg",
    "parent": 0,
    "count": 1,
-   "url": "https://tiags.space/in/magdeburg/"
+   "url": "https://tiags.space/place/magdeburg/"
   },
   {
    "id": 369,
@@ -1481,7 +1481,7 @@
    "slug": "majorca",
    "parent": 0,
    "count": 1,
-   "url": "https://tiags.space/in/majorca/"
+   "url": "https://tiags.space/place/majorca/"
   },
   {
    "id": 360,
@@ -1489,7 +1489,7 @@
    "slug": "mallorca",
    "parent": 0,
    "count": 1,
-   "url": "https://tiags.space/in/mallorca/"
+   "url": "https://tiags.space/place/mallorca/"
   },
   {
    "id": 195,
@@ -1497,7 +1497,7 @@
    "slug": "marrakech",
    "parent": 0,
    "count": 1,
-   "url": "https://tiags.space/in/marrakech/"
+   "url": "https://tiags.space/place/marrakech/"
   },
   {
    "id": 317,
@@ -1505,7 +1505,7 @@
    "slug": "milano",
    "parent": 0,
    "count": 8,
-   "url": "https://tiags.space/in/milano/"
+   "url": "https://tiags.space/place/milano/"
   },
   {
    "id": 381,
@@ -1513,7 +1513,7 @@
    "slug": "moita-da-vide",
    "parent": 0,
    "count": 12,
-   "url": "https://tiags.space/in/moita-da-vide/"
+   "url": "https://tiags.space/place/moita-da-vide/"
   },
   {
    "id": 332,
@@ -1521,7 +1521,7 @@
    "slug": "nablus",
    "parent": 0,
    "count": 1,
-   "url": "https://tiags.space/in/nablus/"
+   "url": "https://tiags.space/place/nablus/"
   },
   {
    "id": 323,
@@ -1529,7 +1529,7 @@
    "slug": "napoli",
    "parent": 0,
    "count": 1,
-   "url": "https://tiags.space/in/napoli/"
+   "url": "https://tiags.space/place/napoli/"
   },
   {
    "id": 151,
@@ -1537,7 +1537,7 @@
    "slug": "oslo",
    "parent": 0,
    "count": 6,
-   "url": "https://tiags.space/in/oslo/"
+   "url": "https://tiags.space/place/oslo/"
   },
   {
    "id": 375,
@@ -1545,7 +1545,7 @@
    "slug": "ourem",
    "parent": 0,
    "count": 8,
-   "url": "https://tiags.space/in/ourem/"
+   "url": "https://tiags.space/place/ourem/"
   },
   {
    "id": 326,
@@ -1553,7 +1553,7 @@
    "slug": "palestine",
    "parent": 0,
    "count": 1,
-   "url": "https://tiags.space/in/palestine/"
+   "url": "https://tiags.space/place/palestine/"
   },
   {
    "id": 153,
@@ -1561,7 +1561,7 @@
    "slug": "paris",
    "parent": 0,
    "count": 2,
-   "url": "https://tiags.space/in/paris/"
+   "url": "https://tiags.space/place/paris/"
   },
   {
    "id": 403,
@@ -1569,7 +1569,7 @@
    "slug": "picos-de-europa",
    "parent": 0,
    "count": 1,
-   "url": "https://tiags.space/in/picos-de-europa/"
+   "url": "https://tiags.space/place/picos-de-europa/"
   },
   {
    "id": 212,
@@ -1577,7 +1577,7 @@
    "slug": "poland",
    "parent": 0,
    "count": 1,
-   "url": "https://tiags.space/in/poland/"
+   "url": "https://tiags.space/place/poland/"
   },
   {
    "id": 324,
@@ -1585,7 +1585,7 @@
    "slug": "pompei",
    "parent": 0,
    "count": 1,
-   "url": "https://tiags.space/in/pompei/"
+   "url": "https://tiags.space/place/pompei/"
   },
   {
    "id": 219,
@@ -1593,7 +1593,7 @@
    "slug": "porto",
    "parent": 0,
    "count": 1,
-   "url": "https://tiags.space/in/porto/"
+   "url": "https://tiags.space/place/porto/"
   },
   {
    "id": 220,
@@ -1601,7 +1601,7 @@
    "slug": "portugal",
    "parent": 0,
    "count": 6,
-   "url": "https://tiags.space/in/portugal/"
+   "url": "https://tiags.space/place/portugal/"
   },
   {
    "id": 199,
@@ -1609,7 +1609,7 @@
    "slug": "prague",
    "parent": 0,
    "count": 2,
-   "url": "https://tiags.space/in/prague/"
+   "url": "https://tiags.space/place/prague/"
   },
   {
    "id": 331,
@@ -1617,7 +1617,7 @@
    "slug": "puglia",
    "parent": 0,
    "count": 1,
-   "url": "https://tiags.space/in/puglia/"
+   "url": "https://tiags.space/place/puglia/"
   },
   {
    "id": 312,
@@ -1625,7 +1625,7 @@
    "slug": "rome",
    "parent": 0,
    "count": 2,
-   "url": "https://tiags.space/in/rome/"
+   "url": "https://tiags.space/place/rome/"
   },
   {
    "id": 400,
@@ -1633,7 +1633,7 @@
    "slug": "saechsische-schweiz",
    "parent": 0,
    "count": 2,
-   "url": "https://tiags.space/in/saechsische-schweiz/"
+   "url": "https://tiags.space/place/saechsische-schweiz/"
   },
   {
    "id": 364,
@@ -1641,7 +1641,7 @@
    "slug": "santarem",
    "parent": 0,
    "count": 1,
-   "url": "https://tiags.space/in/santarem/"
+   "url": "https://tiags.space/place/santarem/"
   },
   {
    "id": 291,
@@ -1649,7 +1649,7 @@
    "slug": "screen",
    "parent": 0,
    "count": 23,
-   "url": "https://tiags.space/in/screen/"
+   "url": "https://tiags.space/place/screen/"
   },
   {
    "id": 370,
@@ -1657,7 +1657,7 @@
    "slug": "stechlinsee",
    "parent": 0,
    "count": 8,
-   "url": "https://tiags.space/in/stechlinsee/"
+   "url": "https://tiags.space/place/stechlinsee/"
   },
   {
    "id": 162,
@@ -1665,7 +1665,7 @@
    "slug": "stockholm",
    "parent": 0,
    "count": 23,
-   "url": "https://tiags.space/in/stockholm/"
+   "url": "https://tiags.space/place/stockholm/"
   },
   {
    "id": 329,
@@ -1673,7 +1673,7 @@
    "slug": "strasbourg",
    "parent": 0,
    "count": 1,
-   "url": "https://tiags.space/in/strasbourg/"
+   "url": "https://tiags.space/place/strasbourg/"
   },
   {
    "id": 355,
@@ -1681,7 +1681,7 @@
    "slug": "swana",
    "parent": 0,
    "count": 1,
-   "url": "https://tiags.space/in/swana/"
+   "url": "https://tiags.space/place/swana/"
   },
   {
    "id": 386,
@@ -1689,7 +1689,7 @@
    "slug": "tbilisi",
    "parent": 0,
    "count": 3,
-   "url": "https://tiags.space/in/tbilisi/"
+   "url": "https://tiags.space/place/tbilisi/"
   },
   {
    "id": 377,
@@ -1697,7 +1697,7 @@
    "slug": "vale-furado",
    "parent": 0,
    "count": 2,
-   "url": "https://tiags.space/in/vale-furado/"
+   "url": "https://tiags.space/place/vale-furado/"
   },
   {
    "id": 392,
@@ -1705,7 +1705,7 @@
    "slug": "vardzia",
    "parent": 0,
    "count": 1,
-   "url": "https://tiags.space/in/vardzia/"
+   "url": "https://tiags.space/place/vardzia/"
   },
   {
    "id": 342,
@@ -1713,7 +1713,7 @@
    "slug": "venezia",
    "parent": 0,
    "count": 2,
-   "url": "https://tiags.space/in/venezia/"
+   "url": "https://tiags.space/place/venezia/"
   },
   {
    "id": 341,
@@ -1721,7 +1721,7 @@
    "slug": "verona",
    "parent": 0,
    "count": 1,
-   "url": "https://tiags.space/in/verona/"
+   "url": "https://tiags.space/place/verona/"
   },
   {
    "id": 322,
@@ -1729,7 +1729,7 @@
    "slug": "vienna",
    "parent": 0,
    "count": 3,
-   "url": "https://tiags.space/in/vienna/"
+   "url": "https://tiags.space/place/vienna/"
   },
   {
    "id": 388,
@@ -1737,7 +1737,7 @@
    "slug": "yerevan",
    "parent": 0,
    "count": 1,
-   "url": "https://tiags.space/in/yerevan/"
+   "url": "https://tiags.space/place/yerevan/"
   },
   {
    "id": 316,
@@ -1745,7 +1745,7 @@
    "slug": "zurich",
    "parent": 0,
    "count": 1,
-   "url": "https://tiags.space/in/zurich/"
+   "url": "https://tiags.space/place/zurich/"
   }
  ],
  "medium": [
