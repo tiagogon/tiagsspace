@@ -56,6 +56,7 @@ function tiagsspace_redirect_rules() {
 		array( 'type' => 'prefix', 'from' => '/cityburns',       'to' => '/cidade',            'note' => 'City Series renamed Cidade Series, Nov 2026' ),
 		array( 'type' => 'prefix', 'from' => '/sidewalk',        'to' => '/log',               'note' => 'Sidewalk became the Log' ),
 		array( 'type' => 'prefix', 'from' => '/branch',          'to' => '/log-branch',        'note' => 'old taxonomy base' ),
+		array( 'type' => 'prefix', 'from' => '/in',              'to' => '/place',             'note' => 'places taxonomy base, Dec 2026' ),
 	);
 }
 

@@ -159,7 +159,7 @@ The theme uses several custom post types: `hyper`, `strings`, `4k-lento`, `films
 **`cidade` was `cityburns` until Nov 2026** ("City Series", `/cityburns/`). `library/migrate-cidade.php` moved the data (`wp tiagsspace cidade-migrate`, locally `bin/cidade-migrate.php`; one run per environment, idempotent). Never search-replace the string `cityburns` in the database: it is also the database name, the stored home/siteurl, 2,000+ attachment file names (`cityburns_com_*`), guids and external URLs. The 62 Urbanoid posts restored in Nov 2026 (58 Cidade, 4 Dusk) carry tag `u` and meta `_urbanoid_old_id` / `_urbanoid_old_slug` / `_urbanoid_old_url`; their tooling and slug map live in `~/Desktop/Claude Research Projects/Urbanoide Recovery/`.
 
 ## Custom Taxonomies
-The theme uses custom taxonomies: `log-branch`, `medium`, `from` (time/dating), and `places`.
+The theme uses custom taxonomies: `log-branch`, `medium`, `from` (time/dating), and `places`. `places` lives at `/place/<term>/` (was `/in/` until Dec 2026; the old base redirects through `library/redirects.php`, and `tiagsspace_places_base_upgrade()` flushed the rewrite rules and Yoast's stored term permalinks once per environment).
 
 ## ACF (Advanced Custom Fields)
 The theme uses ACF for custom fields. For example, `get_field('is_archived', $term)` is used on `log-branch` taxonomy terms to distinguish active vs. archived log branches.

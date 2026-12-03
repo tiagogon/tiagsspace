@@ -39,7 +39,7 @@ PATHS=(
   "/films/"                                      # archive word "Film"
   "/log/"                                        # listing with <h2> titles
   "/log-branch/blwww/"                           # log-branch listing
-  "/in/algarve/"                                 # place
+  "/place/algarve/"                                 # place
   "/medium/photography/analog/35-mm-film/"       # medium
   "/from/2007/"                                  # year
   "/tag/beach/"                                  # tag (grid, no #over-text today)

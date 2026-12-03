@@ -31,7 +31,7 @@ function places_taxonomy() {
     'labels'                     => $labels,
     'hierarchical'               => false,
     'rewrite'                    => array(
-                                    'slug' => 'in'),
+                                    'slug' => 'place'),
     'public'                     => true,
     'show_ui'                    => true,
     'show_admin_column'          => true,
@@ -42,6 +42,22 @@ function places_taxonomy() {
   register_taxonomy( 'places', array( 'post', 'featuring', 'dusk', 'hyper', 'strings', 'log', 'films', 'cidade', 'campo', '4k-lento'), $args );
 }
 add_action( 'init', 'places_taxonomy', 0 );
+
+
+// Once per environment after the places base changed (/in/ → /place/): rebuild the
+// rewrite rules, and have Yoast forget its stored term permalinks (canonical and
+// og:url), which it does not do by itself for a custom taxonomy.
+function tiagsspace_places_base_upgrade() {
+  if ( 'place' === get_option( 'tiagsspace_places_base' ) ) {
+    return;
+  }
+  flush_rewrite_rules( false );
+  if ( function_exists( 'YoastSEO' ) ) {
+    YoastSEO()->helpers->indexable->reset_permalink_indexables( 'term', 'places' );
+  }
+  update_option( 'tiagsspace_places_base', 'place' );
+}
+add_action( 'init', 'tiagsspace_places_base_upgrade', 99 );
 
 
 function medium_taxonomy() {
