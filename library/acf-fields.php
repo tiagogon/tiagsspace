@@ -17,6 +17,7 @@
  *  3. Gallery                    — gallery layout, ordering, animation, columns
  *  4. Index thumbnail options    — video/animated thumbnails, column size
  *  5. Taxonomy Options           — is_archived flag for log-branch
+ * 5b. Place on the map           — lat / lng on places terms (the menu's Place map)
  *  6. Video Player Options       — self-host file, player config, caption colour/contrast (films/hyper)
  * 6b. Caption tracks            — WebVTT subtitles, on the .m3u8 attachment
  *  7. Video player per attachment — per-video player overrides
@@ -544,6 +545,44 @@ add_action( 'acf/include_fields', function() {
 		),
 		'location' => array(
 			array( array( 'param' => 'taxonomy', 'operator' => '==', 'value' => 'log-branch' ) ),
+		),
+		'active' => true,
+	) );
+
+	// =========================================================================
+	// 5b. Place on the map (places terms): where the menu's Place map puts its dot
+	// (library/menu/). No coordinates, no dot. Filled once per environment with
+	// `wp tiagsspace menu places-geo library/menu/test-data/places-geo.json`.
+	// =========================================================================
+	acf_add_local_field_group( array(
+		'key' => 'group_675b0a1e4c201',
+		'title' => 'Place on the map',
+		'fields' => array(
+			array(
+				'key' => 'field_675b0a1e4c202',
+				'label' => 'Latitude',
+				'name' => 'lat',
+				'type' => 'number',
+				'instructions' => 'Decimal degrees, north positive (Berlin: 52.52). Empty: no dot on the menu’s map.',
+				'min' => -90,
+				'max' => 90,
+				'step' => 'any',
+				'wrapper' => array( 'width' => '50' ),
+			),
+			array(
+				'key' => 'field_675b0a1e4c203',
+				'label' => 'Longitude',
+				'name' => 'lng',
+				'type' => 'number',
+				'instructions' => 'Decimal degrees, east positive (Berlin: 13.40).',
+				'min' => -180,
+				'max' => 180,
+				'step' => 'any',
+				'wrapper' => array( 'width' => '50' ),
+			),
+		),
+		'location' => array(
+			array( array( 'param' => 'taxonomy', 'operator' => '==', 'value' => 'places' ) ),
 		),
 		'active' => true,
 	) );

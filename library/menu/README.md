@@ -1,0 +1,140 @@
+# The menu
+
+One register with five ways in, **Series · Time · Place · Medium · Links**, the same table each time: name, years, a count, and a strip of the latest sets' pictures. Designed on `test.html` in this folder (Tiago, 28 Nov – 3 Dec 2026). That page stays the place to try a look first; the theme follows it after.
+
+**The server decides every row, the script only draws.** Which sets count, the order of the series, the two rows per year and a medium counting its kinds are all worked out in PHP (`rows.php`). `wp tiagsspace menu dump` prints exactly what a visitor will read.
+
+## Files
+
+| File | What it does |
+|---|---|
+| `menu.php` | Entry point, required from `functions.php`. It requires the rest and stores a place's coordinates. |
+| `config.php` | **Start here.** The series (which are closed), a series' name in the menu (films → "Movimento"), the Links tab, every word, and the fixed values (24 pictures a row, 112px small pictures, 12-hour cache limit). |
+| `rows.php` | The builders: `tiagsspace_menu_sets()` (every set a visitor can reach, newest first) and `tiagsspace_menu_rows( $tab, $sets )`. Data in, data out: no HTML, no cache. |
+| `data.php` | `tiagsspace_menu_build()` (now) and `tiagsspace_menu_data()` (cached): the JSON the script reads. |
+| `cache.php` | When the cache is thrown away and rebuilt (see **Cache**). |
+| `thumbs.php` | The strips' small pictures (see **Pictures**). |
+| `current.php` | `tiagsspace_menu_current()`: the tab that opens first and the row marked, for this page. |
+| `rest.php` | `GET /wp-json/tiagsspace/v1/menu`. |
+| `cli.php` | `wp tiagsspace menu dump \| rebuild \| thumbs \| places-geo`. |
+| `test.html`, `test-data/` | The design page and its data (pulled from production on 28 Nov – 3 Dec 2026). Not loaded by the theme. |
+
+The ACF group "Place on the map" (lat / lng on `places` terms) is in `library/acf-fields.php` (5b), with the theme's other groups.
+
+## The data
+
+`GET /wp-json/tiagsspace/v1/menu` answers:
+
+```
+{
+  version: 1,                 bumped when the shape changes (the script checks it)
+  hash:    "a1b2c3d4e5f6",    md5 of everything below except `built`: the ETag and the page's ?v=
+  built:   "2026-12-03T…",
+  words:   { … },             config.php, tiagsspace_menu_words()
+  tabs: {
+    series: [ row ],
+    time:   [ row ],
+    place:  [ row ],
+    medium: [ row ],
+    links:  [ { type, name, url, external } ]
+  },
+  sets: { "<post id>": { image: { src, w, h }, teaser?: { src } } }
+}
+```
+
+A row about sets:
+
+| Key | Meaning |
+|---|---|
+| `key` | Unique in its tab, also used by `current.php`: a series' post type, `log-<branch id>`, a place's or medium's term id, `d<year>` (Dated), `p<year>` (Posted), `p<year>-<month>`. |
+| `parent` | Present on rows shown by their parent's "+" (a Log branch, a month, a kind of medium). |
+| `name`, `url` | What is written and where a click on the row goes (always an archive, never a single set). |
+| `year` | Time only, on the first row of each year. |
+| `kind` | Time only: `dated`, `posted`, `month`. |
+| `from`, `to` | Series: years of the first and last published set. Place, Medium: years of the material (`from` terms). |
+| `open` | Series only: false for a closed series or an archived branch. |
+| `count` | Sets. |
+| `pictures` | Sets with a picture (the strip's total, for "+N"). |
+| `sets` | The latest pictures' post ids, at most 24. |
+| `lat`, `lng` | Place only, when the term has them. |
+
+`sets` holds only the sets some strip shows.
+
+## Rules (decided by Tiago; the design page's notes have the history)
+
+- **Visible sets only**: published, in a series (`config.php`), not flagged `hide_post_from_main_page_archives_and_feed`. This is the same rule as `tiagsspace_archive_stats()`, so the menu's counts are the archive descriptions' counts.
+- **Series**, in three groups:
+  - the open series, the one with the most recent post first;
+  - the Log, with its branches under it (open branches by latest post, archived ones last ended first);
+  - the closed series, last ended first.
+- **Time**: two rows per year, newest year first.
+  - **Dated** (`/from/2022/`): the sets whose material carries the year. A set can carry several years.
+  - **Posted** (`/2022/`): the sets that went up that year. Its "+" shows the months, newest first (`/2022/03/`).
+  - The year is written once. A kind with no set has no row.
+- **Place**: most sets first. The column heads re-sort in the browser.
+- **Medium**: the tree, most sets first at each level. A term counts its kinds' sets too ("Photography" includes the iPhone sets).
+- **Links**: the Index page first (type Pages), then About, Email, the platforms and the lists.
+
+## Cache
+
+There is one transient, `tiagsspace_menu_data`. `tiagsspace_menu_flush()` deletes it and schedules one rebuild 30 s later. WordPress refuses a duplicate single event within ten minutes, so a burst of saves gives one rebuild. The cache also expires after 12 hours, so a change every hook missed mends itself within half a day.
+
+It is flushed by:
+- the archive's own signal, the option `tiagsspace_archive_stats_salt`. It is bumped on every publish and unpublish, and by `library/move-sets.php` and the migrations, which write to the database with no save hook;
+- `set_object_terms` for `from`, `places`, `medium` and `log-branch` on a published set. This covers the editor, bulk edit, WP-CLI and plugins;
+- post meta `_thumbnail_id`, `video_thumbnail` and the hide flag on a published set (the gallery editor's "Set as featured image" changes only `_thumbnail_id`);
+- a published set's date;
+- terms of those taxonomies created, edited or deleted, and their meta `is_archived`, `lat` and `lng`;
+- `tiagsspace_attachment_file_replaced` (the black-and-white save);
+- the Index or About page's slug.
+
+**The version is the hash of the data**, not a counter. A save that changes nothing in the menu, such as editing a set's text, keeps the same hash, so browsers keep their copy.
+
+**Why not a salt in the key, as `tiagsspace_archive_stats()` uses?** That function has many entries (one per term or series) that must all go at once. The menu is one entry. A salted key would leave an orphan of about 140 KB in `wp_options` on every save.
+
+## Pictures
+
+Strips show each set's archive picture (its featured image) 56px tall. `thumbnail` (480 wide) would make one opening pull several MB. So each archive picture, and only those (about 530), gets a copy 112px tall, about 6 KB each.
+
+The copy is **not** in the attachment's `sizes`:
+- a size there slips into core's srcsets;
+- `wp media regenerate` and the black-and-white rebuild drop it.
+
+Instead it is stored as meta `_tiagsspace_menu_thumb` = `{ file, w, h }`, beside the attachment's file. It is deleted with the attachment, and deleted (then remade) when the file is replaced.
+
+Copies are made by the cron rebuild (60 at a time) and by `wp tiagsspace menu thumbs`, **never in a visitor's request**. Until a set has one, the data falls back to `thumbnail`.
+
+A set whose archive teaser is a video (`video_thumbnail`) also gets `teaser.src`, the smallest MP4 of its Videopack versions (`tiagsspace_video_mp4_sources()`).
+
+## Map
+
+Each place's dot comes from the ACF fields lat / lng on its term. A place without coordinates has no dot.
+
+Fill them once per environment:
+
+```
+wp tiagsspace menu places-geo library/menu/test-data/places-geo.json
+```
+
+The file's places are matched **by name**: its ids are production's. Coordinates come from Nominatim, with four fixed by hand. Screen, SWANA and Moita da Vide are left without coordinates.
+
+## Commands
+
+```
+wp tiagsspace menu dump [--tab=series|time|place|medium|links] [--format=json]
+wp tiagsspace menu rebuild
+wp tiagsspace menu thumbs [--force] [--limit=<n>]
+wp tiagsspace menu places-geo <file> [--dry-run]
+```
+
+**Before and after any change here, run `dump` and diff the two.** On production, run `thumbs` detached (`nohup … &`, with a log). The first run makes about 530 files.
+
+## Changing things
+
+| To change | Do this |
+|---|---|
+| A word | Edit `tiagsspace_menu_words()`. |
+| A link | Edit `tiagsspace_menu_links()`. |
+| A series' name in the menu | Edit `names` in `tiagsspace_menu_config()`. |
+| Add a series | Add it to `series` (and to `closed` when it ends). Then do the rest of the "new series" list in `.claude/rules/instructions AI.md`. |
+| The JSON's shape | Bump `TIAGSSPACE_MENU_DATA_VERSION` (`data.php`) and the script's expected version together. |

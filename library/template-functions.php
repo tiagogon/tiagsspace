@@ -591,6 +591,31 @@ add_shortcode( 'last_post_link', 'last_post_link_function' );
 
 
 /*
+ * The video attachment behind a post's archive teaser (ACF `video_thumbnail`),
+ * whatever shape the field comes back in: an ID, a numeric string, the field's
+ * array (ID / id / url), or a bare URL. 0 when there is none. Used by the archive
+ * grid (template-parts/archive-grid.php) and the menu (library/menu/rows.php).
+ */
+function tiagsspace_teaser_attachment_id( $value ) {
+	if ( empty( $value ) ) {
+		return 0;
+	}
+	if ( is_numeric( $value ) ) {
+		return (int) $value;
+	}
+	if ( is_array( $value ) ) {
+		if ( ! empty( $value['ID'] ) ) {
+			return (int) $value['ID'];
+		}
+		if ( ! empty( $value['id'] ) ) {
+			return (int) $value['id'];
+		}
+		$value = ! empty( $value['url'] ) ? $value['url'] : '';
+	}
+	return is_string( $value ) && $value ? (int) attachment_url_to_postid( $value ) : 0;
+}
+
+/*
  * Append a filemtime-based version query to an uploads URL.
  *
  * Media is served with a one-year Cache-Control, so replacing a file in place

@@ -384,35 +384,12 @@ Index of posts for Home and Archives
                                   <?php // IF IS VIDEO -- via: https://codepen.io/dudleystorey/pen/knqyK
                                   if (!empty($video_thumbnail_id)) {
 
-                                    // Normalize ACF field return (array vs ID)
-                                    $video_attachment_id = 0;
-                                    $video_direct_url = '';
-                                    $video_mime_type = 'video/mp4';
-
-                                    if (is_array($video_thumbnail_id)) {
-                                        if (!empty($video_thumbnail_id['ID'])) {
-                                            $video_attachment_id = (int) $video_thumbnail_id['ID'];
-                                        } elseif (!empty($video_thumbnail_id['id'])) {
-                                            $video_attachment_id = (int) $video_thumbnail_id['id'];
-                                        }
-
-                                        if (!empty($video_thumbnail_id['url'])) {
-                                            $video_direct_url = $video_thumbnail_id['url'];
-                                        }
-
-                                        if (!empty($video_thumbnail_id['mime_type'])) {
-                                            $video_mime_type = $video_thumbnail_id['mime_type'];
-                                        }
-                                    } else {
-                                        $video_attachment_id = (int) $video_thumbnail_id;
-                                    }
-
-                                    if (!$video_attachment_id && $video_direct_url) {
-                                        $maybe_attachment = attachment_url_to_postid($video_direct_url);
-                                        if ($maybe_attachment) {
-                                            $video_attachment_id = $maybe_attachment;
-                                        }
-                                    }
+                                    // Normalize ACF field return (array vs ID): the attachment through the
+                                    // shared helper (the menu reads it the same way), the URL and MIME
+                                    // for the fallback <source> below.
+                                    $video_attachment_id = tiagsspace_teaser_attachment_id($video_thumbnail_id);
+                                    $video_direct_url = (is_array($video_thumbnail_id) && !empty($video_thumbnail_id['url'])) ? $video_thumbnail_id['url'] : '';
+                                    $video_mime_type = (is_array($video_thumbnail_id) && !empty($video_thumbnail_id['mime_type'])) ? $video_thumbnail_id['mime_type'] : 'video/mp4';
 
                                     // Get video sources (MP4, WebM, etc.) using Videopack metadata
                                     $video_formats = $video_attachment_id ? get_post_meta($video_attachment_id, 'kgflash_video', true) : array();

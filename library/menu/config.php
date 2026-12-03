@@ -1,0 +1,134 @@
+<?php
+/**
+ * Menu module — the words and the fixed values.
+ *
+ * Everything a person might want to change without reading the rest lives here:
+ * which post types are series, which are closed, a series' name in the menu,
+ * the Links tab, every word the menu shows. The design page
+ * (library/menu/test.html) is where a look is tried first; the values settled
+ * there (Tiago, 3 Dec 2026) are the 'options' below.
+ *
+ * Read library/menu/README.md before changing anything else in this folder.
+ */
+
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
+
+/**
+ * The menu's fixed values.
+ *
+ * @return array
+ */
+function tiagsspace_menu_config() {
+	return array(
+		// The series, in no particular order: rows.php orders them (open first,
+		// newest post on top; then the Log; then the closed ones, last ended first).
+		// A new series is one entry here (and its own name in tiagsspace_series_ui_name()).
+		'series'    => array( 'hyper', 'strings', 'dusk', 'films', '4k-lento', 'log', 'cidade', 'campo' ),
+		// Series that are finished: shown last, with both years.
+		'closed'    => array( 'cidade', 'campo' ),
+		// A series' name in the menu when it differs from tiagsspace_series_ui_name().
+		// Films are shown as a series called Movimento (Tiago, 3 Dec 2026); the post type
+		// and its /films/ address stay as they are.
+		'names'     => array(
+			'films'    => 'Movimento',
+			'4k-lento' => '4K Lento',
+		),
+		// The taxonomies the menu reads (keys used in the data).
+		'taxonomies' => array(
+			'time'   => 'from',
+			'place'  => 'places',
+			'medium' => 'medium',
+			'branch' => 'log-branch',
+		),
+		// Pictures in a row: at most this many are sent; the row's count says the rest ("+N").
+		'strip_max' => 24,
+		// The menu's own small copy of each set's archive picture: twice the row's 56px.
+		'thumb_height' => 112,
+		// How long the built data may live without being rebuilt (the safety net when a
+		// change is missed by every hook; see cache.php).
+		'ttl'       => 12 * HOUR_IN_SECONDS,
+	);
+}
+
+/**
+ * The Links tab: [ type, name, url ]. The type is written once, on its first row.
+ * The Index page is the first row (Tiago, 3 Dec 2026: the Index is a page, linked from here).
+ *
+ * @return array<int, array{type:string,name:string,url:string}>
+ */
+function tiagsspace_menu_links() {
+	$index = get_page_by_path( 'index' );
+	$about = get_page_by_path( 'about' );
+	$rows  = array(
+		array( 'Pages', 'Index', $index ? get_permalink( $index ) : home_url( '/index/' ) ),
+		array( 'About', 'About', $about ? get_permalink( $about ) : home_url( '/about/' ) ),
+		array( 'About', 'Email', 'mailto:mail@tiags.space' ),
+		array( 'Platforms', 'Instagram', 'https://www.instagram.com/tiagsssss/' ),
+		array( 'Platforms', 'SoundCloud', 'https://soundcloud.com/tiagsssss' ),
+		array( 'Platforms', 'Mixcast', 'https://podcasts.apple.com/ca/podcast/4k-lento/id1445312236' ),
+		array( 'Platforms', 'Tumblr', 'https://tiagssssspace.tumblr.com/' ),
+		array( 'Platforms', 'Resident Advisor', 'https://ra.co/dj/tiagsssss' ),
+		array( 'Lists', 'Reading', 'https://goodreads.com/tiags' ),
+		array( 'Lists', 'Watching', 'https://letterboxd.com/tiagsssss/' ),
+		array( 'Lists', 'Collecting', 'https://tiags.tumblr.com/' ),
+	);
+	return array_map( function ( $r ) {
+		return array( 'type' => $r[0], 'name' => $r[1], 'url' => $r[2] );
+	}, $rows );
+}
+
+/**
+ * Every word the menu shows or reads out, in one table, passed to the script
+ * (library/js/menu/menu.js). %s is filled by the script.
+ *
+ * @return array
+ */
+function tiagsspace_menu_words() {
+	return array(
+		'menu'      => 'Menu',
+		'tablist'   => 'Ways into the archive',
+		'tabs'      => array(
+			'series' => 'Series',
+			'time'   => 'Time',
+			'place'  => 'Place',
+			'medium' => 'Medium',
+			'links'  => 'Links',
+		),
+		'heads'     => array(
+			'series' => 'Series',
+			'year'   => 'Year',
+			'kind'   => 'Kind',
+			'place'  => 'Place',
+			'medium' => 'Medium',
+			'from'   => 'From',
+			'to'     => 'To',
+			'sets'   => 'Sets',
+			'images' => 'Images',
+			'type'   => 'Type',
+			'name'   => 'Name',
+			'address' => 'Address',
+		),
+		'dated'     => 'Dated',
+		'posted'    => 'Posted',
+		'months'    => array( 'January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December' ),
+		'open'      => 'Show %s’s branches',
+		'openKinds' => 'Show %s’s kinds',
+		'openMonths' => 'Show the months of %s',
+		'loading'   => '...',
+		'failed'    => 'The menu could not load.',
+		'retry'     => 'Try again',
+		'map'       => array(
+			'label'    => 'Map of places. Arrows move it, plus and minus zoom, 0 shows the whole map.',
+			'places'   => 'Places',
+			'zoomIn'   => 'Zoom in',
+			'zoomOut'  => 'Zoom out',
+			'whole'    => 'Whole map',
+			'wheelMac' => '⌘ + scroll to zoom',
+			'wheel'    => 'Ctrl + scroll to zoom',
+			'touch'    => 'Use two fingers to move the map',
+			'dot'      => '%1$s, %2$s sets',
+		),
+	);
+}
