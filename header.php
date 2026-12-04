@@ -29,6 +29,7 @@
 
 				</div>
 
+				<?php if ( ! empty( tiagsspace_menu_config()['folder'] ) ) : ?>
 				<div id="topbar" class="col-16 ml-auto">
 						<?php
 						// The menu icon: the folder, 📁 (📂 while the menu is open), or the drawn folder
@@ -42,11 +43,12 @@
 						</a>
 						<?php tiagsspace_menu_ways_render( 'left' ); // Series, Time, Place, Medium: an icon each, slid out from behind the folder ?>
 				</div>
+				<?php endif; // without the folder (config.php 'folder'), the plus at the right is the only way in ?>
 
 				<div id="topbar-right">
 						<?php
-						tiagsspace_menu_lines_render(); // the second way in: lines that cross when the menu opens (it opens on Links)
-						tiagsspace_menu_ways_render( 'right' ); // Links, About: slid out from behind the lines
+						tiagsspace_menu_lines_render(); // the plus (or lines) that turns into a cross while the menu is open
+						tiagsspace_menu_ways_render( 'right' ); // the tabs of config.php 'right' (all six without the folder): slid out from behind it
 						?>
 				</div>
 

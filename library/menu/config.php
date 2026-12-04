@@ -49,6 +49,10 @@ function tiagsspace_menu_config() {
 		// How long the built data may live without being rebuilt (the safety net when a
 		// change is missed by every hook; see cache.php).
 		'ttl'       => 12 * HOUR_IN_SECONDS,
+		// The folder before the site's name, with Series … Medium sliding out beside it (true),
+		// or no folder: the plus (the lines) at the top right is the only way in, opens on the
+		// page's own tab, and all six tabs slide out to its left (false; Tiago, 4 Dec 2026).
+		'folder'    => false,
 		// The tabs' icons and the folder before the site's name: 'marks' (on trial, Tiago,
 		// 4 Dec 2026: set P4 "Faces and voices" of library/images/graphics.html, illustrations
 		// from his animated picture), 'emoji' ("Tiago's line, option 2") or 'drawn' (the line
@@ -132,6 +136,7 @@ function tiagsspace_menu_link_rows( $rows ) {
  * @return array
  */
 function tiagsspace_menu_words() {
+	$folder = ! empty( tiagsspace_menu_config()['folder'] );
 	return array(
 		'menu'      => 'Menu',
 		'tablist'   => 'Ways into the archive',
@@ -143,10 +148,12 @@ function tiagsspace_menu_words() {
 			'links'  => 'Links',
 			'about'  => 'About',
 		),
-		// The tabs shown at the top right, beside the menu's lines (the rest beside the folder)
-		'right'     => array( 'links', 'about' ),
-		// The lines at the top right (the second way into the menu; it opens on Links)
-		'lines'     => array( 'open' => 'Open the menu on Links', 'close' => 'Close the menu' ),
+		// The tabs shown at the top right, beside the menu's lines (the rest beside the folder;
+		// all of them when there is no folder)
+		'right'     => $folder ? array( 'links', 'about' ) : array( 'series', 'time', 'place', 'medium', 'links', 'about' ),
+		// The lines at the top right (beside the folder they open on Links; alone, on the
+		// page's own tab)
+		'lines'     => array( 'open' => $folder ? 'Open the menu on Links' : 'Open the menu', 'close' => 'Close the menu' ),
 		'heads'     => array(
 			'series' => 'Series',
 			'year'   => 'Year',

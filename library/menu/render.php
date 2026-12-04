@@ -73,6 +73,18 @@ function tiagsspace_menu_render() {
 }
 
 /**
+ * body.menu-folder while the folder stands before the site's name (config.php 'folder'): the
+ * name then starts one folder further in, and fades while the tabs are out over it
+ * (_region-header-nav.scss, _region-menu.scss).
+ */
+add_filter( 'body_class', function ( $classes ) {
+	if ( ! empty( tiagsspace_menu_config()['folder'] ) ) {
+		$classes[] = 'menu-folder';
+	}
+	return $classes;
+} );
+
+/**
  * The tabs: an emoji each (or a drawing; icons.php), in the header (#topbar, #topbar-right: outside the dialog and
  * never made inert, so they work while the menu is open). Series, Time, Place and Medium
  * wait behind the folder at the left and slide out to its right over the site's name;
@@ -107,6 +119,8 @@ function tiagsspace_menu_ways_render( $side = 'left' ) {
  * The menu's lines at the top right: the second way into the menu (it opens on Links),
  * proposal 1 of library/images/graphics.html. Three lines that meet and cross when the menu
  * opens, and part again when it closes (_region-header-nav.scss, .is-open set by menu.js).
+ * Beside the folder they open the menu on Links (data-tab); without it they are the only way
+ * in and open on the page's own tab.
  * Drawn like the folder: the 36-unit grid, the cursor's line, the page's ink. With 'icons' =>
  * 'marks' it holds the illustration of tiagsspace_menu_config() 'marks' 'lines' instead (the
  * plus, turning into a cross while open).
@@ -114,7 +128,7 @@ function tiagsspace_menu_ways_render( $side = 'left' ) {
 function tiagsspace_menu_lines_render() {
 	$words = tiagsspace_menu_words();
 	?>
-<button type="button" class="menu-lines" aria-controls="site-menu" aria-expanded="false" aria-label="<?php echo esc_attr( $words['lines']['open'] ); ?>" hidden><?php
+<button type="button" class="menu-lines" aria-controls="site-menu" aria-expanded="false" aria-label="<?php echo esc_attr( $words['lines']['open'] ); ?>"<?php echo empty( tiagsspace_menu_config()['folder'] ) ? '' : ' data-tab="links"'; ?> hidden><?php
 	$marks = tiagsspace_menu_config()['marks'];
 	$mark  = ( 'marks' === tiagsspace_menu_icon_style() && ! empty( $marks['lines'] ) ) ? tiagsspace_menu_mark( $marks['lines'], 'menu-lines__mark' ) : '';
 	if ( $mark ) :

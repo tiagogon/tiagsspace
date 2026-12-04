@@ -757,7 +757,7 @@ export function createMenu(root, toggle) {
 		inerted.forEach((el) => { el.inert = false; });
 		inerted = [];
 		if (!on) { return; }
-		const header = toggle.closest('#site-header');
+		const header = document.getElementById('site-header');
 		Array.from(document.body.children).forEach((el) => {
 			if (el === root || el.inert || /^(SCRIPT|STYLE|TEMPLATE|LINK)$/.test(el.tagName)) { return; }
 			if (el === header) {
@@ -792,11 +792,11 @@ export function createMenu(root, toggle) {
 	}
 	// tab: the tab to open on (the lines open on Links), else the page's own. by: the icon
 	// that opened it, which gets the focus back on closing
-	let opener = toggle;
+	let opener = toggle || lines;
 	function setOpen(open, quiet, tab, by) {
 		if (open === state.open) { return; }
 		state.open = open;
-		if (open) { opener = by || toggle; }
+		if (open) { opener = by || toggle || lines; }
 		waysOut(open);
 		if (open) {
 			root.scrollTop = 0;
@@ -836,28 +836,31 @@ export function createMenu(root, toggle) {
 		}
 	}
 
-	// The folder: a link to the Index page, now the menu's button (a modified click still opens the page)
-	toggle.setAttribute('role', 'button');
-	toggle.setAttribute('aria-controls', root.id);
-	toggle.setAttribute('aria-expanded', 'false');
-	toggle.addEventListener('click', (e) => {
-		if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button) { return; }
-		e.preventDefault();
-		setOpen(!state.open);
-	});
-	toggle.addEventListener('keydown', (e) => {   // a button opens on Space too
-		if (e.key === ' ') { e.preventDefault(); setOpen(!state.open); }
-	});
 	// The data is asked for when the visitor is about to open the menu
 	const warm = () => { load().catch(() => {}); };
-	toggle.addEventListener('pointerenter', warm);
-	toggle.addEventListener('focus', warm);
-	toggle.addEventListener('touchstart', warm, { passive: true });
-	// The lines at the top right: the same menu, opened on Links (Tiago, 4 Dec 2026); open,
-	// they are a cross that closes it
+	// The folder, when there is one (config.php 'folder'): a link to the Index page, now the
+	// menu's button (a modified click still opens the page)
+	if (toggle) {
+		toggle.setAttribute('role', 'button');
+		toggle.setAttribute('aria-controls', root.id);
+		toggle.setAttribute('aria-expanded', 'false');
+		toggle.addEventListener('click', (e) => {
+			if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button) { return; }
+			e.preventDefault();
+			setOpen(!state.open);
+		});
+		toggle.addEventListener('keydown', (e) => {   // a button opens on Space too
+			if (e.key === ' ') { e.preventDefault(); setOpen(!state.open); }
+		});
+		toggle.addEventListener('pointerenter', warm);
+		toggle.addEventListener('focus', warm);
+		toggle.addEventListener('touchstart', warm, { passive: true });
+	}
+	// The plus (or lines) at the top right; open, a cross that closes the menu. Beside the
+	// folder it opens on Links (data-tab, Tiago 4 Dec 2026); alone, on the page's own tab.
 	if (lines) {
 		lines.hidden = false;
-		lines.addEventListener('click', () => setOpen(!state.open, false, 'links', lines));
+		lines.addEventListener('click', () => setOpen(!state.open, false, lines.dataset.tab || undefined, lines));
 		lines.addEventListener('pointerenter', warm);
 		lines.addEventListener('focus', warm);
 		lines.addEventListener('touchstart', warm, { passive: true });
@@ -891,6 +894,6 @@ export function createMenu(root, toggle) {
 
 const root = document.getElementById('site-menu');
 const toggle = document.querySelector('#site-header .menu-toggle');
-if (root && toggle) {
+if (root && (toggle || document.querySelector('#site-header .menu-lines'))) {
 	window.tiagsspaceMenu = createMenu(root, toggle);
 }

@@ -91,9 +91,10 @@ html.menu-open #site-header .topbar-left {
 html.menu-settled #site-header .topbar-left {
   visibility: hidden;
 }
-// With the folder at the left (4 Dec 2026), the tabs stand where the name was while the
-// menu is open: the menu's name keeps its place in the line, unseen
-.menu__home {
+// With the folder at the left (body.menu-folder), the tabs stand where the name was while
+// the menu is open: the menu's name keeps its place in the line, unseen. Without it the
+// name stays, the header's then the menu's at the same pixel.
+body.menu-folder .menu__home {
   visibility: hidden;
 }
 

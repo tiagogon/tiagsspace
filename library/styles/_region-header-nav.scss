@@ -25,7 +25,8 @@
 
 // Horizontal offset of the fixed text blocks: the same values as `.side-padding`
 // (_region-archive-grid.scss), so the text sits exactly where the padded bar put it.
-// How far the site's name sits from the line's edge: the folder before it, and a gap
+// How far the site's name sits from the line's edge while the folder stands before it
+// (body.menu-folder, library/menu/config.php 'folder'): the folder, and a gap
 $header-title-shift: map-get($cursor-sizes, folder) + 12px;
 
 @mixin header-side-offset($side) {
@@ -86,12 +87,18 @@ $header-title-shift: map-get($cursor-sizes, folder) + 12px;
     @include header-side-offset(right);
     line-height: 1.2; // the title's line box, as #topbar
   }
-  // The folder is at the left, before the site's name (Tiago, 4 Dec 2026): the line starts
-  // one folder and a gap further in
+  // With the folder at the left, before the site's name (body.menu-folder), the line starts
+  // one folder and a gap further in; without it (Tiago, 4 Dec 2026, evening) at the edge
   .topbar-left  {
-    left: $grid-gutter-width-mobile + $header-title-shift;
+    left: $grid-gutter-width-mobile;
     @media (min-width: map-get($grid-breakpoints, lg)) {
-      left: $grid-gutter-width + $header-title-shift;
+      left: $grid-gutter-width;
+    }
+    body.menu-folder & {
+      left: $grid-gutter-width-mobile + $header-title-shift;
+      @media (min-width: map-get($grid-breakpoints, lg)) {
+        left: $grid-gutter-width + $header-title-shift;
+      }
     }
     transition: opacity .2s ease-out;
     max-width: 66vw; // the old col-32 width, so long hover labels wrap the same way
@@ -287,9 +294,10 @@ $header-title-shift: map-get($cursor-sizes, folder) + 12px;
       outline: none;
     }
   }
-  // The site's name steps aside while the tabs are out over it
+  // The site's name steps aside while the folder's tabs are out over it (without the folder
+  // the tabs are at the right and the name stays)
   .topbar-left {
-    html.menu-ways-out & {
+    html.menu-ways-out body.menu-folder & {
       opacity: 0;
       pointer-events: none;
     }
@@ -453,7 +461,7 @@ $header-title-shift: map-get($cursor-sizes, folder) + 12px;
 }
 
 // A single work on a phone (body.header-entry-title, set by library/page-title/):
-// the line may take the whole width left of "R", and it scrolls away with the
+// the line may take the whole width left of the plus, and it scrolls away with the
 // page instead of staying fixed, so it reads once at the top and the work is then
 // left alone. position: absolute inside the zero-height absolute #site-header
 // blends exactly as fixed did. Archives keep the fixed header at every width.
@@ -461,8 +469,11 @@ $header-title-shift: map-get($cursor-sizes, folder) + 12px;
   body.header-entry-title #site-header {
     .topbar-left {
       position: absolute;
-      max-width: calc(100vw - #{2 * $grid-gutter-width-mobile + $header-title-shift});
+      max-width: calc(100vw - 72px); // left of the plus
     }
+  }
+  body.header-entry-title.menu-folder #site-header .topbar-left {
+    max-width: calc(100vw - #{2 * $grid-gutter-width-mobile + $header-title-shift});
   }
 }
 
