@@ -64,6 +64,9 @@ function tiagsspace_menu_config() {
 			'medium' => '23-face-headphones',
 			'links'  => '14-paperclip',
 			'about'  => '17-face',
+			// The menu's lines at the top right: the plus, turning a quarter into a cross that
+			// closes while the menu is open (Tiago, 4 Dec 2026, chosen on graphics.html)
+			'lines'  => '09-plus',
 		),
 		// The emojis: each tab's, and the folder's shut and open faces. The tab's word
 		// (tiagsspace_menu_words() 'tabs') is what screen readers say.

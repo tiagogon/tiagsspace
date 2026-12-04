@@ -383,6 +383,16 @@ $header-title-shift: map-get($cursor-sizes, folder) + 12px;
     .menu-lines__l2 { scale: 0 1; }
     .menu-lines__l3 { translate: 0 -8px; rotate: -45deg; }
   }
+  // With 'icons' => 'marks': the picture's plus (library/menu/icons.php), turning a quarter
+  // into a cross while the menu is open (Tiago, 4 Dec 2026).
+  .menu-lines__mark {
+    @include menu-mark(map-get($cursor-sizes, folder));
+    rotate: 0deg;
+    transition: rotate var(--lines-dur) cubic-bezier(.45, 0, .2, 1);
+  }
+  .menu-lines.is-open .menu-lines__mark {
+    rotate: 45deg;
+  }
   .menu-lines[data-input="keys"]:focus-visible {
     outline: 1px solid var(--tg-ink);
     outline-offset: -4px;

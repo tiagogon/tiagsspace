@@ -6974,6 +6974,17 @@ div.pswp__img--placeholder,
   #site-header .menu-lines.is-open .menu-lines__l3 {
     translate: 0 -8px;
     rotate: -45deg; }
+  #site-header .menu-lines__mark {
+    display: block;
+    width: 42px;
+    height: 42px;
+    background: var(--tg-ink);
+    -webkit-mask: var(--mark) center / 30px 30px no-repeat;
+    mask: var(--mark) center / 30px 30px no-repeat;
+    rotate: 0deg;
+    transition: rotate var(--lines-dur) cubic-bezier(0.45, 0, 0.2, 1); }
+  #site-header .menu-lines.is-open .menu-lines__mark {
+    rotate: 45deg; }
   #site-header .menu-lines[data-input="keys"]:focus-visible {
     outline: 1px solid var(--tg-ink);
     outline-offset: -4px; }

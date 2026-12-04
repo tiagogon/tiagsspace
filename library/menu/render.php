@@ -107,11 +107,19 @@ function tiagsspace_menu_ways_render( $side = 'left' ) {
  * The menu's lines at the top right: the second way into the menu (it opens on Links),
  * proposal 1 of library/images/graphics.html. Three lines that meet and cross when the menu
  * opens, and part again when it closes (_region-header-nav.scss, .is-open set by menu.js).
- * Drawn like the folder: the 36-unit grid, the cursor's line, the page's ink.
+ * Drawn like the folder: the 36-unit grid, the cursor's line, the page's ink. With 'icons' =>
+ * 'marks' it holds the illustration of tiagsspace_menu_config() 'marks' 'lines' instead (the
+ * plus, turning into a cross while open).
  */
 function tiagsspace_menu_lines_render() {
 	$words = tiagsspace_menu_words();
 	?>
-<button type="button" class="menu-lines" aria-controls="site-menu" aria-expanded="false" aria-label="<?php echo esc_attr( $words['lines']['open'] ); ?>" hidden><svg class="menu-lines__svg" viewBox="0 0 36 36" width="42" height="42" aria-hidden="true" focusable="false"><path class="menu-lines__l menu-lines__l1" d="M4 10H32"/><path class="menu-lines__l menu-lines__l2" d="M4 18H32"/><path class="menu-lines__l menu-lines__l3" d="M4 26H32"/></svg></button>
+<button type="button" class="menu-lines" aria-controls="site-menu" aria-expanded="false" aria-label="<?php echo esc_attr( $words['lines']['open'] ); ?>" hidden><?php
+	$marks = tiagsspace_menu_config()['marks'];
+	$mark  = ( 'marks' === tiagsspace_menu_icon_style() && ! empty( $marks['lines'] ) ) ? tiagsspace_menu_mark( $marks['lines'], 'menu-lines__mark' ) : '';
+	if ( $mark ) :
+		echo $mark; // phpcs:ignore WordPress.Security.EscapeOutput -- escaped in tiagsspace_menu_mark()
+	else :
+		?><svg class="menu-lines__svg" viewBox="0 0 36 36" width="42" height="42" aria-hidden="true" focusable="false"><path class="menu-lines__l menu-lines__l1" d="M4 10H32"/><path class="menu-lines__l menu-lines__l2" d="M4 18H32"/><path class="menu-lines__l menu-lines__l3" d="M4 26H32"/></svg><?php endif; ?></button>
 	<?php
 }
