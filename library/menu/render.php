@@ -33,6 +33,14 @@ add_action( 'wp_enqueue_scripts', function () {
 } );
 
 /**
+ * A theme file's address with its version (the server keeps static files a year): the map's
+ * script and its coast, fetched by menu.js the first time Place is shown.
+ */
+function tiagsspace_menu_asset_url( $path ) {
+	return add_query_arg( 'ver', tiagsspace_asset_ver( $path ), get_template_directory_uri() . $path );
+}
+
+/**
  * Print the frame.
  */
 function tiagsspace_menu_render() {
@@ -45,6 +53,8 @@ function tiagsspace_menu_render() {
 	data-src="<?php echo esc_url( tiagsspace_menu_rest_url() ); ?>"
 	data-tab="<?php echo esc_attr( $current['tab'] ); ?>"
 	data-key="<?php echo esc_attr( $current['key'] ); ?>"
+	data-map="<?php echo esc_url( tiagsspace_menu_asset_url( '/library/js/menu/menu-map.js' ) ); ?>"
+	data-land="<?php echo esc_url( tiagsspace_menu_asset_url( '/library/menu/land.json' ) ); ?>"
 	data-words="<?php echo esc_attr( wp_json_encode( $words ) ); ?>">
 	<nav class="menu__body" aria-label="<?php echo esc_attr( $words['menu'] ); ?>">
 		<div class="menu__head menu-in">

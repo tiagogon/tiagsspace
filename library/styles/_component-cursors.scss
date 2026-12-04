@@ -119,6 +119,14 @@ $cursor-fallbacks: (arrow: auto, magnify: zoom-in, close: zoom-out, grab: grab, 
   .hgallery--still .hgallery__track {
     @include cursor($set, next, $mode);
   }
+  // The menu's map (library/js/menu/menu-map.js): the same hands; its dots keep the folder
+  .menu-map__draw {
+    @include cursor($set, grab, $mode);
+  }
+  .menu-map__draw.is-grabbing,
+  .menu .menu-map__draw.is-grabbing a {
+    @include cursor($set, grabbing, $mode);
+  }
 
   // The media players (library/media/README.md): a picture that plays and pauses
   // (gallery videos), play at rest, pause while it plays.

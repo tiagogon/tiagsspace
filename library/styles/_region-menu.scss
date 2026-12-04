@@ -376,6 +376,181 @@ html.menu-open #lower-header {
   }
 }
 
+// ---------- Place: the map (library/js/menu/menu-map.js) ----------
+// Natural Earth's coast, one ink line, no land fill, no credit needed (public domain). Places
+// are ink dots by sets. From sm up the map is held under the menu's line while the table
+// scrolls under it (its column heads held just below, --menu-head-top set by menu.js), on the
+// sheet's own paper, so it reads as no box.
+
+.menu {
+  --menu-map-h: 45vh;
+  @include media-breakpoint-down(xs) {
+    --menu-map-h: 40vh;
+  }
+}
+.menu-map {
+  margin: 0 0 24px;
+  @include media-breakpoint-up(sm) {
+    position: sticky;
+    top: var(--menu-band, 0px);
+    z-index: 2;
+    margin-bottom: 0;
+    padding-bottom: 40px;
+    @include menu-paper;
+  }
+}
+.menu-map__draw {
+  position: relative;
+  height: var(--menu-map-h);
+  overflow: hidden;
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-user-drag: none;
+  touch-action: pan-x pan-y;   // one finger scrolls the menu, two move the map (menu-map.js)
+  &:focus {
+    outline: none;
+  }
+  &:focus-visible {
+    outline: 1.5px solid var(--tg-ink);
+    outline-offset: 4px;
+  }
+  svg {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+  }
+}
+.menu-map__line {
+  fill: none;
+  stroke: var(--tg-ink);
+  stroke-width: 1.5px;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+  vector-effect: non-scaling-stroke;
+}
+.menu-map__dot {
+  circle {
+    fill: var(--tg-ink);
+    transition: opacity .4s var(--menu-ease);
+  }
+  .menu-map__hit {
+    fill: transparent;
+    stroke: none;
+  }
+  .menu-map__ring {
+    fill: none;
+    stroke: var(--tg-ink);
+    stroke-width: 1.5px;
+    vector-effect: non-scaling-stroke;
+  }
+  &:focus-visible {
+    outline: none;
+  }
+  &:focus-visible .menu-map__spot {
+    stroke: var(--tg-ink);
+    stroke-width: 6px;
+    vector-effect: non-scaling-stroke;
+  }
+}
+.menu-map.has-focus .menu-map__dot:not(.is-on) circle {
+  opacity: .3;
+}
+.menu-map__label {
+  position: absolute;
+  font-size: $font-size-content;
+  line-height: 1.2;
+  white-space: nowrap;
+  pointer-events: none;
+  transform: translate(12px, -50%);
+  opacity: 0;
+  transition: opacity .2s var(--menu-ease);
+  &.is-left {
+    transform: translate(calc(-100% - 12px), -50%);
+  }
+  &.is-on {
+    opacity: 1;
+  }
+}
+// + − Whole map: words in ink, no box; a halo of paper keeps the coast from running through them
+.menu-map__ctl,
+.menu-map__hint {
+  text-shadow: 0 0 3px var(--tg-paper-top), 0 0 6px var(--tg-paper-top), 0 0 10px var(--tg-paper-top);
+}
+.menu-map__ctl {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  z-index: 1;
+  display: flex;
+  button {
+    min-width: 44px;
+    min-height: 44px;
+    padding: 0 10px;
+    font-size: $font-size-content;
+    line-height: 1;
+    &:first-child {
+      padding-left: 14px;
+    }
+    &[data-z="in"],
+    &[data-z="out"] {
+      font-size: $font-size;   // the signs read small at 22px
+    }
+    &[hidden] {
+      display: none;
+    }
+    &:focus-visible {
+      outline: 1.5px solid var(--tg-ink);
+      outline-offset: -4px;
+    }
+  }
+}
+.menu-map__hint {
+  position: absolute;
+  top: 12px;
+  left: 50%;
+  z-index: 1;
+  padding: 4px 12px;
+  font-size: $font-size-content;
+  line-height: 1.3;
+  white-space: nowrap;
+  transform: translateX(-50%);
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity .3s var(--menu-ease);
+  &.is-on {
+    opacity: 1;
+  }
+}
+// Motion: the coast draws in from the left, then the dots fade in
+.menu-map__line {
+  clip-path: inset(-10% 100% -10% -10%);
+  transition: clip-path var(--menu-close) var(--menu-ease);
+}
+.menu-map__dots {
+  opacity: 0;
+  transition: opacity var(--menu-close) var(--menu-ease);
+}
+.menu.is-open .menu__panel.is-ready {
+  .menu-map__line {
+    clip-path: inset(-10% -10% -10% -10%);
+    transition: clip-path calc(var(--menu-open) * 2.2) var(--menu-ease) calc(var(--menu-stagger) * 2);
+  }
+  .menu-map__dots {
+    opacity: 1;
+    transition: opacity var(--menu-open) var(--menu-ease) calc(var(--menu-open) * 1.2);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .menu .menu-map__line,
+  .menu .menu-map__dots,
+  .menu.is-open .menu__panel.is-ready .menu-map__line,
+  .menu.is-open .menu__panel.is-ready .menu-map__dots {
+    transition: none;
+  }
+}
+
 // ---------- Phones: one block per row, no column heads ----------
 
 @include media-breakpoint-down(xs) {

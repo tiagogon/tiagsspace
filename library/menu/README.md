@@ -121,6 +121,10 @@ wp tiagsspace menu places-geo library/menu/test-data/places-geo.json
 
 The file's places are matched **by name**: its ids are production's. Coordinates come from Nominatim, with four fixed by hand. Screen, SWANA and Moita da Vide are left without coordinates.
 
+The coast is `land.json`, built by `bin/menu-land.py` from **Natural Earth** 1:10m land and minor islands (public domain, so no credit line anywhere). It keeps the design page's projection and framing (Lambert azimuthal equal-area, lat 50 / lon 22, viewBox 1000 × 787.4), so a dot sits where it sat on the design page. Two line levels: the theme draws the finest one at every zoom ("Fine" on the design page). The design page's own `test-data/land.json` is OpenStreetMap's (ODbL) and stays there only.
+
+The map is `library/js/menu/menu-map.js` (`createMap( figure, { land, rows, words, marked, still, onBusy } )`), imported by `menu.js` the first time Place is shown, together with `land.json` (both URLs printed versioned on the frame: `data-map`, `data-land`). It draws the coast and the dots, and does zoom and drag (pointer, ⌘ / Ctrl + wheel, pinch, two fingers on touch, double click or tap, + − Whole map, the keys on the focused map). Pointing, row lines and centring stay in `menu.js`. From sm up the map is held under the menu's line and the column heads under it; on phones it scrolls with the table.
+
 ## Commands
 
 ```
