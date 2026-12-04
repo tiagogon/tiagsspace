@@ -1,12 +1,12 @@
 /**
- * The menu: one register, five ways in (Series · Time · Place · Medium · Links).
+ * The menu: one register, six ways in (Series · Time · Place · Medium · Links · About).
  * Read library/menu/README.md first.
  *
  * The server decides every row (library/menu/rows.php); this script only draws them.
  * The frame is printed by library/menu/render.php: #site-menu (data-src: the REST
  * route, data-tab / data-key: the tab that opens first and the row marked,
  * data-words: every word). The folder in the header is a link to the Index page,
- * turned here into the menu's button; beside it, the tabs (an emoji each, .menu-ways),
+ * turned here into the menu's button; beside it, the tabs (a drawn icon each, .menu-ways),
  * which slide out from behind it.
  *
  * Motion values live in the stylesheet (_region-menu.scss, custom properties on
@@ -708,12 +708,12 @@ export function createMenu(root, toggle) {
 		}
 	});
 
-	/* ---------- The tabs: an emoji each, beside the folder and beside the lines ---------- */
+	/* ---------- The tabs: an icon each, beside the folder and beside the lines ---------- */
 	// They wait behind the folder (Series … Medium) and behind the lines (Links, About), out
 	// of reach, and slide out (.is-out, _region-header-nav.scss) when the menu opens: the left
 	// row to the right over the site's name, which fades, the right row to the left; closing,
 	// they slide back (Tiago, 4 Dec 2026: only after a click, not on hover). A click on one
-	// slides the menu to that tab. Emojis to try the movement; drawn icons later.
+	// slides the menu to that tab.
 	function waysOut(on) {
 		tablists.forEach((l) => l.classList.toggle('is-out', on));
 		html.classList.toggle('menu-ways-out', on);

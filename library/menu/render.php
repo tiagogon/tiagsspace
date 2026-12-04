@@ -3,7 +3,7 @@
  * Menu module — the frame (printed by template-parts/header-menu.php) and its script.
  *
  * The page carries only the frame: the menu's line (the site's name, a link home) and an
- * empty panel. The tabs are an emoji each in the header, beside the folder and beside the
+ * empty panel. The tabs are a drawn icon each in the header, beside the folder and beside the
  * menu's lines (tiagsspace_menu_ways_render(), tiagsspace_menu_lines_render(), below). The rows come from the REST route when the visitor
  * is about to open the menu (library/js/menu/menu.js), so a cached page never holds
  * stale counts and a page that is never opened costs nothing.
@@ -73,12 +73,12 @@ function tiagsspace_menu_render() {
 }
 
 /**
- * The tabs: an emoji each, in the header (#topbar, #topbar-right: outside the dialog and
+ * The tabs: a drawn icon each (icons.php), in the header (#topbar, #topbar-right: outside the dialog and
  * never made inert, so they work while the menu is open). Series, Time, Place and Medium
  * wait behind the folder at the left and slide out to its right over the site's name;
  * Links and About wait behind the menu's lines at the right and slide out to their left
- * (config.php 'right'). Only while the menu is open (Tiago, 4 Dec 2026: emojis to try the
- * movement; drawn icons later). The word of each tab stays, for screen readers. `hidden`
+ * (config.php 'right'). Only while the menu is open (Tiago, 4 Dec 2026). The word of each
+ * tab stays, for screen readers. `hidden`
  * until menu.js runs: without the script only the folder shows, a link to the Index page.
  *
  * @param string $side left | right
@@ -97,7 +97,7 @@ function tiagsspace_menu_ways_render( $side = 'left' ) {
 	?>
 <div class="menu-ways" data-side="<?php echo esc_attr( $side ); ?>" role="tablist" aria-label="<?php echo esc_attr( $words['tablist'] ); ?>" style="--count: <?php echo (int) count( $tabs ); ?>" hidden>
 	<?php foreach ( $tabs as $key => $word ) : ?>
-	<button type="button" class="menu-ways__tab" role="tab" id="menu-tab-<?php echo esc_attr( $key ); ?>" data-tab="<?php echo esc_attr( $key ); ?>" aria-controls="menu-panel" aria-selected="<?php echo $key === $current['tab'] ? 'true' : 'false'; ?>" tabindex="<?php echo $key === $current['tab'] ? '0' : '-1'; ?>" style="--n: <?php echo (int) $n[ $key ] + 1; ?>"><span class="menu-ways__icon" aria-hidden="true"><?php echo esc_html( isset( $words['icons'][ $key ] ) ? $words['icons'][ $key ] : $word ); ?></span><span class="sr-only"><?php echo esc_html( $word ); ?></span></button>
+	<button type="button" class="menu-ways__tab" role="tab" id="menu-tab-<?php echo esc_attr( $key ); ?>" data-tab="<?php echo esc_attr( $key ); ?>" aria-controls="menu-panel" aria-selected="<?php echo $key === $current['tab'] ? 'true' : 'false'; ?>" tabindex="<?php echo $key === $current['tab'] ? '0' : '-1'; ?>" style="--n: <?php echo (int) $n[ $key ] + 1; ?>"><span class="menu-ways__icon" aria-hidden="true"><?php echo tiagsspace_menu_icon( $key ); // phpcs:ignore WordPress.Security.EscapeOutput -- fixed markup from icons.php ?></span><span class="sr-only"><?php echo esc_html( $word ); ?></span></button>
 	<?php endforeach; ?>
 </div>
 	<?php

@@ -30,6 +30,7 @@ require_once __DIR__ . '/data.php';
 require_once __DIR__ . '/cache.php';
 require_once __DIR__ . '/current.php';
 require_once __DIR__ . '/rest.php';
+require_once __DIR__ . '/icons.php';
 require_once __DIR__ . '/render.php';
 require_once __DIR__ . '/cli.php';
 

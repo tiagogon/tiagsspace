@@ -117,16 +117,6 @@ function tiagsspace_menu_words() {
 		'right'     => array( 'links', 'about' ),
 		// The lines at the top right (the second way into the menu; it opens on Links)
 		'lines'     => array( 'open' => 'Open the menu on Links', 'close' => 'Close the menu' ),
-		// Each tab's icon beside the folder (Tiago, 4 Dec 2026: emojis for now, to try the
-		// movement; drawn icons later). The word above is what screen readers say.
-		'icons'     => array(
-			'series' => '🗂️',
-			'time'   => '⏳',
-			'place'  => '📍',
-			'medium' => '📷',
-			'links'  => '🔗',
-			'about'  => '❓',
-		),
 		'heads'     => array(
 			'series' => 'Series',
 			'year'   => 'Year',
