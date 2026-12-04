@@ -169,6 +169,20 @@ html.menu-settled #site-header .topbar-left {
     outline: 1px solid var(--tg-ink);
     outline-offset: 3px;
   }
+  // Bootstrap's reboot rings every focused button (button:focus), clicked ones too
+  :focus:not(:focus-visible) {
+    outline: none;
+  }
+}
+// Rings are for the keyboard: after a click anywhere (data-input, menu.js) none shows,
+// not even where the script moved the focus (the marked row on opening)
+.menu[data-input="pointer"] {
+  :focus-visible {
+    outline: none;
+  }
+  .menu-map__dot:focus-visible .menu-map__spot {
+    stroke: none;
+  }
 }
 
 .menu__body {

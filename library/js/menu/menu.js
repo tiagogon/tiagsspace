@@ -729,6 +729,16 @@ export function createMenu(root, toggle) {
 		show(next.dataset.tab, true);
 	});
 
+	/* ---------- Focus rings: for the keyboard only ---------- */
+	// A click anywhere leaves no ring (Tiago, 4 Dec 2026): data-input says how the menu is being
+	// used, "pointer" from any press (the folder's too), "keys" from any key; the stylesheet shows
+	// rings only for "keys". Opening with M, focus lands on the marked row with its ring.
+	root.dataset.input = 'pointer';
+	document.addEventListener('pointerdown', () => { root.dataset.input = 'pointer'; }, true);
+	document.addEventListener('keydown', (e) => {
+		if (!/^(Shift|Meta|Control|Alt|CapsLock)$/.test(e.key)) { root.dataset.input = 'keys'; }
+	}, true);
+
 	/* ---------- Opening and closing ---------- */
 	// Everything outside the menu is inert while it is open, except the folder that closes it
 	let inerted = [];

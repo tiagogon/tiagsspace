@@ -6962,6 +6962,13 @@ html.menu-settled #site-header .topbar-left {
 .menu :focus-visible {
   outline: 1px solid var(--tg-ink);
   outline-offset: 3px; }
+.menu :focus:not(:focus-visible) {
+  outline: none; }
+
+.menu[data-input="pointer"] :focus-visible {
+  outline: none; }
+.menu[data-input="pointer"] .menu-map__dot:focus-visible .menu-map__spot {
+  stroke: none; }
 
 .menu__body {
   display: block;
