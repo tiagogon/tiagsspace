@@ -236,11 +236,15 @@ export function createMenu(root, toggle) {
 	// Links: type (once per group), name and the whole address
 	function tableLinks(rows) {
 		const body = rows.map((r, k) => {
+			// Outside the site: a new tab (the whole row too, through its name's link)
 			const out = r.external ? ' target="_blank" rel="noopener"' : '';
+			const away = r.external || /^mailto:/.test(r.url) ? ' is-external' : '';
 			const first = !k || rows[k - 1].type !== r.type;
-			return '<tr class="menu-row menu-in" data-key="link-' + k + '">' + cell('type', first ? esc(r.type) : '')
+			// The address without its scheme: "soundcloud.com/tiagsssss" (Tiago, 4 Dec 2026)
+			const shown = esc(r.url.replace(/^https?:\/\//, ''));
+			return '<tr class="menu-row menu-in is-link' + away + '" data-key="link-' + k + '">' + cell('type', first ? esc(r.type) : '')
 				+ '<td class="menu-table__name"><a href="' + esc(r.url) + '"' + out + '>' + esc(r.name) + '</a></td>'
-				+ '<td class="menu-table__url"><a href="' + esc(r.url) + '"' + out + ' tabindex="-1">' + esc(r.url).replace(/\/(?!\/)|\./g, '$&<wbr>') + '</a></td>'
+				+ '<td class="menu-table__url"><a href="' + esc(r.url) + '"' + out + ' tabindex="-1">' + shown.replace(/\/(?!\/)|\./g, '$&<wbr>') + '</a></td>'
 				+ cell('rgp', esc(r.type)) + '</tr>';
 		}).join('');
 		return table('links', ['7em', '9em', ''], [[esc(H.type)], [esc(H.name)], [esc(H.address)]], body);
@@ -542,8 +546,9 @@ export function createMenu(root, toggle) {
 			}
 			return;
 		}
-		// A click anywhere on a row is a click on its name: its archive (Tiago, 3 Dec 2026)
-		const row = e.target.closest('tbody tr.is-archive');
+		// A click anywhere on a row is a click on its name: its archive (Tiago, 3 Dec 2026), or in
+		// Links its address (an outside one in a new tab, as the link says)
+		const row = e.target.closest('tbody tr.is-archive, tbody tr.is-link');
 		if (row && !e.target.closest('a, button')) {
 			const a = row.querySelector('.menu-table__name a');
 			if (a) { a.click(); }

@@ -50,7 +50,8 @@ $cursor-fallbacks: (arrow: auto, magnify: zoom-in, close: zoom-out, grab: grab, 
   summary,
   label[for],
   [role="button"],
-  tr[data-href] {
+  tr[data-href],
+  .menu tr.is-link {
     @include cursor($set, hand, $mode);
   }
 
@@ -66,7 +67,8 @@ $cursor-fallbacks: (arrow: auto, magnify: zoom-in, close: zoom-out, grab: grab, 
   // Links that leave the site
   a[target="_blank"],
   a[href^="mailto:"],
-  a[rel~="external"] {
+  a[rel~="external"],
+  .menu tr.is-external {
     @include cursor($set, external, $mode);
   }
 

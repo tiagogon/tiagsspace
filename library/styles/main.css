@@ -6387,7 +6387,8 @@ div.pswp__img--placeholder,
   :where(body) summary,
   :where(body) label[for],
   :where(body) [role="button"],
-  :where(body) tr[data-href] {
+  :where(body) tr[data-href],
+  :where(body) .menu tr.is-link {
     cursor: url("../images/cursors/straight/light/hand.svg?v=cc9b44ed39") 8 4, pointer; }
   :where(body) .menu a.menu-to-archive,
   :where(body) .menu tr.is-archive,
@@ -6396,7 +6397,8 @@ div.pswp__img--placeholder,
     cursor: url("../images/cursors/straight/light/folder.svg?v=cc9b44ed39") 4 8, pointer; }
   :where(body) a[target="_blank"],
   :where(body) a[href^="mailto:"],
-  :where(body) a[rel~="external"] {
+  :where(body) a[rel~="external"],
+  :where(body) .menu tr.is-external {
     cursor: url("../images/cursors/straight/light/external.svg?v=cc9b44ed39") 21 21, pointer; }
   :where(body) a[rel="prev"],
   :where(body) a.pagination__previous {
@@ -6469,7 +6471,8 @@ div.pswp__img--placeholder,
   :where(body.background-w-dark-color) summary,
   :where(body.background-w-dark-color) label[for],
   :where(body.background-w-dark-color) [role="button"],
-  :where(body.background-w-dark-color) tr[data-href] {
+  :where(body.background-w-dark-color) tr[data-href],
+  :where(body.background-w-dark-color) .menu tr.is-link {
     cursor: url("../images/cursors/straight/dark/hand.svg?v=cc9b44ed39") 8 4, pointer; }
   :where(body.background-w-dark-color) .menu a.menu-to-archive,
   :where(body.background-w-dark-color) .menu tr.is-archive,
@@ -6478,7 +6481,8 @@ div.pswp__img--placeholder,
     cursor: url("../images/cursors/straight/dark/folder.svg?v=cc9b44ed39") 4 8, pointer; }
   :where(body.background-w-dark-color) a[target="_blank"],
   :where(body.background-w-dark-color) a[href^="mailto:"],
-  :where(body.background-w-dark-color) a[rel~="external"] {
+  :where(body.background-w-dark-color) a[rel~="external"],
+  :where(body.background-w-dark-color) .menu tr.is-external {
     cursor: url("../images/cursors/straight/dark/external.svg?v=cc9b44ed39") 21 21, pointer; }
   :where(body.background-w-dark-color) a[rel="prev"],
   :where(body.background-w-dark-color) a.pagination__previous {
@@ -6553,12 +6557,14 @@ div.pswp__img--placeholder,
   :where(body.white-darkmode) label[for],
   :where(body.white-darkmode) [role="button"],
   :where(body.white-darkmode) tr[data-href],
+  :where(body.white-darkmode) .menu tr.is-link,
   :where(body.tiagsssss-color) a,
   :where(body.tiagsssss-color) button,
   :where(body.tiagsssss-color) summary,
   :where(body.tiagsssss-color) label[for],
   :where(body.tiagsssss-color) [role="button"],
-  :where(body.tiagsssss-color) tr[data-href] {
+  :where(body.tiagsssss-color) tr[data-href],
+  :where(body.tiagsssss-color) .menu tr.is-link {
     cursor: url("../images/cursors/straight/dark/hand.svg?v=cc9b44ed39") 8 4, pointer; }
   :where(body.white-darkmode) .menu a.menu-to-archive,
   :where(body.white-darkmode) .menu tr.is-archive,
@@ -6572,9 +6578,11 @@ div.pswp__img--placeholder,
   :where(body.white-darkmode) a[target="_blank"],
   :where(body.white-darkmode) a[href^="mailto:"],
   :where(body.white-darkmode) a[rel~="external"],
+  :where(body.white-darkmode) .menu tr.is-external,
   :where(body.tiagsssss-color) a[target="_blank"],
   :where(body.tiagsssss-color) a[href^="mailto:"],
-  :where(body.tiagsssss-color) a[rel~="external"] {
+  :where(body.tiagsssss-color) a[rel~="external"],
+  :where(body.tiagsssss-color) .menu tr.is-external {
     cursor: url("../images/cursors/straight/dark/external.svg?v=cc9b44ed39") 21 21, pointer; }
   :where(body.white-darkmode) a[rel="prev"],
   :where(body.white-darkmode) a.pagination__previous,
