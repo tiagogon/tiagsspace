@@ -16,9 +16,10 @@
   On production, after a deploy:
   https://tiags.space/wp-content/themes/tiagsspace/library/menu/test.html
 
-  The direction (Tiago, 29 Nov 2026): one register with six tabs, Series · Posts · Time ·
-  Place · Medium · Links, the same table each time. While the menu is open its own line stands
-  top left where the header was: the site title (a link home), then the tabs. No row numbers; the Index shows each post's ID. Every set comes from
+  The direction (Tiago, 29 Nov 2026): one register with five tabs, Series · Time · Place ·
+  Medium · Links, the same table each time (Posts, every post with its ID, was removed on
+  3 Dec 2026: the Index is a page). While the menu is open its own line stands
+  top left where the header was: the site title (a link home), then the tabs. No row numbers. Every set comes from
   test-data/sets.json. The other variants (A list, C images, D register, B timeline, wall
   labels) were tried on 28 Nov 2026 and dropped; git history has them.
   Text is always the ink colour, never grey.
@@ -31,6 +32,21 @@
   osmdata.openstreetmap.de) drawn once into test-data/land.json, only the coast stroked, no borders,
   no library, no tiles; places from test-data/places-geo.json (Nominatim, test only: nothing on
   the site has coordinates yet). Screen, SWANA and Moita da Vide (not found) have no dot.
+  Images (Dec 2026): every row ends in a strip of whole pictures at one height, as many as fit,
+  then "+N" for what is left; it is fitted again whenever the window changes width. A set whose
+  archive thumbnail is a video (test-data/galleries.json, `tv`) plays its smallest Videopack version muted on a loop while in view (never under reduced
+  motion). Dates read 2026-10-19. Series From / To are the first and last published years.
+  Time (3 Dec 2026): two rows per year, Dated then Posted, the year written once; columns Year ·
+  Kind · Sets · Images, each row one count, one strip, one link. Dated: the sets whose material
+  carries the year (the `from` taxonomy, /from/2022/); Posted: the sets that went up that year
+  (the year archive, /2022/). Posted's "+" shows its months
+  (newest first, each to /2022/03/). Every "+" (Series, Time, Medium) opens gently:
+  the rows below glide, the new rows fade in one after another; closing fades them, then glides. A click
+  anywhere on a row follows it, to its archive.
+  The map zooms and drags (3 Dec 2026): drag, ⌘/Ctrl + wheel or pinch, double-click, the + − Whole
+  map buttons, keys on the focused map; on touch two fingers move it, one scrolls the page.
+  Held while scrolling (3 Dec 2026): the menu's line (site title and tabs) and the table's column
+  heads stay at the top, on the sheet's own paper; in Place the column heads stay under the map.
   Keys: M opens and closes the menu, P the design panel.
   Every setting is kept in the address (?page=place&open=.6…), never in the browser's storage.
 -->
@@ -73,13 +89,13 @@ h2, h3, p { margin: 0; font-weight: 400; font-size: inherit; }
 /* ---------- Cursors: the real files, the site's rules (archive links = folder, works = stack) ---------- */
 body { cursor: url("../images/cursors/straight/light/arrow.svg") 2 2, auto; }
 button, .m-sheet a, .page a { cursor: url("../images/cursors/straight/light/hand.svg") 8 4, pointer; }
-.m-sheet a.to-archive, .page a.to-archive { cursor: url("../images/cursors/straight/light/folder.svg") 4 8, pointer; }
-.m-sheet a.to-work, .page a.to-work { cursor: url("../images/cursors/straight/light/stack.svg") 21 21, pointer; }
+.m-sheet a.to-archive, .page a.to-archive, .m-sheet tr.to-archive { cursor: url("../images/cursors/straight/light/folder.svg") 4 8, pointer; }
+.m-sheet a.to-work, .page a.to-work, .m-sheet tr.to-work { cursor: url("../images/cursors/straight/light/stack.svg") 21 21, pointer; }
 .m-sheet a[target] { cursor: url("../images/cursors/straight/light/external.svg") 21 21, pointer; }
 .scheme-dark { cursor: url("../images/cursors/straight/dark/arrow.svg") 2 2, auto; }
 .scheme-dark button, .scheme-dark .m-sheet a, .scheme-dark .page a { cursor: url("../images/cursors/straight/dark/hand.svg") 8 4, pointer; }
-.scheme-dark .m-sheet a.to-archive, .scheme-dark .page a.to-archive { cursor: url("../images/cursors/straight/dark/folder.svg") 4 8, pointer; }
-.scheme-dark .m-sheet a.to-work, .scheme-dark .page a.to-work { cursor: url("../images/cursors/straight/dark/stack.svg") 21 21, pointer; }
+.scheme-dark .m-sheet a.to-archive, .scheme-dark .page a.to-archive, .scheme-dark .m-sheet tr.to-archive { cursor: url("../images/cursors/straight/dark/folder.svg") 4 8, pointer; }
+.scheme-dark .m-sheet a.to-work, .scheme-dark .page a.to-work, .scheme-dark .m-sheet tr.to-work { cursor: url("../images/cursors/straight/dark/stack.svg") 21 21, pointer; }
 .scheme-dark .m-sheet a[target] { cursor: url("../images/cursors/straight/dark/external.svg") 21 21, pointer; }
 
 /* ---------- The page behind ---------- */
@@ -133,20 +149,29 @@ html.menu-open { overflow: hidden; }
 [aria-current="page"] { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: .14em; }
 
 /* The latest sets of a row in one line, one height, each picture whole (never cropped) */
-.ims-strip { display: flex; gap: 4px; height: var(--reg-h, 56px); overflow: hidden; -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 64px), transparent); mask-image: linear-gradient(to right, #000 calc(100% - 64px), transparent); transition: opacity .4s var(--ease); }
-.ims-strip a { flex: none; height: 100%; display: block; }
-.ims-strip img { height: 100%; width: auto; display: block; opacity: 0; transition: opacity var(--open) var(--ease); }
+.ims-strip { display: flex; gap: 4px; height: var(--reg-h, 56px); overflow: hidden; transition: opacity .4s var(--ease); }
+/* Only whole pictures: fitStrips() hides those past the cell's edge and writes "+N", how many are
+   left, as a link to the row's page (Tiago, 3 Dec 2026). Each box has its picture's ratio, so the
+   fit is right before anything loads. */
+.ims-strip a { flex: none; height: 100%; display: block; position: relative; }
+.ims-strip a.ims-i { aspect-ratio: var(--ar); }
+.ims-strip a[hidden] { display: none; }
+.ims-strip img { height: 100%; width: 100%; display: block; opacity: 0; transition: opacity var(--open) var(--ease); }
+.ims-strip a.ims-more { height: auto; align-self: center; padding-left: 8px; font-size: var(--fs-content); line-height: 1; white-space: nowrap; font-variant-numeric: tabular-nums; }
+/* A post whose archive thumbnail is a video plays it here too, muted and looping, over its still */
+.ims-strip .ims-vid { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; transition: opacity var(--open) var(--ease); }
+.ims-strip .ims-vid.is-playing { opacity: 1; }
 .ims-strip img.is-loaded { opacity: 1; transition-delay: calc(var(--k) * 40ms); }
 
 /* ---------- Place: the map (OpenStreetMap coastline drawn once, no library, no tiles) ---------- */
 /* The drawing fills the width; the places' extent sits in the middle (meet), the coast runs on to
    the edges, which clip it. Land is told from sea by the line only ("Line"), or 4% of ink ("Tint"). */
 .pm { margin: 0 0 40px; }
-/* Above the table, from sm up, the map is held at the top of the sheet while the table scrolls
-   under it, so a dot pointed at can bring its row to the middle of the space below (Tiago,
+/* Above the table, from sm up, the map is held under the menu's line while the table scrolls
+   under it (its column heads held just below it), so a dot pointed at can bring its row to the middle of the space below (Tiago,
    29 Nov 2026). Its paper is the sheet's own gradient, fixed to the window, so it reads as no box. */
 @media (min-width: 576px) {
-  .pm-wrap .pm { position: sticky; top: 0; z-index: 2; padding-top: var(--gutter); margin-top: calc(var(--gutter) * -1);
+  .pm-wrap .pm { position: sticky; top: var(--band, 0px); z-index: 2; margin-bottom: 0; padding-bottom: 40px;
     background: linear-gradient(to top, color-mix(in srgb, var(--tg-paper-bottom) calc(var(--sheet) * 100%), transparent), color-mix(in srgb, var(--tg-paper-top) calc(var(--sheet) * 100%), transparent)) fixed; }
 }
 .pm-draw { position: relative; height: var(--map-h, 45vh); overflow: hidden; }
@@ -155,6 +180,7 @@ html.menu-open { overflow: hidden; }
 .pm-fill { fill: none; stroke: none; }
 html[data-mland="tint"] .pm-fill { fill: color-mix(in srgb, var(--tg-ink) 4%, transparent); }
 .pm-dot circle { fill: var(--tg-ink); transition: opacity .4s var(--ease); }
+.pm-dot circle.hit { fill: transparent; stroke: none; }
 .pm-dot .ring { fill: none; stroke: var(--tg-ink); stroke-width: 1.5px; vector-effect: non-scaling-stroke; }
 .pm.has-focus .pm-dot:not(.on) circle { opacity: .3; }
 .pm-dot:focus-visible { outline: none; }
@@ -170,10 +196,33 @@ html[data-mland="tint"] .pm-fill { fill: color-mix(in srgb, var(--tg-ink) 4%, tr
 /* "Beside the table" on wide screens: the table left, the map right, held in view while the table scrolls */
 @media (min-width: 1400px) {
   html[data-map="beside"] .pm-wrap { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 40%); gap: 0 40px; align-items: start; }
-  html[data-map="beside"] .pm-wrap .pm { order: 2; position: sticky; top: calc(var(--fs) * 1.2 + 56px); margin-bottom: 0; }
+  html[data-map="beside"] .pm-wrap .pm { order: 2; position: sticky; top: var(--band, 0px); margin-bottom: 0; padding-bottom: 0; background: none; }
   html[data-map="beside"] .pm-wrap .pm-draw { height: calc(100vh - var(--fs) * 1.2 - 140px); }
 }
 html[data-map="off"] .pm { display: none; }
+/* Zoom and drag (3 Dec 2026): the open hand over the map, the closed hand while dragging (the
+   theme's drawn grab / grabbing, as on the horizontal galleries); dots keep the folder.
+   The hotspot is the index fingertip (closed: its knuckle), not the palm, so the finger points at
+   the dot it finds (Tiago, 3 Dec 2026; the same as the theme's, from bin/cursors-derive.py). One finger
+   scrolls the page over the map (two move it), unless the touch switch says one finger. */
+html[data-mzoom="on"] .pm-draw { -webkit-user-select: none; user-select: none; -webkit-user-drag: none; touch-action: pan-x pan-y; cursor: url("../images/cursors/straight/light/grab.svg") 10 10, grab; }
+html[data-mzoom="on"][data-mtouch="one"] .pm-draw { touch-action: none; }
+html[data-mzoom="on"] .m-sheet .pm-draw.is-grabbing, html[data-mzoom="on"] .m-sheet .pm-draw.is-grabbing a { cursor: url("../images/cursors/straight/light/grabbing.svg") 11 14, grabbing; }
+html[data-mzoom="on"] .scheme-dark .pm-draw { cursor: url("../images/cursors/straight/dark/grab.svg") 10 10, grab; }
+html[data-mzoom="on"] .scheme-dark .m-sheet .pm-draw.is-grabbing, html[data-mzoom="on"] .scheme-dark .m-sheet .pm-draw.is-grabbing a { cursor: url("../images/cursors/straight/dark/grabbing.svg") 11 14, grabbing; }
+.pm-draw:focus { outline: none; }
+.pm-draw:focus-visible { outline: 1.5px solid var(--tg-ink); outline-offset: 4px; }
+/* + − Whole map: words in ink, no box; a halo of paper keeps the coast from running through them */
+.pm-ctl { position: absolute; right: 0; bottom: 0; z-index: 1; display: flex; }
+.pm-ctl button { min-width: 44px; min-height: 44px; padding: 0 10px; border: 0; color: inherit; font: inherit; font-size: var(--fs-content); line-height: 1;
+  background: none; text-shadow: 0 0 3px var(--tg-paper-top), 0 0 6px var(--tg-paper-top), 0 0 10px var(--tg-paper-top); }
+.pm-ctl button:first-child { padding-left: 14px; }
+.pm-ctl button[data-z="in"], .pm-ctl button[data-z="out"] { font-size: var(--fs); }   /* the signs read small at 22px */
+.pm-ctl button[hidden] { display: none; }
+.pm-ctl button:focus-visible { outline: 1.5px solid var(--tg-ink); outline-offset: -4px; }
+.pm-hint { position: absolute; top: 12px; left: 50%; z-index: 1; transform: translateX(-50%); padding: 4px 12px; font-size: var(--fs-content); line-height: 1.3; white-space: nowrap;
+  text-shadow: 0 0 3px var(--tg-paper-top), 0 0 6px var(--tg-paper-top), 0 0 10px var(--tg-paper-top); pointer-events: none; opacity: 0; transition: opacity .3s var(--ease); }
+.pm-hint.on { opacity: 1; }
 @media (max-width: 575.98px) { .pm { margin-bottom: 24px; } .pm-draw { height: 40vh; } }
 
 /* Reduced motion (switch, and the system setting) */
@@ -181,16 +230,21 @@ html[data-motion="reduced"] { --rise: 0px; --stagger: 0ms; }
 html[data-motion="reduced"] .e-reg tr, html[data-motion="reduced"] .pm .pm-line, html[data-motion="reduced"] .pm .pm-fill { transition: none !important; }
 @media (prefers-reduced-motion: reduce) { :root { --rise: 0px; --stagger: 0ms; } }
 
-/* ---------- One register, six ways in (Series · Posts · Time · Place · Medium · Links) ---------- */
+/* ---------- One register, five ways in (Series · Time · Place · Medium · Links) ---------- */
 .e-tabs { display: flex; gap: 1.1em; }
 .e-tabs [role="tab"][aria-selected="true"] { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: .14em; }
 /* The menu's own header line, top left where the site's title was: the site title, a link to
    the home page, then the tabs (Tiago, 29 Nov 2026); where the window is too narrow for it
    (a phone, a tablet) the line scrolls sideways and stops at the folder */
-.e-top { position: absolute; top: var(--gutter); left: var(--gutter); right: calc(var(--gutter) + 56px); z-index: 3; display: flex; gap: 1.1em; font-size: var(--fs); line-height: 1.2; overflow: auto hidden; scrollbar-width: none; white-space: nowrap; padding-bottom: 6px; }
+/* Held while the menu scrolls (Tiago, 3 Dec 2026): the line sits in a band as wide as the window,
+   on the sheet's own paper (fixed to the window, so it reads as no box), and the table's column
+   heads are held right under it (under the map in Place). The band ends where the table began. */
+.e-head { position: sticky; top: 0; z-index: 4; margin: 0 calc(var(--gutter) * -1); padding: var(--gutter) var(--gutter) calc(42px - var(--gutter));
+  background: linear-gradient(to top, color-mix(in srgb, var(--tg-paper-bottom) calc(var(--sheet) * 100%), transparent), color-mix(in srgb, var(--tg-paper-top) calc(var(--sheet) * 100%), transparent)) fixed; }
+.e-top { margin-right: 56px; display: flex; gap: 1.1em; font-size: var(--fs); line-height: 1.2; overflow: auto hidden; scrollbar-width: none; white-space: nowrap; padding-bottom: 6px; }
 .e-top::-webkit-scrollbar { display: none; }
 .e-home { white-space: nowrap; }
-.m-body { padding-top: calc(var(--fs) * 1.2 + 48px); }
+.m-body { padding-top: 0; display: block; }
 /* Links: type, name and the whole address */
 .e-reg td.url { white-space: normal; overflow-wrap: break-word; }  /* a long address breaks after a slash or a dot (<wbr>) */
 .e-panel { transition: opacity .2s var(--ease); }
@@ -199,15 +253,20 @@ html[data-motion="reduced"] .e-reg tr, html[data-motion="reduced"] .pm .pm-line,
 .m-sheet .e-panel:not(.ready) .m-in { opacity: 0; transform: translateY(var(--rise)); transition: none; }
 /* Table type (Tiago, 29 Nov 2026): the content 30px ($font-size), the column heads 22px ($font-size-content). */
 .e-reg { width: 100%; border-collapse: collapse; table-layout: fixed; font-size: var(--fs); line-height: 1.2; }
+.e-reg thead { position: sticky; top: var(--head-top, var(--band, 0px)); z-index: 3; background: linear-gradient(to top, color-mix(in srgb, var(--tg-paper-bottom) calc(var(--sheet) * 100%), transparent), color-mix(in srgb, var(--tg-paper-top) calc(var(--sheet) * 100%), transparent)) fixed; }
 .e-reg th { font-weight: 400; font-size: var(--fs-content); text-align: left; padding: 0 1em 8px 0; white-space: nowrap; }
 .e-reg th button { text-align: left; }
 .e-reg th button[aria-sort]:not([aria-sort="none"]) { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: .14em; }
 .e-reg td { padding: 10px 1em 10px 0; vertical-align: middle; overflow: hidden; text-overflow: ellipsis; }
 .e-reg td.im { padding-right: 0; }
-.e-reg td.id, .e-reg td.yr, .e-reg td.n, .e-reg td.pub, .e-reg th.yr, .e-reg th.n, .e-reg th.pub { font-variant-numeric: tabular-nums; }
+.e-reg td.yr, .e-reg td.n, .e-reg th.yr, .e-reg th.n { font-variant-numeric: tabular-nums; }
 .e-reg td.n, .e-reg th.n { text-align: right; padding-right: 1.6em; }
 .e-reg td.name { white-space: nowrap; }
 .e-reg td.rgp { display: none; }
+/* Time: a year's two rows read as one, with room above each year but the first. Dated keeps the
+   room of Posted's "+" (an empty .tw), so the two words line up; the months indent under Posted. */
+.e-time tr.y-first:not(:first-child) td { padding-top: 28px; }
+.e-time td.yr-l { font-variant-numeric: tabular-nums; }
 /* The row pointed at (or whose dot is pointed at on the map) gets a line above and below it,
    as all rows had before; no text is underlined on hover (Tiago, 29 Nov 2026). The marked row
    of the page you are on keeps its underline. */
@@ -223,25 +282,24 @@ html[data-motion="reduced"] .e-reg tr, html[data-motion="reduced"] .pm .pm-line,
 .m-sheet.is-open .e-panel.ready .e-reg thead tr { background-size: 100% 1px; transition: background-size calc(var(--open) * 1.4) var(--ease) calc(var(--i, 0) * var(--stagger)); }
 /* While a row is pointed at, the other rows' pictures step back; text never does */
 .e-reg tbody.has-focus tr:not(.on) .ims-strip { opacity: .3; }
-.e-reg tr.e-new { opacity: 0; }
-.e-reg tr.e-fade { transition: opacity var(--open) var(--ease); }
 .e-reg .tw { display: inline-block; width: 1em; text-align: center; margin-left: -.15em; }
 .e-reg tr[hidden] { display: none; }
-.e-end td { padding-top: 18px; }
 @media (max-width: 575.98px) {
-  .e-reg thead, .e-reg colgroup, .e-reg td.n, .e-reg td.pub, .e-reg td.yr { display: none; }
+  .e-reg thead, .e-reg colgroup, .e-reg td.n, .e-reg td.yr { display: none; }
   .e-reg, .e-reg tbody { display: block; }
   .e-reg tr { display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: 1em; padding: 10px 0; }
   .e-reg td { display: block; padding: 0; }
   .e-reg td.name { grid-column: 1; grid-row: 1; white-space: normal; }
   .e-reg td.rgp { display: block; grid-column: 2; grid-row: 1; text-align: right; font-variant-numeric: tabular-nums; }
-  .e-reg td.meta { grid-column: 1; grid-row: 2; }
-  .e-reg td.id { grid-column: 2; grid-row: 2; text-align: right; }
   .e-reg td.im { grid-column: 1 / -1; grid-row: 3; margin-top: 8px; }
   .e-reg td.url { grid-column: 1 / -1; grid-row: 2; }
   .e-reg td.type { display: none; }
-  .e-reg .ims-strip { height: 48px; overflow-x: auto; scrollbar-width: none; }
-  .e-end td { grid-column: 1 / -1; }
+  .e-time td.yr-l { grid-column: 1 / -1; grid-row: 1; margin-bottom: 4px; }
+  .e-time td.yr-l:empty { display: none; }
+  .e-time td.name, .e-time td.rgp { grid-row: 2; }
+  .e-time tr.y-first:not(:first-child) { padding-top: 28px; }
+  .e-time tr.y-first:not(:first-child) td { padding-top: 0; }
+  .e-reg .ims-strip { height: 48px; }
 }
 
 /* ---------- The design panel (outside the design, system font). P shows and hides it. ---------- */
@@ -303,10 +361,10 @@ html[data-motion="reduced"] .e-reg tr, html[data-motion="reduced"] .pm .pm-line,
      Settings, all in the address (?page=place&open=.6 …), never in storage.
      ------------------------------------------------------------------ */
   const DEFAULTS = {
-    etab: 'page', porder: 'sets', ipage: 60,
+    etab: 'page', porder: 'sets',
     follow: 'inert', scheme: 'light', page: 'grid', motion: 'full',
     open: 0.6, close: 0.35, stagger: 50, rise: 4, ease: 'ease-out', sheet: 1, regh: 56,
-    map: 'above', mext: 'archive', mdet: '1.4', mdots: 'sets', mland: 'line', maph: 45, coast: 1.5
+    map: 'above', mext: 'archive', mdet: '1.4', mdots: 'sets', mland: 'line', maph: 45, coast: 1.5, mzoom: 'on', mtouch: 'two', mcoast: 'ne'
   };
   const S = Object.assign({}, DEFAULTS);
   const q = new URLSearchParams(location.search);
@@ -331,11 +389,13 @@ html[data-motion="reduced"] .e-reg tr, html[data-motion="reduced"] .pm .pm-line,
     ['map', 'Place: map', [['above', 'Above the table'], ['beside', 'Beside (wide screens)'], ['off', 'Off']]],
     ['mext', 'Place: map extent', [['archive', 'Every place'], ['europe', 'Europe only']]],
     ['mdet', 'Place: coast detail', [['0.7', 'Fine'], ['1.4', 'Medium'], ['2.8', 'Coarse']]],
+    ['mcoast', 'Place: coast data', [['ne', 'Natural Earth'], ['osm', 'OpenStreetMap']]],
     ['mdots', 'Place: dots', [['sets', 'By sets'], ['one', 'One size']]],
-    ['mland', 'Place: land', [['line', 'Line only'], ['tint', 'Tinted 4%']]]
+    ['mland', 'Place: land', [['line', 'Line only'], ['tint', 'Tinted 4%']]],
+    ['mzoom', 'Place: zoom and drag', [['on', 'On'], ['off', 'Off']]],
+    ['mtouch', 'Place: touch moves the map with', [['two', 'Two fingers'], ['one', 'One finger']]]
   ];
   const KNOBS = [
-    ['ipage', 'Index rows at a time', 30, 180, 30, ''],
     ['regh', 'Image height', 32, 120, 4, 'px'],
     ['maph', 'Place: map height', 25, 75, 5, 'vh'],
     ['coast', 'Place: coast line', 0.5, 2.5, 0.25, 'px'],
@@ -354,6 +414,7 @@ html[data-motion="reduced"] .e-reg tr, html[data-motion="reduced"] .pm .pm-line,
      ------------------------------------------------------------------ */
   let D = null;
   let SETS = [];
+  let GAL = {};   // test-data/galleries.json: each set's gallery (n, the first 24 in g) and moving thumbnail (tv)
   const BASE = 'https://tiags.space';
 
   // Three groups (Tiago, 29 Nov 2026): the open series, the one with the most recent post first;
@@ -369,15 +430,15 @@ html[data-motion="reduced"] .e-reg tr, html[data-motion="reduced"] .pm .pm-line,
   const range = (s) => (s.open ? s.from + '–' : s.from + '–' + s.to);
   const currentType = () => (S.page === 'set' ? 'dusk' : null);
   const BERLIN = () => (D.places.find((p) => p.name === 'Berlin') || {}).id;
-  const dotDate = (d) => d.replace(/-/g, '.');
+  // The years of the first and the last published post of a list (the Series tab's From and To)
+  const pubYears = (list) => { const ys = list.map((x) => +x.d.slice(0, 4)); return ys.length ? [Math.min.apply(null, ys), Math.max.apply(null, ys)] : [null, null]; };
   const withImg = (list) => list.filter((x) => x.img);
   const yearsOf = (list) => { const ys = []; list.forEach((x) => x.o.forEach((y) => ys.push(y))); return ys.length ? [Math.min.apply(null, ys), Math.max.apply(null, ys)] : [null, null]; };
   const rgText = (a, b) => (a == null ? '' : (a === b ? String(a) : a + '–' + b));
-  const seriesName = (type) => (D.series.find((s) => s.type === type) || {}).name || type;
 
   /* ------------------------------------------------------------------
      The menu: one register, five ways in. The same table for Series,
-     Sets, Time, Place and Medium, filled from every set.
+     Time, Place and Medium, filled from every set, and Links.
      ------------------------------------------------------------------ */
   const body = document.getElementById('m-body');
   const sheet = document.getElementById('site-menu');
@@ -385,34 +446,165 @@ html[data-motion="reduced"] .e-reg tr, html[data-motion="reduced"] .pm .pm-line,
   const panelEl = document.getElementById('panel');
   const hdrLabel = document.getElementById('hdr-label');
 
-  // The tab words (Tiago, 29 Nov 2026): Series · Posts · Time · Place · Medium · Links (keys unchanged; Posts was Sets until 29 Nov)
-  const TABS = [['series', 'Series'], ['index', 'Posts'], ['origin', 'Time'], ['place', 'Place'], ['medium', 'Medium'], ['links', 'Links']];
-  const E = { tab: 'series', shown: 0, psort: null, io: null };
+  // The tab words (Tiago, 29 Nov 2026): Series · Time · Place · Medium · Links (keys unchanged). Posts
+  // (every post with its ID, the Index in the menu's form) was removed on 3 Dec 2026: the Index is a page
+  const TABS = [['series', 'Series'], ['origin', 'Time'], ['place', 'Place'], ['medium', 'Medium'], ['links', 'Links']];
+  const E = { tab: 'series', psort: null };
 
   // Which tab opens first: the one of the page you are on (or always Series)
   function eStart() {
     if (S.etab === 'series') { return 'series'; }
-    return { set: 'series', place: 'place', year: 'origin', index: 'index' }[S.page] || 'series';
+    return { set: 'series', place: 'place', year: 'origin' }[S.page] || 'series';
   }
 
-  // The latest sets of a list, one height, each picture whole
-  function strip(list, max) {
-    return '<div class="ims-strip">' + withImg(list).slice(0, max || 14).map((x, k) =>
-      '<a href="' + esc(x.u) + '" class="to-work" data-title="' + esc(x.t) + '"><img src="' + esc(x.img.s) + '" alt="' + esc(x.t) + '" width="' + (x.img.w || 480) + '" height="' + (x.img.h || 360) + '" style="--k:' + k + '" loading="lazy" decoding="async"></a>').join('') + '</div>';
+  // A strip of pictures, one height, each whole, in order; fitStrips() keeps those that fit and
+  // ends the strip with "+N" when more are left. `items`: { u, s, w, h, tv }; `total` counts
+  // every item, also those past the 24 written; `more` is the "+N" link (the row's page).
+  const STRIP_MAX = 24;
+  function strip(items, total, more) {
+    return '<div class="ims-strip" data-total="' + total + '">' + items.slice(0, STRIP_MAX).map((x, k) => {
+      const w = x.w || 480, h = x.h || 360;
+      return '<a href="' + esc(x.u) + '" class="ims-i to-archive" tabindex="-1" style="--ar:' + w + '/' + h + '">'
+        + (x.s ? '<img src="' + esc(x.s) + '" alt="' + esc(x.t || '') + '" width="' + w + '" height="' + h + '" style="--k:' + k + '" loading="lazy" decoding="async">' : '')
+        + (x.tv ? '<video class="ims-vid" muted loop playsinline disablepictureinpicture preload="none" aria-hidden="true" data-src="' + esc(x.tv.src) + '"></video>' : '')
+        + '</a>';
+    }).join('') + '<a href="' + esc(more) + '" class="ims-more to-archive" tabindex="-1" aria-hidden="true" hidden></a></div>';
+  }
+  // The latest sets of a list: each set's own picture (its moving thumbnail, when it has one).
+  // In Series, Time, Place and Medium the whole row leads to its archive page, pictures included,
+  // never to a single post (Tiago, 3 Dec 2026)
+  function setStrip(list, more) {
+    const items = withImg(list).map((x) => ({ u: more, s: x.img.s, w: x.img.w, h: x.img.h, tv: (GAL[x.id] || {}).tv }));
+    return strip(items, items.length, more);
+  }
+
+  // Keep only the pictures that fit whole in their cell, room kept for "+N" while more are left.
+  // Runs after a tab is filled, rows are added or a branch opens, and on every change of width
+  // (a ResizeObserver on the panel), so the count follows the window as it is dragged.
+  const GAP = 4;
+  function fitStrips(root, force) {
+    if (!root) { return; }
+    root.querySelectorAll('.ims-strip').forEach((st) => {
+      const W = st.clientWidth, H = st.clientHeight;
+      if (!W || !H) { return; }            // in a hidden row: fitted when it opens
+      const key = W + 'x' + H;
+      if (!force && st.dataset.fit === key) { return; }
+      st.dataset.fit = key;
+      const items = st.querySelectorAll('a.ims-i');
+      const total = +st.dataset.total || items.length;
+      const more = st.querySelector('.ims-more');
+      more.textContent = '+' + total;      // the widest it can be: its room is kept
+      more.hidden = false;
+      const reserve = more.offsetWidth + GAP;
+      let x = 0, n = 0;
+      for (; n < items.length; n++) {
+        const [w, h] = items[n].style.getPropertyValue('--ar').split('/').map(Number);
+        const next = x + (n ? GAP : 0) + H * w / h;
+        if (next + (total - n - 1 > 0 ? reserve : 0) > W) { break; }
+        x = next;
+      }
+      items.forEach((a, k) => { a.hidden = k >= n; });
+      const left = total - n;
+      more.textContent = '+' + left;
+      more.hidden = left <= 0;
+    });
+  }
+  let fitRO = null, fitRaf = 0;
+  function watchFit(panel) {
+    if (fitRO) { fitRO.disconnect(); }
+    fitRO = new ResizeObserver(() => { cancelAnimationFrame(fitRaf); fitRaf = requestAnimationFrame(() => fitStrips(panel)); });
+    fitRO.observe(panel);
+  }
+  if (document.fonts) { document.fonts.ready.then(() => fitStrips(document.getElementById('e-panel'), true)); }
+
+  // A "+" opens and closes gently (Tiago, 3 Dec 2026), the same in Series, Time and Medium:
+  // the rows below glide to their new place while the new rows fade in one after another
+  // (the menu's own tempo, rise and stagger); closing, the rows fade out first, then the
+  // rows below glide up. Instant under reduced motion.
+  const FOLDING = new WeakMap();   // a parent row whose rows are fading out: { timer, rows }
+  function rowsAfter(tr) {
+    const out = [];
+    for (let r = tr.nextElementSibling; r; r = r.nextElementSibling) {
+      if (!r.hidden) { out.push(r); }
+      if (out.length > 60) { break; }   // far enough below the window
+    }
+    return out;
+  }
+  function glide(rows, tops) {
+    rows.forEach((r, k) => {
+      const dy = tops[k] - r.getBoundingClientRect().top;
+      if (!dy) { return; }
+      r.animate([{ transform: 'translateY(' + dy + 'px)' }, { transform: 'none' }], { duration: S.open * 1000 * 0.8, easing: S.ease });
+    });
+  }
+  const stop = (rows) => rows.forEach((r) => r.getAnimations().forEach((x) => x.cancel()));
+  function unfold(panel, parent, kids) {
+    const was = FOLDING.get(parent);   // opened again while closing: the closing stops where it is
+    if (was) { clearTimeout(was.timer); FOLDING.delete(parent); stop(was.rows); was.rows.forEach((r) => { if (!kids.includes(r)) { r.hidden = true; } }); }
+    if (stillOnly()) { kids.forEach((r) => { r.hidden = false; }); fitStrips(panel); return; }
+    const below = rowsAfter(parent).filter((r) => !kids.includes(r));
+    stop(below.concat(kids));
+    const tops = below.map((r) => r.getBoundingClientRect().top);
+    kids.forEach((r) => { r.hidden = false; });
+    fitStrips(panel);
+    glide(below, tops);
+    kids.forEach((r, k) => r.animate(
+      [{ opacity: 0, transform: 'translateY(' + S.rise + 'px)' }, { opacity: 1, transform: 'none' }],
+      { duration: S.open * 1000, easing: S.ease, delay: Math.min(k, 12) * S.stagger, fill: 'backwards' }));
+  }
+  function fold(panel, parent, rows) {
+    if (stillOnly() || !rows.length) { rows.forEach((r) => { r.hidden = true; }); return; }
+    stop(rows);
+    rows.forEach((r) => r.animate([{ opacity: 1 }, { opacity: 0 }], { duration: S.close * 1000, easing: S.ease, fill: 'forwards' }));
+    FOLDING.set(parent, { rows, timer: setTimeout(() => {
+      FOLDING.delete(parent);
+      const below = rowsAfter(parent).filter((x) => !rows.includes(x));
+      const tops = below.map((x) => x.getBoundingClientRect().top);
+      stop(rows);
+      rows.forEach((x) => { x.hidden = true; });
+      glide(below, tops);
+    }, S.close * 1000) });
+  }
+
+
+  // Moving thumbnails load and play only while on screen in the open menu (as the archive's teasers)
+  const stillOnly = () => matchMedia('(prefers-reduced-motion: reduce)').matches || S.motion === 'reduced';
+  let vidIO = null;
+  function watchVideos(root) {
+    if (!vidIO) {
+      vidIO = new IntersectionObserver((en) => en.forEach((e) => {
+        const v = e.target;
+        if (e.isIntersecting && sheet.classList.contains('is-open') && !stillOnly()) {
+          if (!v.getAttribute('src')) { v.src = v.dataset.src; }
+          const p = v.play(); if (p) { p.catch(() => {}); }
+        } else if (!v.paused) { v.pause(); }
+      }), { root: sheet, rootMargin: '200px 0px' });
+      sheet.addEventListener('playing', (e) => { if (e.target.classList && e.target.classList.contains('ims-vid')) { e.target.classList.add('is-playing'); } }, true);
+    }
+    root.querySelectorAll('video.ims-vid').forEach((v) => vidIO.observe(v));
+  }
+  function stopVideos(root) {
+    root.querySelectorAll('video.ims-vid').forEach((v) => { if (vidIO) { vidIO.unobserve(v); } v.pause(); });
   }
   const cur = (yes) => (yes ? ' aria-current="page"' : '');
   const colgroup = (ws) => '<colgroup>' + ws.map((w) => '<col' + (w ? ' style="width:' + w + '"' : '') + '>').join('') + '</colgroup>';
   const head = (cells) => '<thead><tr class="m-in">' + cells.map((c) => '<th class="' + (c[1] || '') + '">' + c[0] + '</th>').join('') + '</tr></thead>';
-  // One row per series; the Log is followed by a row for each of its branches ("Log / Blwww"),
+  // One row per series; the Log has a + (as Medium's kinds) that shows its branches, indented,
   // open while the branch is not archived (ACF is_archived), with the years of its own sets:
   // open branches by their most recent post, then archived ones, last ended first
   function tabSeries() {
-    const row = (key, name, url, from, to, open, list, current) => '<tr class="m-in" data-key="' + key + '">'
-      + '<td class="name"><a href="' + esc(url) + '" class="to-archive"' + cur(current) + '>' + esc(name) + '</a></td>'
-      + '<td class="yr">' + (from || '') + '</td><td class="yr">' + (open ? '' : (to || '')) + '</td><td class="rgp">' + (from ? from + '–' + (open ? '' : to) : '') + '</td>'
-      + '<td class="im">' + strip(list) + '</td></tr>';
+    // From and To: always the years of the first and the last published post, open series too (Tiago, 3 Dec 2026)
+    const row = (key, name, url, from, to, open, list, current, parent, kids) => {
+      const [a, z] = pubYears(list);
+      return '<tr class="m-in to-archive" data-key="' + key + '"' + (parent ? ' data-parent="' + parent + '" hidden' : '') + '>'
+        + '<td class="name"' + (parent ? ' style="padding-left:1.1em"' : '') + '>'
+        + (kids ? '<button class="tw" aria-expanded="false" data-open="' + key + '" aria-label="Show ' + esc(name) + '’s branches"><span>+</span></button>' : '')
+        + '<a href="' + esc(url) + '" class="to-archive"' + cur(current) + '>' + esc(name) + '</a></td>'
+        + '<td class="yr">' + (a || '') + '</td><td class="yr">' + (z || '') + '</td><td class="rgp">' + rgText(a, z) + '</td>'
+        + '<td class="im">' + setStrip(list, url) + '</td></tr>';
+    };
     const rows = ordered().map((s) => {
-      let h = row(s.type, s.name, s.url, s.from, s.to, s.open, SETS.filter((x) => x.type === s.type), s.type === currentType());
+      let h = row(s.type, s.name, s.url, s.from, s.to, s.open, SETS.filter((x) => x.type === s.type), s.type === currentType(), null, s.type === 'log' && D.logBranches.some((br) => SETS.some((x) => x.type === 'log' && (x.b || []).includes(br.id))));
       if (s.type === 'log') {
         D.logBranches.map((br) => {
           const list = SETS.filter((x) => x.type === 'log' && (x.b || []).includes(br.id));
@@ -420,63 +612,53 @@ html[data-motion="reduced"] .e-reg tr, html[data-motion="reduced"] .pm .pm-line,
           return { br, list, a, z, open: s.open && !br.archived, latest: list.reduce((m, x) => (x.d > m ? x.d : m), '') };
         }).filter((r) => r.list.length)
           .sort((x, y) => (y.open - x.open) || (x.open ? byLatest(x, y) : (y.z - x.z)) || x.br.name.localeCompare(y.br.name))
-          .forEach((r) => { h += row('log-' + r.br.id, 'Log / ' + r.br.name, r.br.url, r.a, r.z, r.open, r.list, false); });
+          .forEach((r) => { h += row('log-' + r.br.id, r.br.name, r.br.url, r.a, r.z, r.open, r.list, false, 'log'); });
       }
       return h;
     }).join('');
     return '<table class="e-reg">' + colgroup(['9em', '3.6em', '3.6em', '']) + head([['Series'], ['From', 'yr'], ['To', 'yr'], ['Images']]) + '<tbody>' + rows + '</tbody></table>';
   }
 
-  // Index: every set, newest published first, with its post ID
-  function indexRow(x) {
-    const o = x.o.length ? rgText(x.o[0], x.o[x.o.length - 1]) : '';
-    return '<tr class="m-in" data-key="' + x.id + '"><td class="id">' + x.id + '</td>'
-      + '<td class="name"><a href="' + esc(x.u) + '" class="to-work">' + esc(x.t) + '</a></td>'
-      + '<td class="meta">' + esc(seriesName(x.type)) + '</td><td class="yr">' + o + '</td><td class="pub">' + dotDate(x.d) + '</td><td class="rgp">' + o + '</td>'
-      + '<td class="im">' + strip([x], 1) + '</td></tr>';
-  }
-  function tabIndex() {
-    E.shown = Math.min(SETS.length, S.ipage);
-    return '<table class="e-reg e-index">' + colgroup(['5em', '', '6.4em', '5.4em', '8em', '7em']) + head([['ID'], ['Title'], ['Series'], ['Time', 'yr'], ['Published', 'pub'], ['Image']])
-      + '<tbody>' + SETS.slice(0, E.shown).map(indexRow).join('') + '</tbody><tbody class="e-tail">' + indexTail() + '</tbody></table>';
-  }
-  function indexTail() {
-    return E.shown < SETS.length
-      ? '<tr class="e-more"><td colspan="6"></td></tr>'
-      : '<tr class="e-end"><td colspan="6"><a href="' + BASE + '/index/" class="to-archive">The Index page</a></td></tr>';
-  }
-  function moreIndex() {
-    const panel = document.getElementById('e-panel');
-    const tb = panel && panel.querySelector('.e-index tbody:not(.e-tail)');
-    if (!tb || E.shown >= SETS.length) { return; }
-    const from = E.shown;
-    E.shown = Math.min(SETS.length, E.shown + S.ipage);
-    tb.insertAdjacentHTML('beforeend', SETS.slice(from, E.shown).map((x) => indexRow(x).replace('class="m-in"', 'class="e-new"')).join(''));
-    panel.querySelector('.e-tail').innerHTML = indexTail();
-    requestAnimationFrame(() => requestAnimationFrame(() => tb.querySelectorAll('tr.e-new').forEach((r) => { r.classList.add('e-fade'); r.classList.remove('e-new'); })));
-    watchMore();
-  }
-  function watchMore() {
-    if (E.io) { E.io.disconnect(); }
-    const more = document.querySelector('#e-panel .e-more');
-    if (!more) { return; }
-    E.io = new IntersectionObserver((en) => { if (en.some((e) => e.isIntersecting)) { moreIndex(); } }, { root: sheet, rootMargin: '900px 0px' });
-    E.io.observe(more);
-  }
-
+  // Time (Tiago, 3 Dec 2026): two rows per year, each one count, one strip and one link, Dated
+  // first. Dated: the sets whose material is dated to that year (the `from` taxonomy,
+  // /from/2022/); a set can carry several years. Posted: the sets that went up that year
+  // (WordPress's year archive, /2022/). The year is written once, on the first row; each row's
+  // link is its word. A kind with no sets has no row (2007 and 2008 have nothing posted).
+  // Posted's "+" shows the year's months, newest first like the years (the material is dated by
+  // year alone, so months are Posted only); each month leads to /2022/03/.
+  const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
   function tabOrigin() {
-    const years = D.origin.map((o) => +o.name).sort((a, b) => b - a);
+    const posted = {};
+    SETS.forEach((x) => { const y = +x.d.slice(0, 4); (posted[y] = posted[y] || []).push(x); });
+    const years = Array.from(new Set(D.origin.map((o) => +o.name).concat(Object.keys(posted).map(Number)))).sort((a, b) => b - a);
+    const row = (o) => '<tr class="m-in to-archive' + (o.first ? ' y-first' : '') + '" data-key="' + o.key + '"' + (o.parent ? ' data-parent="' + o.parent + '" hidden' : '') + '>'
+      + '<td class="yr-l">' + (o.first ? o.year : '') + '</td>'
+      + '<td class="name"' + (o.parent ? ' style="padding-left:1.95em"' : '') + '>' + (o.tw || (o.parent ? '' : '<span class="tw" aria-hidden="true"></span>'))
+      + '<a href="' + esc(o.url) + '" class="to-archive"' + cur(o.current) + '>' + o.word + '</a></td>'
+      + '<td class="n">' + o.list.length + '</td><td class="rgp">' + o.list.length + '</td>'
+      + '<td class="im">' + setStrip(o.list, o.url) + '</td></tr>';
     const rows = years.map((y) => {
-      const list = SETS.filter((x) => x.o.includes(y));
-      if (!list.length) { return ''; }
-      const term = D.origin.find((o) => +o.name === y);
-      const names = ordered().filter((s) => list.some((x) => x.type === s.type)).map((s) => s.name).join(', ');
-      return '<tr class="m-in" data-key="' + y + '">'
-        + '<td class="name big"><a href="' + esc(term.url) + '" class="to-archive"' + cur(S.page === 'year' && y === 2016) + '>' + y + '</a></td>'
-        + '<td class="n">' + list.length + '</td><td class="meta">' + esc(names) + '</td><td class="rgp">' + list.length + '</td>'
-        + '<td class="im">' + strip(list) + '</td></tr>';
+      const dated = SETS.filter((x) => x.o.includes(y));
+      const went = posted[y] || [];
+      const term = dated.length ? D.origin.find((o) => +o.name === y) : null;
+      const pUrl = BASE + '/' + y + '/';
+      const byMonth = {};
+      went.forEach((x) => { const m = +x.d.slice(5, 7); (byMonth[m] = byMonth[m] || []).push(x); });
+      const months = Object.keys(byMonth).map(Number).sort((a, b) => b - a);
+      let h = '';
+      if (term) {
+        h += row({ key: 'd' + y, year: y, first: true, word: 'Dated', url: term.url, list: dated, current: S.page === 'year' && y === 2016 });
+      }
+      if (went.length) {
+        h += row({ key: 'p' + y, year: y, first: !term, word: 'Posted', url: pUrl, list: went,
+          tw: '<button class="tw" aria-expanded="false" data-open="y' + y + '" aria-label="Show the months of ' + y + '"><span>+</span></button>' });
+        months.forEach((m) => {
+          h += row({ key: 'y' + y + '-' + m, parent: 'y' + y, word: MONTHS[m - 1], url: pUrl + String(m).padStart(2, '0') + '/', list: byMonth[m] });
+        });
+      }
+      return h;
     }).join('');
-    return '<table class="e-reg">' + colgroup(['5em', '3.6em', '15em', '']) + head([['Year'], ['Sets', 'n'], ['Series'], ['Images']]) + '<tbody>' + rows + '</tbody></table>';
+    return '<table class="e-reg e-time">' + colgroup(['3.6em', '8.6em', '4.2em', '']) + head([['Year'], ['Kind'], ['Sets', 'n'], ['Images']]) + '<tbody>' + rows + '</tbody></table>';
   }
 
   function tabPlace() {
@@ -490,10 +672,10 @@ html[data-motion="reduced"] .e-reg tr, html[data-motion="reduced"] .pm .pm-line,
     const val = (r) => (sort.k === 'name' ? r.p.name : sort.k === 'a' ? (r.a || 0) : sort.k === 'b' ? (r.b || 0) : r.n);
     rows.sort((x, y) => { const a = val(x), b = val(y); return (typeof a === 'string' ? a.localeCompare(b) : a - b) * sort.dir || x.p.name.localeCompare(y.p.name); });
     const th = (label, k) => '<button data-sort="' + k + '" aria-sort="' + (sort.k === k ? (sort.dir > 0 ? 'ascending' : 'descending') : 'none') + '">' + label + '</button>';
-    const html = rows.map((r) => '<tr class="m-in" data-key="' + r.p.id + '">'
+    const html = rows.map((r) => '<tr class="m-in to-archive" data-key="' + r.p.id + '">'
       + '<td class="name"><a href="' + esc(r.p.url) + '" class="to-archive"' + cur(S.page === 'place' && r.p.id === berlin) + '>' + esc(r.p.name) + '</a></td>'
       + '<td class="yr">' + (r.a || '') + '</td><td class="yr">' + (r.b || '') + '</td><td class="n">' + r.n + '</td><td class="rgp">' + rgText(r.a, r.b) + '</td>'
-      + '<td class="im">' + strip(r.list) + '</td></tr>').join('');
+      + '<td class="im">' + setStrip(r.list, r.p.url) + '</td></tr>').join('');
     E.placeRows = rows;
     return '<div class="pm-wrap"><figure class="pm m-in" id="pm" aria-label="Map of the places"></figure>'
       + '<table class="e-reg e-place">' + colgroup(['12em', '3.6em', '3.6em', '3.6em', ''])
@@ -515,11 +697,11 @@ html[data-motion="reduced"] .e-reg tr, html[data-motion="reduced"] .pm .pm-line,
       (kids[parent] || []).map((t) => ({ t, list: setsOf(t) })).filter((r) => r.list.length).sort((a, b) => b.list.length - a.list.length).forEach(({ t, list }) => {
         const has = (kids[t.id] || []).some((c) => setsOf(c).length);
         const [a, b] = yearsOf(list);
-        h += '<tr class="m-in" data-key="' + t.id + '" data-parent="' + parent + '"' + (depth ? ' hidden' : '') + '>'
-          + '<td class="name" style="padding-left:' + (depth * 1.1) + 'em">' + (has ? '<button class="tw" aria-expanded="false" data-open="' + t.id + '" aria-label="Show ' + esc(t.name) + '’s kinds"><span>+</span></button>' : '<span class="tw"></span>')
+        h += '<tr class="m-in to-archive" data-key="' + t.id + '" data-parent="' + parent + '"' + (depth ? ' hidden' : '') + '>'
+          + '<td class="name" style="padding-left:' + (depth * 1.1) + 'em">' + (has ? '<button class="tw" aria-expanded="false" data-open="' + t.id + '" aria-label="Show ' + esc(t.name) + '’s kinds"><span>+</span></button>' : '')
           + '<a href="' + esc(t.url) + '" class="to-archive">' + esc(t.name) + '</a></td>'
           + '<td class="yr">' + (a || '') + '</td><td class="yr">' + (b || '') + '</td><td class="n">' + list.length + '</td><td class="rgp">' + rgText(a, b) + '</td>'
-          + '<td class="im">' + strip(list) + '</td></tr>';
+          + '<td class="im">' + setStrip(list, t.url) + '</td></tr>';
         walk(t.id, depth + 1);
       });
     })(0, 0);
@@ -529,13 +711,23 @@ html[data-motion="reduced"] .e-reg tr, html[data-motion="reduced"] .pm .pm-line,
   /* The map. OpenStreetMap's simplified land polygons (ODbL), drawn once into test-data/land.json
      (Lambert azimuthal equal-area, the tile cuts left out of the line, three detail levels); the
      places from test-data/places-geo.json (Nominatim, four by hand). No library, no tiles. */
-  let LAND = null, GEO = null, landReq = null;
+  let LAND = null, GEO = null, landReq = null, NE = null, neReq = null;
   function loadLand() {
     if (!landReq) {
       landReq = Promise.all([fetch('test-data/land.json').then((r) => r.json()), fetch('test-data/places-geo.json').then((r) => r.json())])
         .then(([l, g]) => { LAND = l; GEO = g.places; });
     }
-    return landReq;
+    if (S.mcoast === 'ne' && !neReq) { neReq = fetch('land.json').then((r) => r.json()).then((n) => { NE = n; }); }
+    return Promise.all([landReq, neReq]);
+  }
+  /* The switch "Place: coast data" (3 Dec 2026): Natural Earth (public domain, no credit needed),
+     land.json beside this page, built by bin/menu-land.py. Same projection and the "archive" framing only (the
+     extent switch does nothing with it); lines only, so "Tinted" shows no land. Two levels: the
+     coarser at 1×, the finer from 3× zoom and for "Fine"; Medium and Coarse both use the coarser. */
+  function coastExt() {
+    if (S.mcoast !== 'ne') { return LAND.extents[S.mext]; }
+    const lv = Object.keys(NE.line).sort((a, b) => b - a), a = NE.line[lv[0]], f = NE.line[lv[lv.length - 1]];
+    return { viewBox: NE.viewBox, origin: NE.origin, scale: NE.scale, line: { '0.7': f, '1.4': a, '2.8': a }, fill: { '0.7': '', '1.4': '', '2.8': '' } };
   }
   function project(lat, lng, ext) {
     const P = LAND.projection, rad = Math.PI / 180;
@@ -545,12 +737,29 @@ html[data-motion="reduced"] .e-reg tr, html[data-motion="reduced"] .pm .pm-line,
     const Y = -P.R * k * (Math.cos(p0) * Math.sin(p) - Math.sin(p0) * Math.cos(p) * Math.cos(l));
     return [(X - ext.origin[0]) * ext.scale, (Y - ext.origin[1]) * ext.scale];
   }
-  const dotR = (n) => (S.mdots === 'one' ? 3.5 : n >= 21 ? 6 : n >= 4 ? 4 : 2.5);
+  // Radii in screen px (Tiago, 3 Dec 2026: a bit bigger, the smallest is the old middle size,
+  // Lausanne's). Each dot also gets an invisible 12px circle, so the pointer finds it easily.
+  const dotR = (n) => (S.mdots === 'one' ? 5 : n >= 21 ? 8 : n >= 4 ? 5.5 : 4);
+  const HIT_R = 12;
+  // Where pointing areas overlap (a dense spot like Lausanne / Zurich / Strasbourg), the dot
+  // nearest the pointer wins, not the one drawn on top
+  function nearestDot(x, y) {
+    const fig = document.getElementById('pm');
+    let best = null, bd = Infinity;
+    if (fig) {
+      fig.querySelectorAll('.pm-dot').forEach((a) => {
+        const b = a.querySelector('circle.dot').getBoundingClientRect();
+        const d = Math.hypot(b.left + b.width / 2 - x, b.top + b.height / 2 - y);
+        if (d <= Math.max(HIT_R, b.width / 2 + 4) && d < bd) { bd = d; best = a; }
+      });
+    }
+    return best;
+  }
   function drawMap() {
     const fig = document.getElementById('pm');
     if (!fig) { return; }
-    if (!LAND) { loadLand().then(drawMap); return; }
-    const ext = LAND.extents[S.mext], vb = ext.viewBox;
+    if (!LAND || (S.mcoast === 'ne' && !NE)) { loadLand().then(drawMap); return; }
+    const ext = coastExt(), vb = ext.viewBox;
     const berlin = BERLIN();
     const dots = (E.placeRows || []).filter((r) => GEO[r.p.id] && GEO[r.p.id].kind !== 'none')
       .sort((a, b) => b.n - a.n)   // big dots under small ones
@@ -558,19 +767,241 @@ html[data-motion="reduced"] .e-reg tr, html[data-motion="reduced"] .pm .pm-line,
         const g = GEO[r.p.id], [x, y] = project(g.lat, g.lng, ext);
         const here = S.page === 'place' && r.p.id === berlin;
         return '<a href="' + esc(r.p.url) + '" class="pm-dot to-archive" data-key="' + r.p.id + '" data-n="' + r.n + '" data-name="' + esc(r.p.name) + '" aria-label="' + esc(r.p.name) + ', ' + r.n + ' sets"' + (here ? ' aria-current="page"' : '') + '>'
+          + '<circle class="hit" cx="' + x.toFixed(1) + '" cy="' + y.toFixed(1) + '" data-r="' + Math.max(HIT_R, dotR(r.n) + 4) + '"/>'
           + (here ? '<circle class="ring" cx="' + x.toFixed(1) + '" cy="' + y.toFixed(1) + '" data-r="' + (dotR(r.n) + 5) + '"/>' : '')
           + '<circle class="dot" cx="' + x.toFixed(1) + '" cy="' + y.toFixed(1) + '" data-r="' + dotR(r.n) + '"/></a>';
       }).join('');
-    fig.innerHTML = '<div class="pm-draw"><svg viewBox="' + vb.join(' ') + '" preserveAspectRatio="xMidYMid meet" aria-hidden="false" role="group" aria-label="Places">'
+    const zoom = S.mzoom === 'on';
+    fig.innerHTML = '<div class="pm-draw"' + (zoom ? ' tabindex="0" aria-label="Map of places. Arrows move it, plus and minus zoom, 0 shows the whole map."' : '') + '><svg viewBox="' + vb.join(' ') + '" preserveAspectRatio="xMidYMid meet" aria-hidden="false" role="group" aria-label="Places">'
       + '<path class="pm-fill" d="' + ext.fill[S.mdet] + '"/><path class="pm-line" d="' + ext.line[S.mdet] + '"/>'
       + '<g class="pm-dots">' + dots + '</g></svg>'
-      + '<div class="pm-label" id="pm-label" aria-hidden="true"></div></div>';
+      + '<div class="pm-label" id="pm-label" aria-hidden="true"></div>'
+      + (zoom ? '<div class="pm-ctl"><button type="button" data-z="in" aria-label="Zoom in">+</button><button type="button" data-z="out" aria-label="Zoom out">−</button>'
+        + '<button type="button" data-z="whole" hidden>Whole map</button></div><div class="pm-hint" aria-hidden="true"></div>' : '')
+      + '</div>';
     // No credit line under the map (Tiago, 29 Nov 2026: only the coastline is shown). The data is
     // ODbL: on the site the credit has to live somewhere else (see the notes).
     sizeDots();
+    // A real click on a dot goes to the dot nearest the pointer
+    fig.querySelector('.pm-draw').addEventListener('click', (e) => {
+      const hit = e.target.closest('.pm-dot');
+      if (!hit || !e.isTrusted) { return; }
+      const near = nearestDot(e.clientX, e.clientY);
+      if (near && near !== hit) { e.preventDefault(); e.stopPropagation(); near.click(); }
+    }, true);
+    if (zoom) { mapZoom(fig.querySelector('.pm-draw'), ext); }
     if (!E.pmRO) { E.pmRO = new ResizeObserver(() => sizeDots()); }
     E.pmRO.disconnect(); E.pmRO.observe(fig);
   }
+
+  /* Zoom and drag on the map (Tiago, 3 Dec 2026). The view is the drawing's viewBox; the whole
+     map is the extent's own. Mouse: a drag moves it, ⌘ / Ctrl + wheel and a trackpad pinch zoom
+     around the pointer, a plain wheel scrolls the menu (a hint says how to zoom), double-click
+     zooms in (Shift: out). Touch, cooperative as maps inside a scrolling page should be: two
+     fingers move and pinch, one finger scrolls the page (with a hint), double-tap zooms in; the
+     switch "One finger" lets one finger move it. Buttons + − Whole map; keys while the map has
+     focus: arrows, + −, 0. From 1× to 12×; the coast turns finer from 3×; the line and the dots
+     keep their size on screen; the map's edge never passes the middle of the frame. */
+  const ZMAX = 12, ZSTEP = 2;
+  function mapZoom(draw, ext) {
+    const svg = draw.querySelector('svg');
+    const line = svg.querySelector('.pm-line'), fill = svg.querySelector('.pm-fill');
+    const whole = draw.querySelector('[data-z="whole"]'), hint = draw.querySelector('.pm-hint');
+    const B = { x: ext.viewBox[0], y: ext.viewBox[1], w: ext.viewBox[2], h: ext.viewBox[3] };
+    let V = Object.assign({}, B), G = V, anim = 0, raf = 0, det = S.mdet, hintT = 0;
+    const zoomOf = (v) => B.w / v.w;
+    // The centre may stray from the whole map's centre by up to half the map, less (1 - 1/zoom):
+    // none at 1×, so an edge can at most reach the middle of the frame
+    function clamp(v) {
+      const w = Math.min(B.w, Math.max(B.w / ZMAX, v.w)), h = w * B.h / B.w, f = 1 - w / B.w;
+      const cx = Math.min(B.x + B.w * (1 + f) / 2, Math.max(B.x + B.w * (1 - f) / 2, v.x + v.w / 2));
+      const cy = Math.min(B.y + B.h * (1 + f) / 2, Math.max(B.y + B.h * (1 - f) / 2, v.y + v.h / 2));
+      return { x: cx - w / 2, y: cy - h / 2, w, h };
+    }
+    function write() {
+      raf = 0;
+      svg.setAttribute('viewBox', [V.x, V.y, V.w, V.h].map((n) => n.toFixed(3)).join(' '));
+      const z = zoomOf(V);
+      const d = z >= 3 && +S.mdet > 0.7 ? '0.7' : S.mdet;
+      if (d !== det) { det = d; line.setAttribute('d', ext.line[d]); fill.setAttribute('d', ext.fill[d]); }
+      whole.hidden = z < 1.01;
+      sizeDots();
+      const on = draw.querySelector('.pm-dot.on');
+      if (on) { placeFocus(on.dataset.key); }
+    }
+    function set(v, animate) {
+      const to = clamp(v);
+      cancelAnimationFrame(anim);
+      G = to;   // where the view is going: steps in a row (a held arrow key) add up from here
+      if (!animate || stillOnly()) { V = to; if (!raf) { raf = requestAnimationFrame(write); } return; }
+      const from = V, t0 = performance.now();
+      const step = (t) => {
+        const p = Math.min(1, (t - t0) / 250), e = 1 - Math.pow(1 - p, 3);
+        V = { x: from.x + (to.x - from.x) * e, y: from.y + (to.y - from.y) * e, w: from.w + (to.w - from.w) * e, h: from.h + (to.h - from.h) * e };
+        write();
+        if (p < 1) { anim = requestAnimationFrame(step); }
+      };
+      anim = requestAnimationFrame(step);
+    }
+    // Screen to drawing, through a view (the svg meets its box, centred)
+    function toUser(cx, cy, v) {
+      const r = draw.getBoundingClientRect();
+      const k = Math.min(r.width / v.w, r.height / v.h);
+      return { x: v.x + (cx - r.left - (r.width - v.w * k) / 2) / k, y: v.y + (cy - r.top - (r.height - v.h * k) / 2) / k, k };
+    }
+    // Zoom by f keeping the point under (cx, cy) where it is. A gesture works on the view on
+    // screen; an animated step on where the view is going, so quick steps add up
+    function zoomAt(cx, cy, f, animate) {
+      const v = animate ? G : V, p = toUser(cx, cy, v);
+      const w = Math.min(B.w, Math.max(B.w / ZMAX, v.w / f)), r = w / v.w;
+      set({ x: p.x - (p.x - v.x) * r, y: p.y - (p.y - v.y) * r, w, h: v.h * r }, animate);
+    }
+    const zoomMid = (f) => { const r = draw.getBoundingClientRect(); zoomAt(r.left + r.width / 2, r.top + r.height / 2, f, true); };
+    // Move the picture by (dx, dy) screen pixels
+    function pan(dx, dy, animate) {
+      const v = animate ? G : V, k = toUser(0, 0, v).k;
+      set({ x: v.x - dx / k, y: v.y - dy / k, w: v.w, h: v.h }, animate);
+    }
+    function say(kind) {
+      hint.textContent = kind === 'touch' ? 'Use two fingers to move the map'
+        : (/Mac|iPhone|iPad/.test(navigator.platform) ? '⌘' : 'Ctrl') + ' + scroll to zoom';
+      hint.classList.add('on');
+      clearTimeout(hintT);
+      hintT = setTimeout(() => hint.classList.remove('on'), 1500);
+    }
+    // After a drag the click that ends it must not open the dot it ended on
+    function swallowClick(ms) {
+      const stop = (ev) => { ev.preventDefault(); ev.stopPropagation(); };
+      window.addEventListener('click', stop, { capture: true, once: true });
+      setTimeout(() => window.removeEventListener('click', stop, true), ms);
+    }
+    const busy = (on) => { E.mapDrag = on; if (on) { clearTimeout(E.centerT); } };
+
+    // Mouse and pen: a drag, once the pointer has moved 4px
+    let drag = null;
+    draw.addEventListener('dragstart', (e) => e.preventDefault());
+    draw.addEventListener('pointerdown', (e) => {
+      if (e.pointerType === 'touch' || e.button !== 0 || e.target.closest('.pm-ctl')) { return; }
+      drag = { id: e.pointerId, x: e.clientX, y: e.clientY, sx: e.clientX, sy: e.clientY, moved: false };
+    });
+    draw.addEventListener('pointermove', (e) => {
+      if (!drag || e.pointerId !== drag.id) { return; }
+      if (!drag.moved) {
+        if (Math.hypot(e.clientX - drag.sx, e.clientY - drag.sy) < 4) { return; }
+        drag.moved = true;
+        busy(true);
+        try { draw.setPointerCapture(e.pointerId); } catch (err) { /* a pointer already gone */ }
+        draw.classList.add('is-grabbing');
+      }
+      pan(e.clientX - drag.x, e.clientY - drag.y, false);
+      drag.x = e.clientX; drag.y = e.clientY;
+    });
+    const dragEnd = (e) => {
+      if (!drag || e.pointerId !== drag.id) { return; }
+      if (drag.moved) { swallowClick(0); }
+      drag = null;
+      busy(false);
+      draw.classList.remove('is-grabbing');
+    };
+    draw.addEventListener('pointerup', dragEnd);
+    draw.addEventListener('pointercancel', dragEnd);
+
+    // Wheel: ⌘ / Ctrl (and a trackpad pinch, which arrives as Ctrl + wheel) zooms; plain scrolls
+    draw.addEventListener('wheel', (e) => {
+      if (e.ctrlKey || e.metaKey) {
+        e.preventDefault();
+        const d = e.deltaY * (e.deltaMode === 1 ? 16 : e.deltaMode === 2 ? 400 : 1);
+        zoomAt(e.clientX, e.clientY, Math.exp(-Math.max(-60, Math.min(60, d)) * 0.012), false);
+      } else if (Math.abs(e.deltaY) > Math.abs(e.deltaX)) {
+        say('wheel');
+      }
+    }, { passive: false });
+    // Safari's trackpad pinch (and iOS's, which the touch code below handles)
+    let gs = 0;
+    draw.addEventListener('gesturestart', (e) => { e.preventDefault(); gs = touch ? 0 : 1; });
+    draw.addEventListener('gesturechange', (e) => {
+      e.preventDefault();
+      if (!gs) { return; }
+      zoomAt(e.clientX, e.clientY, e.scale / gs, false);
+      gs = e.scale;
+    });
+    draw.addEventListener('gestureend', (e) => { e.preventDefault(); gs = 0; });
+
+    let lastTouch = 0;
+    draw.addEventListener('dblclick', (e) => {
+      if (e.target.closest('.pm-dot, .pm-ctl') || performance.now() - lastTouch < 800) { return; }
+      e.preventDefault();
+      zoomAt(e.clientX, e.clientY, e.shiftKey ? 1 / ZSTEP : ZSTEP, true);
+    });
+
+    // Touch
+    let touch = null, lastTap = null;
+    const one = () => S.mtouch === 'one';
+    const mid = (tl) => {
+      const a = tl[0], b = tl[1] || tl[0];
+      return { x: (a.clientX + b.clientX) / 2, y: (a.clientY + b.clientY) / 2, d: Math.hypot(a.clientX - b.clientX, a.clientY - b.clientY) };
+    };
+    const fresh = (tl, moved) => { const m = mid(tl); return { n: tl.length, x: m.x, y: m.y, sx: m.x, sy: m.y, d: m.d, moved, t0: performance.now() }; };
+    draw.addEventListener('touchstart', (e) => {
+      lastTouch = performance.now();
+      if (e.target.closest('.pm-ctl')) { return; }
+      if (e.touches.length >= 2) { e.preventDefault(); busy(true); }
+      touch = fresh(e.touches, touch ? touch.moved : false);
+    }, { passive: false });
+    draw.addEventListener('touchmove', (e) => {
+      if (!touch) { return; }
+      const t = e.touches;
+      if (t.length !== touch.n) { touch = fresh(t, touch.moved); return; }
+      const m = mid(t);
+      if (t.length === 1 && !one()) {   // one finger scrolls the page
+        if (!touch.moved && Math.hypot(m.x - touch.sx, m.y - touch.sy) > 10) { touch.moved = true; say('touch'); }
+        return;
+      }
+      e.preventDefault();
+      if (!touch.moved && t.length === 1 && Math.hypot(m.x - touch.sx, m.y - touch.sy) < 6) { return; }
+      touch.moved = true;
+      busy(true);
+      pan(m.x - touch.x, m.y - touch.y, false);
+      if (t.length >= 2 && touch.d > 0) { zoomAt(m.x, m.y, m.d / touch.d, false); }
+      touch.x = m.x; touch.y = m.y; touch.d = m.d;
+    }, { passive: false });
+    draw.addEventListener('touchend', (e) => {
+      lastTouch = performance.now();
+      if (!touch) { return; }
+      if (e.touches.length) { touch = fresh(e.touches, true); return; }
+      const t = touch;
+      touch = null;
+      busy(false);
+      if (t.moved) { if (t.n >= 2 || one()) { swallowClick(400); } lastTap = null; return; }
+      // Two quick taps in the same spot zoom in there (not on a dot or a button)
+      const c = e.changedTouches[0], now = performance.now();
+      if (lastTap && now - lastTap.t < 300 && Math.hypot(c.clientX - lastTap.x, c.clientY - lastTap.y) < 24 && !e.target.closest('.pm-dot, .pm-ctl')) {
+        e.preventDefault();
+        lastTap = null;
+        zoomAt(c.clientX, c.clientY, ZSTEP, true);
+        return;
+      }
+      lastTap = now - t.t0 < 300 ? { t: now, x: c.clientX, y: c.clientY } : null;
+    }, { passive: false });
+    draw.addEventListener('touchcancel', () => { touch = null; busy(false); });
+
+    // Buttons and keys
+    draw.querySelector('.pm-ctl').addEventListener('click', (e) => {
+      const b = e.target.closest('button');
+      if (!b) { return; }
+      if (b.dataset.z === 'whole') { set(B, true); draw.focus(); } else { zoomMid(b.dataset.z === 'in' ? ZSTEP : 1 / ZSTEP); }
+    });
+    draw.addEventListener('keydown', (e) => {
+      if (e.metaKey || e.ctrlKey || e.altKey || e.target.closest('.pm-ctl')) { return; }
+      const r = draw.getBoundingClientRect(), st = Math.min(r.width, r.height) * 0.2;
+      const arrows = { ArrowLeft: [st, 0], ArrowRight: [-st, 0], ArrowUp: [0, st], ArrowDown: [0, -st] };
+      if (arrows[e.key]) { e.preventDefault(); pan(arrows[e.key][0], arrows[e.key][1], true); }
+      else if (e.key === '+' || e.key === '=') { e.preventDefault(); zoomMid(ZSTEP); }
+      else if (e.key === '-' || e.key === '_' || e.key === '−') { e.preventDefault(); zoomMid(1 / ZSTEP); }
+      else if (e.key === '0') { e.preventDefault(); set(B, true); }
+    });
+  }
+
   // Dots keep their size in screen pixels whatever the drawing's scale
   function sizeDots() {
     const fig = document.getElementById('pm');
@@ -611,10 +1042,12 @@ html[data-motion="reduced"] .e-reg tr, html[data-motion="reduced"] .pm .pm-line,
     const row = panel && panel.querySelector('tbody tr[data-key="' + key + '"]');
     const fig = document.getElementById('pm');
     if (!row) { return; }
-    const beside = S.map === 'beside' && matchMedia('(min-width: 1400px)').matches;
-    const top = !fig || beside || S.map === 'off' ? 0 : fig.offsetHeight;   // the map, once held at the top
-    const r = row.getBoundingClientRect();
-    const target = sheet.scrollTop + (r.top + r.height / 2) - (top + sheet.clientHeight) / 2;
+    // the band, the map (once held) and the column heads: the row goes to the middle of what is left
+    const top = (document.querySelector('.e-head') || { offsetHeight: 0 }).offsetHeight
+      + (fig && mapHeld() ? fig.offsetHeight : 0)
+      + ((document.querySelector('#e-panel .e-reg thead') || {}).offsetHeight || 0);
+    const r = row.getBoundingClientRect() , sr = sheet.getBoundingClientRect();
+    const target = sheet.scrollTop + (r.top - sr.top + r.height / 2) - (top + sheet.clientHeight) / 2;
     sheet.scrollTo({ top: Math.max(0, target), behavior: 'smooth' });
   }
 
@@ -643,11 +1076,45 @@ html[data-motion="reduced"] .e-reg tr, html[data-motion="reduced"] .pm .pm-line,
     return '<table class="e-reg e-links">' + colgroup(['7em', '9em', '']) + head([['Type'], ['Name'], ['Address']]) + '<tbody>' + rows + '</tbody></table>';
   }
 
+  // What is held at the top while the menu scrolls: the band (the menu's line), then, in Place,
+  // the map above the table; the column heads stick under both. Measured, so a wrapped line, a
+  // map height from the panel or a window resize all keep them flush.
+  let holdRO = null;
+  function mapHeld() {
+    return S.map === 'above' && matchMedia('(min-width: 576px)').matches
+      || S.map === 'beside' && matchMedia('(min-width: 576px) and (max-width: 1399.98px)').matches;
+  }
+  function holdSet() {
+    const band = body.querySelector('.e-head');
+    if (!band) { return; }
+    // rounded down, so what is held below overlaps by a fraction of a pixel and no sliver shows between
+    const bh = band.getBoundingClientRect().height;
+    sheet.style.setProperty('--band', Math.floor(bh) + 'px');
+    const t = document.querySelector('#e-panel .e-place'), fig = document.getElementById('pm');
+    if (t) { t.style.setProperty('--head-top', Math.floor(bh + (fig && mapHeld() ? fig.getBoundingClientRect().height : 0)) + 'px'); }
+  }
+  function holdHeads() {
+    if (holdRO) { holdRO.disconnect(); }
+    holdRO = new ResizeObserver(holdSet);
+    const band = body.querySelector('.e-head'), fig = document.getElementById('pm');
+    if (band) { holdRO.observe(band); }
+    if (fig) { holdRO.observe(fig); }
+    holdSet();
+  }
+  // The height held at the top right now (band, map, column heads), for bringing a row into view
+  function heldHeight() {
+    const h = document.querySelector('#e-panel .e-reg thead');
+    if (h && h.offsetParent) { return Math.max(0, h.getBoundingClientRect().bottom - sheet.getBoundingClientRect().top); }
+    const band = body.querySelector('.e-head');
+    return band ? band.offsetHeight : 0;
+  }
+
   function buildMenu() {
-    body.innerHTML = '<div class="e-top m-in" style="--i:0"><a href="' + BASE + '/" class="e-home to-archive">Tiags\' Space</a>'
+    body.innerHTML = '<div class="e-head m-in" style="--i:0"><div class="e-top"><a href="' + BASE + '/" class="e-home to-archive">Tiags\' Space</a>'
       + '<div class="e-tabs" role="tablist" aria-label="Ways into the archive">'
       + TABS.map(([k, w]) => '<button role="tab" id="et-' + k + '" data-tab="' + k + '" aria-controls="e-panel" aria-selected="false" tabindex="-1">' + w + '</button>').join('')
-      + '</div></div><div class="e-panel ready" id="e-panel" role="tabpanel"></div>';
+      + '</div></div></div><div class="e-panel ready" id="e-panel" role="tabpanel"></div>';
+    holdHeads();
     eShow(sheet.classList.contains('is-open') ? E.tab : eStart(), false);
     bindMenu();
   }
@@ -668,13 +1135,16 @@ html[data-motion="reduced"] .e-reg tr, html[data-motion="reduced"] .pm .pm-line,
     }
     const fill = () => {
       panel.classList.remove('ready');
-      panel.innerHTML = { series: tabSeries, index: tabIndex, origin: tabOrigin, place: tabPlace, medium: tabMedium, links: tabLinks }[tab]();
+      stopVideos(panel);
+      panel.innerHTML = { series: tabSeries, origin: tabOrigin, place: tabPlace, medium: tabMedium, links: tabLinks }[tab]();
       panel.querySelectorAll('.m-in').forEach((el, k) => el.style.setProperty('--i', 2 + Math.min(k, 12)));
       void panel.offsetWidth;
       panel.classList.add('ready');
       panel.classList.remove('leaving');
-      if (tab === 'index') { watchMore(); } else if (E.io) { E.io.disconnect(); }
       if (tab === 'place') { E.pointed = undefined; drawMap(); }
+      holdHeads();
+      fitStrips(panel);
+      watchVideos(panel);
     };
     clearTimeout(eTimer);
     if (animate) { panel.classList.add('leaving'); eTimer = setTimeout(fill, 200); }
@@ -694,14 +1164,15 @@ html[data-motion="reduced"] .e-reg tr, html[data-motion="reduced"] .pm .pm-line,
       eShow(next.dataset.tab, true);
     });
     const panel = document.getElementById('e-panel');
+    watchFit(panel);
     // A row pointed at: the other rows' pictures step back; a picture: its title in the header.
     // Place follows the pointer's own moves (pointermove), not pointerover: content moving under a
     // still pointer (the scroll that centres a row, the map settling at the top) must not change
     // what is pointed at.
     panel.addEventListener('pointermove', (e) => {
-      if (E.tab !== 'place') { return; }
+      if (E.tab !== 'place' || E.mapDrag) { return; }
       const tr = e.target.closest('tbody tr');
-      const dot = e.target.closest('.pm-dot');
+      const dot = e.target.closest('.pm-dot') ? nearestDot(e.clientX, e.clientY) || e.target.closest('.pm-dot') : null;
       const key = tr ? tr.dataset.key : dot ? dot.dataset.key : null;
       if (key === E.pointed) { return; }
       E.pointed = key;
@@ -720,7 +1191,7 @@ html[data-motion="reduced"] .e-reg tr, html[data-motion="reduced"] .pm .pm-line,
         const tb = tr && tr.parentElement;
         if (tb) { tb.classList.add('has-focus'); tb.querySelectorAll('tr').forEach((r) => r.classList.toggle('on', r === tr)); }
       }
-      const a = e.target.closest('.ims-strip a');
+      const a = e.target.closest('.ims-strip a.ims-i[data-title]');
       hdrLabel.textContent = a ? ' / ' + a.dataset.title : '';
     });
     panel.addEventListener('focusin', (e) => {
@@ -743,7 +1214,7 @@ html[data-motion="reduced"] .e-reg tr, html[data-motion="reduced"] .pm .pm-line,
         e.stopPropagation();
         placeFocus(dot.dataset.key);
         const row = panel.querySelector('tbody tr[data-key="' + dot.dataset.key + '"]');
-        if (row) { const r = row.getBoundingClientRect(); sheet.scrollTo({ top: sheet.scrollTop + r.top + r.height / 2 - sheet.clientHeight / 2, behavior: 'smooth' }); }
+        if (row) { centerRow(dot.dataset.key); }
         return;
       }
       const s = e.target.closest('[data-sort]');
@@ -756,19 +1227,27 @@ html[data-motion="reduced"] .e-reg tr, html[data-motion="reduced"] .pm .pm-line,
         if (again) { again.focus(); }
         return;
       }
+      // A click anywhere on a row is a click on its name: its archive (Tiago, 3 Dec 2026)
+      const row = e.target.closest('tbody tr.to-archive, tbody tr.to-work');
+      if (row && !e.target.closest('a, button')) {
+        const a = row.querySelector('td.name a');
+        if (a) { a.click(); }
+        return;
+      }
       const tw = e.target.closest('[data-open]');
       if (tw) {
         const open = tw.getAttribute('aria-expanded') !== 'true';
         tw.setAttribute('aria-expanded', open ? 'true' : 'false');
         tw.querySelector('span').textContent = open ? '−' : '+';
+        const shut = [];
         const hideAll = (id) => panel.querySelectorAll('tr[data-parent="' + id + '"]').forEach((r) => {
-          r.hidden = true;
+          if (!r.hidden) { shut.push(r); }
           const b = r.querySelector('[data-open]');
           if (b) { b.setAttribute('aria-expanded', 'false'); b.querySelector('span').textContent = '+'; }
           hideAll(r.dataset.key);
         });
-        if (open) { panel.querySelectorAll('tr[data-parent="' + tw.dataset.open + '"]').forEach((r) => { r.hidden = false; }); }
-        else { hideAll(tw.dataset.open); }
+        if (open) { unfold(panel, tw.closest('tr'), Array.from(panel.querySelectorAll('tr[data-parent="' + tw.dataset.open + '"]'))); }
+        else { hideAll(tw.dataset.open); fold(panel, tw.closest('tr'), shut); }
       }
     });
   }
@@ -791,11 +1270,12 @@ html[data-motion="reduced"] .e-reg tr, html[data-motion="reduced"] .pm .pm-line,
       E.psort = null;
       eShow(eStart(), false);
       const marked = [...body.querySelectorAll('[aria-current="page"]')].find((el) => el.offsetParent !== null);
-      if (marked) { const r = marked.closest('tr'); if (r) { sheet.scrollTop = Math.max(0, r.offsetTop - sheet.clientHeight / 2); } }
+      if (marked) { const r = marked.closest('tr'); if (r) { const top = heldHeight(); sheet.scrollTop = Math.max(0, sheet.scrollTop + r.getBoundingClientRect().top - sheet.getBoundingClientRect().top - (top + sheet.clientHeight) / 2); } }
       const target = marked || body.querySelector('[role="tab"][aria-selected="true"]');
       if (target) { target.focus({ preventScroll: true }); }
     } else {
       hdrLabel.textContent = '';
+      sheet.querySelectorAll('video.ims-vid').forEach((v) => v.pause());
       toggle.focus({ preventScroll: true });
     }
     saveUrl();
@@ -867,11 +1347,11 @@ html[data-motion="reduced"] .e-reg tr, html[data-motion="reduced"] .pm .pm-line,
     r.style.setProperty('--reg-h', S.regh + 'px');
     r.style.setProperty('--map-h', S.maph + 'vh');
     r.style.setProperty('--coast-w', S.coast + 'px');
-    r.dataset.map = S.map; r.dataset.mland = S.mland;
+    r.dataset.map = S.map; r.dataset.mland = S.mland; r.dataset.mzoom = S.mzoom; r.dataset.mtouch = S.mtouch;
     document.body.classList.toggle('scheme-dark', S.scheme === 'dark');
     document.body.classList.toggle('scheme-light', S.scheme !== 'dark');
   }
-  const REBUILD_MENU = ['page', 'etab', 'porder', 'ipage', 'mext', 'mdet', 'mdots'];
+  const REBUILD_MENU = ['page', 'etab', 'porder', 'mext', 'mdet', 'mdots', 'mzoom', 'mcoast'];
   const REBUILD_PAGE = ['page'];
   function buildPanel() {
     let h = '';
@@ -913,9 +1393,15 @@ html[data-motion="reduced"] .e-reg tr, html[data-motion="reduced"] .pm .pm-line,
   }
 
   /* ------------------------------------------------------------------ */
-  Promise.all([fetch('test-data/menu.json').then((r) => r.json()), fetch('test-data/sets.json').then((r) => r.json())]).then(([data, sets]) => {
+  Promise.all([fetch('test-data/menu.json').then((r) => r.json()), fetch('test-data/sets.json').then((r) => r.json()),
+    fetch('test-data/galleries.json').then((r) => r.json()).catch(() => ({ sets: {} }))]).then(([data, sets, gal]) => {
     D = data;
+    // The films are shown as a series called Movimento (Tiago, 3 Dec 2026); the post type and
+    // its /films/ address stay as they are for now
+    const SERIES_NAMES = { films: 'Movimento' };
+    D.series.forEach((s) => { if (SERIES_NAMES[s.type]) { s.name = SERIES_NAMES[s.type]; } });
     SETS = sets.sets;
+    GAL = gal.sets;
     applyVars();
     buildPanel();
     buildPage();
