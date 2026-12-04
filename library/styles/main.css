@@ -7150,6 +7150,10 @@ html.menu-settled #site-header .topbar-left {
   overscroll-behavior: contain;
   color: var(--tg-ink);
   background: var(--tg-paper-top);
+  background: linear-gradient(0deg, color-mix(in srgb, var(--tg-paper-bottom) 95%, transparent), color-mix(in srgb, var(--tg-paper-top) 95%, transparent)) no-repeat;
+  background-position: 0 0;
+  background-size: 100% 100vh;
+  background-size: 100% 100dvh;
   opacity: 0;
   visibility: hidden;
   transition: opacity var(--menu-close) var(--menu-ease), visibility 0s linear var(--menu-close); }
@@ -7218,7 +7222,11 @@ html.menu-settled #site-header .topbar-left {
   z-index: 4;
   margin: 0 calc(var(--menu-gutter) * -1);
   padding: 16px var(--menu-gutter) calc(42px - 16px);
-  background: var(--tg-paper-top); }
+  background: var(--tg-paper-top);
+  background: linear-gradient(0deg, color-mix(in srgb, var(--tg-paper-bottom) 100%, transparent), color-mix(in srgb, var(--tg-paper-top) 100%, transparent)) no-repeat;
+  background-position: 0 0;
+  background-size: 100% 100vh;
+  background-size: 100% 100dvh; }
 
 .menu__line {
   display: flex;
@@ -7263,7 +7271,11 @@ html.menu-settled #site-header .topbar-left {
     position: sticky;
     top: var(--menu-band, 0px);
     z-index: 3;
-    background: var(--tg-paper-top); }
+    background: var(--tg-paper-top);
+    background: linear-gradient(0deg, color-mix(in srgb, var(--tg-paper-bottom) 100%, transparent), color-mix(in srgb, var(--tg-paper-top) 100%, transparent)) no-repeat;
+    background-position: 0 calc(var(--menu-band) * -1);
+    background-size: 100% 100vh;
+    background-size: 100% 100dvh; }
   .menu-table th {
     padding: 0 1em 8px 0;
     font-size: 22px;
@@ -7390,7 +7402,11 @@ html.menu-settled #site-header .topbar-left {
   z-index: 2;
   margin: 0 0 -40px;
   padding: 24px 0 var(--menu-gutter);
-  background: var(--tg-paper-top); }
+  background: var(--tg-paper-top);
+  background: linear-gradient(0deg, color-mix(in srgb, var(--tg-paper-bottom) 95%, transparent), color-mix(in srgb, var(--tg-paper-top) 95%, transparent)) no-repeat;
+  background-position: 0 100%;
+  background-size: 100% 100vh;
+  background-size: 100% 100dvh; }
 
 .menu-map__draw {
   position: relative;

@@ -32,11 +32,25 @@
   }
 }
 
-// The sheet's paper: one flat colour, the top of the page's gradient (Tiago, 4 Dec 2026:
-// no gradient, no shadow), behind the sheet and everything held on it, so what is held
-// reads as no box.
-@mixin menu-paper {
+// The sheet's paper is the lightbox's (Tiago, 4 Dec 2026): the page's gradient, light or
+// dark, over the whole window at 95%, so the page shows faintly through
+// (_component-lightbox.scss and its bgOpacity .95 in library/js/lightbox.js; change them
+// together). No shadow. What is held on the sheet while the list scrolls carries the same
+// gradient, pinned to the window where it is held ($y: its offset from the top, or 100% for
+// the bottom) so it reads as no box. The map is at 95% too (Tiago, 4 Dec 2026: the same
+// background as the sheet; the rows passing under it show faintly). The menu's line and the
+// column heads are opaque ($held): at 95% the rows under them read as grey text. Browsers
+// without color-mix() get the top colour, opaque.
+$menu-paper-alpha: 95%;
+@mixin menu-paper($y: 0, $held: true) {
+  $alpha: if($held, 100%, $menu-paper-alpha);
   background: var(--tg-paper-top);
+  background: linear-gradient(0deg,
+    color-mix(in srgb, var(--tg-paper-bottom) #{$alpha}, transparent),
+    color-mix(in srgb, var(--tg-paper-top) #{$alpha}, transparent)) no-repeat;
+  background-position: 0 $y;
+  background-size: 100% 100vh;
+  background-size: 100% 100dvh;
 }
 @mixin menu-underline {
   text-decoration: underline;
@@ -107,7 +121,7 @@ html.menu-settled #site-header .topbar-left {
   overflow-y: auto;
   overscroll-behavior: contain;
   color: var(--tg-ink);
-  @include menu-paper;
+  @include menu-paper($held: false);
   opacity: 0;
   visibility: hidden;
   transition: opacity var(--menu-close) var(--menu-ease), visibility 0s linear var(--menu-close);
@@ -253,7 +267,7 @@ html.menu-settled #site-header .topbar-left {
     position: sticky;
     top: var(--menu-band, 0px);
     z-index: 3;
-    @include menu-paper;
+    @include menu-paper(calc(var(--menu-band) * -1));
   }
   th {
     padding: 0 1em 8px 0;
@@ -425,7 +439,7 @@ html.menu-settled #site-header .topbar-left {
   z-index: 2;
   margin: 0 0 -40px;                    // over the sheet's 40px under the list: at the end it never lifts
   padding: 24px 0 var(--menu-gutter);   // the + − buttons off the window's edge
-  @include menu-paper;
+  @include menu-paper(100%, $held: false);
 }
 .menu-map__draw {
   position: relative;
