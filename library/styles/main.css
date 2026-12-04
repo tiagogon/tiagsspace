@@ -6907,7 +6907,7 @@ div.pswp__img--placeholder,
     transition: transform var(--ways-slide) ease-out calc((var(--count) - var(--n)) * var(--ways-step)), opacity var(--ways-slide) ease-out calc((var(--count) - var(--n)) * var(--ways-step)), visibility 0s linear calc(var(--ways-slide) + calc((var(--count) - var(--n)) * var(--ways-step))); }
     #site-header .menu-ways__tab:focus {
       outline: none; }
-  html.menu-ways-out body.menu-folder #site-header .topbar-left {
+  html.menu-ways-out #site-header .topbar-left {
     opacity: 0;
     pointer-events: none; }
   #site-header .menu-ways.is-out .menu-ways__tab {
@@ -7128,7 +7128,7 @@ html.menu-open #site-header .topbar-left .site-title > a:first-child * {
 html.menu-settled #site-header .topbar-left {
   visibility: hidden; }
 
-body.menu-folder .menu__home {
+.menu__home {
   visibility: hidden; }
 
 .menu {

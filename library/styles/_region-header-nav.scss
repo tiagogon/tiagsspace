@@ -294,10 +294,10 @@ $header-title-shift: map-get($cursor-sizes, folder) + 12px;
       outline: none;
     }
   }
-  // The site's name steps aside while the folder's tabs are out over it (without the folder
-  // the tabs are at the right and the name stays)
+  // The page's title steps aside while the menu is open (Tiago, 4 Dec 2026: it should not
+  // show over the menu), the site's name too
   .topbar-left {
-    html.menu-ways-out body.menu-folder & {
+    html.menu-ways-out & {
       opacity: 0;
       pointer-events: none;
     }
