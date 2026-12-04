@@ -6822,6 +6822,24 @@ div.pswp__img--placeholder,
         transition: none; } }
   #site-header .menu-toggle.is-open .menu-folder__front {
     transform: translate(1.5px, 7px) scale(0.88, 1); }
+  #site-header .menu-folder-emoji {
+    display: grid;
+    place-items: center;
+    width: 42px;
+    height: 42px;
+    font-size: 38px;
+    line-height: 1; }
+    #site-header .menu-folder-emoji > span {
+      grid-area: 1 / 1;
+      transition: opacity .2s ease-out; }
+      @media (prefers-reduced-motion: reduce) {
+        #site-header .menu-folder-emoji > span {
+          transition: none; } }
+  #site-header .menu-folder-emoji__open,
+  #site-header .menu-toggle.is-open .menu-folder-emoji__shut {
+    opacity: 0; }
+  #site-header .menu-toggle.is-open .menu-folder-emoji__open {
+    opacity: 1; }
   #site-header #topbar .menu-toggle {
     z-index: 1; }
   #site-header .menu-ways {
@@ -6881,7 +6899,9 @@ div.pswp__img--placeholder,
   @media (max-width: 575.98px) {
     #site-header .menu-ways {
       --ways-w: 40px;
-      --ways-icon: 34px; } }
+      --ways-icon: 34px;
+      --ways-emoji: 31px;
+      --ways-mark: 14px; } }
   #site-header .menu-lines {
     --lines-dur: .35s;
     position: relative;
@@ -6936,8 +6956,14 @@ div.pswp__img--placeholder,
     outline: 1px solid var(--tg-ink);
     outline-offset: -4px; }
   #site-header .menu-ways__icon {
-    display: block;
-    transition: opacity .2s ease-out; }
+    display: block; }
+  #site-header .menu-emoji {
+    display: grid;
+    place-items: center;
+    width: var(--ways-icon);
+    height: var(--ways-icon);
+    font-size: var(--ways-emoji, 38px);
+    line-height: 1; }
   #site-header .menu-icon {
     display: block;
     width: var(--ways-icon);
@@ -6952,10 +6978,18 @@ div.pswp__img--placeholder,
     stroke-linecap: round; }
   #site-header .menu-icon__i {
     fill: var(--tg-ink); }
-  #site-header .menu-ways__tab[aria-selected="false"] .menu-ways__icon {
-    opacity: .35; }
-  #site-header .menu-ways__tab:hover .menu-ways__icon,
-  #site-header .menu-ways__tab:focus-visible .menu-ways__icon {
+  #site-header .menu-ways__tab::after {
+    content: "";
+    position: absolute;
+    left: 50%;
+    top: calc(50% + var(--ways-icon) / 2 + 4px);
+    width: var(--ways-mark, 18px);
+    height: 1.5px;
+    margin-left: calc(var(--ways-mark, 18px) / -2);
+    background: var(--tg-ink);
+    opacity: 0;
+    transition: opacity .15s ease-out; }
+  #site-header .menu-ways__tab[aria-selected="true"]::after {
     opacity: 1; }
   #site-header .menu-ways[data-input="keys"] .menu-ways__tab:focus-visible {
     outline: 1px solid var(--tg-ink);

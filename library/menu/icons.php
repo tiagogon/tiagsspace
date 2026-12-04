@@ -1,21 +1,33 @@
 <?php
 /**
- * Menu module — the tabs' icons.
+ * Menu module — the tabs' icons and the folder before the site's name.
  *
- * Drawn like the cursors and the menu's lines (Tiago, 4 Dec 2026, "lines only", set 3 of
- * library/images/graphics.html): the 36-unit grid, nothing inside, the cursor's line in the
- * page's ink at any size (non-scaling, _region-header-nav.scss) and a few ink dots. The line
- * folder before the site's name (header.php) is of the same family.
+ * Two looks, one switch: tiagsspace_menu_config() 'icons'.
+ * - 'emoji' (Tiago, 4 Dec 2026, chosen on library/images/graphics.html, "Tiago's line,
+ *   option 2"): the emojis of tiagsspace_menu_config() 'emoji', drawn by the visitor's own
+ *   emoji font (core's emoji replacer is off, library/helpers.php). The folder is 📁, 📂
+ *   while the menu is open.
+ * - 'drawn' (kept for later): drawn like the cursors and the menu's lines, set 3 "lines only"
+ *   of graphics.html: the 36-unit grid, nothing inside, the cursor's line in the page's ink at
+ *   any size (non-scaling, _region-header-nav.scss) and a few ink dots; the folder is the
+ *   folder cursor's outline.
  *
- * A new tab's icon is one entry here: `menu-icon__l` for a line, `menu-icon__i` for an ink dot.
+ * A new tab's icon is one emoji in config.php, and one drawing here (`menu-icon__l` for a
+ * line, `menu-icon__i` for an ink dot).
  */
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
+/** 'emoji' or 'drawn'. */
+function tiagsspace_menu_icon_style() {
+	$cfg = tiagsspace_menu_config();
+	return ( isset( $cfg['icons'] ) && 'drawn' === $cfg['icons'] ) ? 'drawn' : 'emoji';
+}
+
 /**
- * Each tab's drawing, the inside of a 36-unit svg.
+ * Each tab's drawing, the inside of a 36-unit svg ('drawn').
  *
  * @return array<string, string>
  */
@@ -37,15 +49,38 @@ function tiagsspace_menu_icon_drawings() {
 }
 
 /**
- * One tab's icon as an svg (decorative: the tab's word is beside it for screen readers).
+ * One tab's icon (decorative: the tab's word is beside it for screen readers).
  *
  * @param string $key A tab key (series, time, place, medium, links, about).
- * @return string Empty when the tab has no drawing.
+ * @return string Empty when the tab has none.
  */
 function tiagsspace_menu_icon( $key ) {
+	if ( 'emoji' === tiagsspace_menu_icon_style() ) {
+		$emoji = tiagsspace_menu_config()['emoji'];
+		if ( empty( $emoji[ $key ] ) || ! is_string( $emoji[ $key ] ) ) {
+			return '';
+		}
+		return '<span class="menu-emoji">' . esc_html( $emoji[ $key ] ) . '</span>';
+	}
 	$drawings = tiagsspace_menu_icon_drawings();
 	if ( ! isset( $drawings[ $key ] ) ) {
 		return '';
 	}
 	return '<svg class="menu-icon" viewBox="0 0 36 36" width="42" height="42" aria-hidden="true" focusable="false">' . $drawings[ $key ] . '</svg>';
+}
+
+/**
+ * The folder inside the menu's toggle (header.php): 📁 and 📂 stacked, the open one shown
+ * while the menu is open; or the drawn folder, whose front's edge drops into it. Opening is
+ * the class .is-open on the toggle (library/js/menu/menu.js); styles in _region-header-nav.scss.
+ */
+function tiagsspace_menu_folder_render() {
+	if ( 'emoji' === tiagsspace_menu_icon_style() ) {
+		$faces = (array) tiagsspace_menu_config()['emoji']['folder'];
+		$shut  = $faces[0];
+		$open  = isset( $faces[1] ) ? $faces[1] : $faces[0];
+		echo '<span class="menu-folder-emoji" aria-hidden="true"><span class="menu-folder-emoji__shut">' . esc_html( $shut ) . '</span><span class="menu-folder-emoji__open">' . esc_html( $open ) . '</span></span>';
+		return;
+	}
+	echo '<svg class="menu-folder" viewBox="0 0 36 36" width="42" height="42" aria-hidden="true" focusable="false"><path d="M3 28V8Q3 6 5 6H12.5Q14 6 15 7.5L15.8 8.5H31Q33 8.5 33 10.5V28Q33 30 31 30H5Q3 30 3 28Z"/><g class="menu-folder__front"><path d="M3 15Q3 13 5 13H31Q33 13 33 15"/></g></svg>';
 }

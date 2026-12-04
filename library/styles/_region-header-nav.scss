@@ -128,15 +128,14 @@ $header-title-shift: map-get($cursor-sizes, folder) + 12px;
     }
   }
 
-  // The menu icon (header.php): the folder cursor's outline as a line only, nothing inside,
-  // like the tabs' icons and the menu's lines (Tiago, 4 Dec 2026, "folder in line"; before:
-  // the folder cursor itself, filled with the page gradient). The folder cursor's size and
-  // line, read from _component-cursors-built.scss (bin/cursors-derive.py: SIZES × SCALE), in
-  // the page's ink (--tg-ink: black on a light page, white on a dark one). #topbar does NOT
-  // blend: it holds only these icons. Centred in the title's line box ($font-size × 1.2);
-  // 8px of padding each side makes a target wider than the drawing without moving it.
-  // Opening (.is-open, library/js/menu/menu.js) drops the front's edge forward into the
-  // folder in .35s.
+  // The menu icon (header.php, tiagsspace_menu_folder_render() in library/menu/icons.php):
+  // 📁, turning to 📂 while the menu is open (Tiago, 4 Dec 2026), or, with 'icons' => 'drawn',
+  // the folder cursor's outline as a line only, whose front's edge drops into it. The folder
+  // cursor's size, read from _component-cursors-built.scss (bin/cursors-derive.py: SIZES ×
+  // SCALE); the drawing in the page's ink (--tg-ink). #topbar does NOT blend: it holds only
+  // these icons. Centred in the title's line box ($font-size × 1.2); 8px of padding each side
+  // makes a target wider than the icon without moving it. Opening is .is-open
+  // (library/js/menu/menu.js).
   #topbar .menu-toggle {
     display: inline-flex;
     align-items: center;
@@ -171,14 +170,39 @@ $header-title-shift: map-get($cursor-sizes, folder) + 12px;
   .menu-toggle.is-open .menu-folder__front {
     transform: translate(1.5px, 7px) scale(.88, 1);
   }
+  // The emojis (folder and tabs) fill the folder's box: Apple's glyph at 38px is about 42px
+  // (measured on library/images/graphics.html). Drawn by the visitor's own emoji font.
+  $menu-emoji-size: 38px;
+  .menu-folder-emoji {
+    display: grid;
+    place-items: center;
+    width: map-get($cursor-sizes, folder);
+    height: map-get($cursor-sizes, folder);
+    font-size: $menu-emoji-size;
+    line-height: 1;
+    > span {
+      grid-area: 1 / 1;
+      transition: opacity .2s ease-out;
+      @media (prefers-reduced-motion: reduce) {
+        transition: none;
+      }
+    }
+  }
+  .menu-folder-emoji__open,
+  .menu-toggle.is-open .menu-folder-emoji__shut {
+    opacity: 0;
+  }
+  .menu-toggle.is-open .menu-folder-emoji__open {
+    opacity: 1;
+  }
 
-  // The menu's tabs, a drawn icon each (library/menu/icons.php, in
-  // tiagsspace_menu_ways_render()): the folder's size and line, nothing inside (Tiago,
-  // 4 Dec 2026, "lines only"). They wait behind the folder, each in a box as wide as the
-  // folder's, out of reach, and slide out to its right, over the site's
+  // The menu's tabs, an emoji each (or a drawing; library/menu/icons.php, in
+  // tiagsspace_menu_ways_render()), the folder's size. They wait behind the folder, each in a
+  // box as wide as the folder's, out of reach, and slide out to its right, over the site's
   // name, which fades (html.menu-ways-out), when the menu opens (.is-out, library/js/menu/menu.js;
-  // not on hover, Tiago, 4 Dec 2026): the nearest first, and back the farthest first. The chosen tab is whole, the others
-  // faded; pointing at one brings it up. No line under any of them.
+  // not on hover, Tiago, 4 Dec 2026): the nearest first, and back the farthest first. Nothing
+  // fades (Tiago, 4 Dec 2026: faded emojis do not look nice): the chosen tab has a short ink
+  // line under it.
   #topbar .menu-toggle {
     z-index: 1; // over the tabs waiting behind it
   }
@@ -260,6 +284,8 @@ $header-title-shift: map-get($cursor-sizes, folder) + 12px;
     .menu-ways {
       --ways-w: 40px;
       --ways-icon: 34px;
+      --ways-emoji: #{round($menu-emoji-size * 34 / 42)};
+      --ways-mark: 14px;
     }
   }
 
@@ -330,7 +356,14 @@ $header-title-shift: map-get($cursor-sizes, folder) + 12px;
   }
   .menu-ways__icon {
     display: block;
-    transition: opacity .2s ease-out;
+  }
+  .menu-emoji {
+    display: grid;
+    place-items: center;
+    width: var(--ways-icon);
+    height: var(--ways-icon);
+    font-size: var(--ways-emoji, #{$menu-emoji-size});
+    line-height: 1;
   }
   .menu-icon {
     display: block;
@@ -349,11 +382,20 @@ $header-title-shift: map-get($cursor-sizes, folder) + 12px;
   .menu-icon__i {
     fill: var(--tg-ink);
   }
-  .menu-ways__tab[aria-selected="false"] .menu-ways__icon {
-    opacity: .35;
+  // The chosen tab: a short line in the ink under its icon (the cursor's line)
+  .menu-ways__tab::after {
+    content: "";
+    position: absolute;
+    left: 50%;
+    top: calc(50% + var(--ways-icon) / 2 + 4px);
+    width: var(--ways-mark, 18px);
+    height: $cursor-line;
+    margin-left: calc(var(--ways-mark, 18px) / -2);
+    background: var(--tg-ink);
+    opacity: 0;
+    transition: opacity .15s ease-out;
   }
-  .menu-ways__tab:hover .menu-ways__icon,
-  .menu-ways__tab:focus-visible .menu-ways__icon {
+  .menu-ways__tab[aria-selected="true"]::after {
     opacity: 1;
   }
   // A ring for the keyboard only, as in the menu (data-input, menu.js)

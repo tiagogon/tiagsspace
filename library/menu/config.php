@@ -49,6 +49,21 @@ function tiagsspace_menu_config() {
 		// How long the built data may live without being rebuilt (the safety net when a
 		// change is missed by every hook; see cache.php).
 		'ttl'       => 12 * HOUR_IN_SECONDS,
+		// The tabs' icons and the folder before the site's name: 'emoji' (Tiago, 4 Dec 2026:
+		// "Tiago's line, option 2" of library/images/graphics.html) or 'drawn' (the line
+		// drawings of library/menu/icons.php, kept for later).
+		'icons'     => 'emoji',
+		// The emojis: each tab's, and the folder's shut and open faces. The tab's word
+		// (tiagsspace_menu_words() 'tabs') is what screen readers say.
+		'emoji'     => array(
+			'folder' => array( '📁', '📂' ),
+			'series' => '🗃️',
+			'time'   => '🗓️',
+			'place'  => '📌',
+			'medium' => '🏷️',
+			'links'  => '🔗',
+			'about'  => '📟',
+		),
 	);
 }
 
@@ -73,7 +88,7 @@ function tiagsspace_menu_links() {
 }
 
 /**
- * The About tab (❓, opened from the top right with Links, Tiago 4 Dec 2026): the Index
+ * The About tab (opened from the top right with Links, Tiago 4 Dec 2026): the Index
  * page (the Index is a page, linked from here; Tiago, 3 Dec 2026), the About page and the
  * email, in the same rows as Links.
  *

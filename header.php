@@ -31,14 +31,13 @@
 
 				<div id="topbar" class="col-16 ml-auto">
 						<?php
-						// The menu icon: the folder cursor's outline drawn as a line only, nothing inside, like the
-						// tabs' icons (library/menu/icons.php; Tiago, 4 Dec 2026, "folder in line").
-						// A link to the Index page, which library/js/menu/menu.js turns into the menu's button;
-						// opening the menu drops the front's edge forward into the folder (.is-open; styles in
-						// _region-header-nav.scss).
+						// The menu icon: the folder, 📁 (📂 while the menu is open), or the drawn folder
+						// (library/menu/icons.php, tiagsspace_menu_config() 'icons'). A link to the Index page,
+						// which library/js/menu/menu.js turns into the menu's button (.is-open while open;
+						// styles in _region-header-nav.scss).
 						?>
 						<a class="menu-toggle" href="<?php echo esc_url( tiagsspace_menu_index_url() ); ?>">
-							<svg class="menu-folder" viewBox="0 0 36 36" width="42" height="42" aria-hidden="true" focusable="false"><path d="M3 28V8Q3 6 5 6H12.5Q14 6 15 7.5L15.8 8.5H31Q33 8.5 33 10.5V28Q33 30 31 30H5Q3 30 3 28Z"/><g class="menu-folder__front"><path d="M3 15Q3 13 5 13H31Q33 13 33 15"/></g></svg>
+							<?php tiagsspace_menu_folder_render(); ?>
 							<span class="sr-only"><?php echo esc_html( tiagsspace_menu_words()['menu'] ); ?></span>
 						</a>
 						<?php tiagsspace_menu_ways_render( 'left' ); // Series, Time, Place, Medium: an icon each, slid out from behind the folder ?>
