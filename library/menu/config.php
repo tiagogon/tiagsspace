@@ -103,7 +103,6 @@ function tiagsspace_menu_words() {
 			'medium' => 'Medium',
 			'from'   => 'From',
 			'to'     => 'To',
-			'sets'   => 'Sets',
 			'images' => 'Images',
 			'type'   => 'Type',
 			'name'   => 'Name',

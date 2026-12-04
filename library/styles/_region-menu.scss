@@ -262,7 +262,7 @@ html.menu-settled #site-header .topbar-left {
   line-height: 1.2;
   thead {
     position: sticky;
-    top: var(--menu-head-top, var(--menu-band, 0px));
+    top: var(--menu-band, 0px);
     z-index: 3;
     @include menu-paper;
   }
@@ -284,14 +284,9 @@ html.menu-settled #site-header .topbar-left {
     text-overflow: ellipsis;
   }
   .menu-table__yr,
-  .menu-table__n,
   .menu-table__year,
   .menu-table__rgp {
     font-variant-numeric: tabular-nums;
-  }
-  .menu-table__n {
-    padding-right: 1.6em;
-    text-align: right;
   }
   td.menu-table__name {
     white-space: nowrap;
@@ -430,9 +425,7 @@ html.menu-settled #site-header .topbar-left {
 
 // ---------- Place: the map (library/js/menu/menu-map.js) ----------
 // Natural Earth's coast, one ink line, no land fill, no credit needed (public domain). Places
-// are ink dots by sets. From sm up the map is held under the menu's line while the table
-// scrolls under it (its column heads held just below, --menu-head-top set by menu.js), on the
-// sheet's own paper, so it reads as no box.
+// are ink dots by sets. The map comes after the table and scrolls with it (Tiago, 4 Dec 2026).
 
 .menu {
   --menu-map-h: 45vh;
@@ -441,15 +434,7 @@ html.menu-settled #site-header .topbar-left {
   }
 }
 .menu-map {
-  margin: 0 0 24px;
-  @include media-breakpoint-up(sm) {
-    position: sticky;
-    top: var(--menu-band, 0px);
-    z-index: 2;
-    margin-bottom: 0;
-    padding-bottom: 40px;
-    @include menu-paper;
-  }
+  margin: 40px 0 0;
 }
 .menu-map__draw {
   position: relative;
@@ -610,7 +595,6 @@ html.menu-settled #site-header .topbar-left {
     display: block;
     thead,
     colgroup,
-    td.menu-table__n,
     td.menu-table__yr,
     td.menu-table__type {
       display: none;

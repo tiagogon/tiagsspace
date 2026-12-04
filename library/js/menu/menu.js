@@ -30,7 +30,7 @@ export function createMenu(root, toggle) {
 	const tabs = Array.from(tablist.querySelectorAll('[role="tab"]'));
 	const START = { tab: root.dataset.tab || 'series', key: root.dataset.key || '' };
 	const state = { open: false, tab: START.tab, sort: null, data: null, loading: null, focusMarked: false,
-		map: null, mapBusy: false, pointed: undefined, centerTimer: 0 };
+		map: null, mapBusy: false, pointed: undefined, tapped: undefined };
 	let page = null;   // the page on screen (.menu__page in the panel): the tab's table, and the map
 
 	/* ---------- Motion: the stylesheet's values ---------- */
@@ -172,6 +172,8 @@ export function createMenu(root, toggle) {
 			+ '<a href="' + esc(r.url) + '" class="menu-to-archive"' + (isMarked(tab, r) ? ' aria-current="page"' : '') + '>' + esc(r.name) + '</a></td>';
 	}
 	const twist = (r, label) => '<button type="button" class="menu-tw" aria-expanded="false" data-open="' + esc(r.key) + '" aria-label="' + label + '"><span aria-hidden="true">+</span></button>';
+	// The pictures' column has no word on screen (Tiago, 4 Dec 2026): the strip says it; screen readers still get one
+	const imagesHead = '<span class="sr-only">' + esc(H.images) + '</span>';
 	function table(mod, cols, heads, body) {
 		return '<table class="menu-table menu-table--' + mod + '">'
 			+ '<colgroup>' + cols.map((w) => '<col' + (w ? ' style="width:' + w + '"' : '') + '>').join('') + '</colgroup>'
@@ -186,7 +188,7 @@ export function createMenu(root, toggle) {
 			+ nameCell('series', r, kids.has(r.key) ? twist(r, fmt(words.open, r.name)) : '')
 			+ cell('yr', r.from || '') + cell('yr', r.to || '') + cell('rgp', range(r.from, r.to))
 			+ cell('im', strip(r)) + '</tr>').join('');
-		return table('series', ['9em', '3.6em', '3.6em', ''], [[esc(H.series)], [esc(H.from), 'yr'], [esc(H.to), 'yr'], [esc(H.images)]], body);
+		return table('series', ['9em', '3.6em', '3.6em', ''], [[esc(H.series)], [esc(H.from), 'yr'], [esc(H.to), 'yr'], [imagesHead]], body);
 	}
 
 	// Time: two rows per year (Dated, Posted), the year written once; Posted's "+" shows its months
@@ -199,12 +201,13 @@ export function createMenu(root, toggle) {
 				: (month ? '' : '<span class="menu-tw" aria-hidden="true"></span>');
 			return rowStart(r, 0, ' is-archive' + (r.year ? ' menu-row--year' : '') + (month ? ' menu-row--month' : ''))
 				+ cell('year', r.year || '') + nameCell('time', r, before)
-				+ cell('n', r.count) + cell('rgp', r.count) + cell('im', strip(r)) + '</tr>';
+				+ cell('im', strip(r)) + '</tr>';
 		}).join('');
-		return table('time', ['3.6em', '8.6em', '4.2em', ''], [[esc(H.year)], [esc(H.kind)], [esc(H.sets), 'n'], [esc(H.images)]], body);
+		return table('time', ['3.6em', '8.6em', ''], [[esc(H.year)], [esc(H.kind)], [imagesHead]], body);
 	}
 
-	// Place: the map above the table (menu-map.js), most sets first; the column heads re-sort
+	// Place: the table, most sets first (the heads re-sort by name and years), then the map (menu-map.js).
+	// No Sets column on Time, Place and Medium (Tiago, 4 Dec 2026): the strip and its "+N" show how many.
 	const SORTS = { name: (r) => r.name, from: (r) => r.from || 0, to: (r) => r.to || 0, n: (r) => r.count };
 	function placeTable(rows) {
 		const sort = state.sort || { k: 'n', dir: -1 };
@@ -218,21 +221,21 @@ export function createMenu(root, toggle) {
 			' aria-sort="' + (sort.k === k ? (sort.dir > 0 ? 'ascending' : 'descending') : 'none') + '"'
 		];
 		const body = sorted.map((r) => rowStart(r, 0, ' is-archive') + nameCell('place', r)
-			+ cell('yr', r.from || '') + cell('yr', r.to || '') + cell('n', r.count) + cell('rgp', range(r.from, r.to))
+			+ cell('yr', r.from || '') + cell('yr', r.to || '') + cell('rgp', range(r.from, r.to))
 			+ cell('im', strip(r)) + '</tr>').join('');
-		return table('place', ['12em', '3.6em', '3.6em', '3.6em', ''], [th(H.place, 'name'), th(H.from, 'from', 'yr'), th(H.to, 'to', 'yr'), th(H.sets, 'n', 'n'), [esc(H.images)]], body);
+		return table('place', ['12em', '3.6em', '3.6em', ''], [th(H.place, 'name'), th(H.from, 'from', 'yr'), th(H.to, 'to', 'yr'), [imagesHead]], body);
 	}
-	const tablePlace = (rows) => '<div class="menu-place"><figure class="menu-map menu-in" aria-label="' + esc((words.map || {}).places) + '"></figure>'
-		+ placeTable(rows) + '</div>';
+	const tablePlace = (rows) => '<div class="menu-place">' + placeTable(rows)
+		+ '<figure class="menu-map menu-in" aria-label="' + esc((words.map || {}).places) + '"></figure></div>';
 
 	// Medium: the tree, most sets first at each level; a kind behind its parent's "+"
 	function tableMedium(rows) {
 		const kids = kidsOf(rows), d = depths(rows);
 		const body = rows.map((r) => rowStart(r, d[r.key], ' is-archive')
 			+ nameCell('medium', r, kids.has(r.key) ? twist(r, fmt(words.openKinds, r.name)) : '')
-			+ cell('yr', r.from || '') + cell('yr', r.to || '') + cell('n', r.count) + cell('rgp', range(r.from, r.to))
+			+ cell('yr', r.from || '') + cell('yr', r.to || '') + cell('rgp', range(r.from, r.to))
 			+ cell('im', strip(r)) + '</tr>').join('');
-		return table('medium', ['11em', '3.6em', '3.6em', '3.6em', ''], [[esc(H.medium)], [esc(H.from), 'yr'], [esc(H.to), 'yr'], [esc(H.sets), 'n'], [esc(H.images)]], body);
+		return table('medium', ['11em', '3.6em', '3.6em', ''], [[esc(H.medium)], [esc(H.from), 'yr'], [esc(H.to), 'yr'], [imagesHead]], body);
 	}
 
 	// Links: type (once per group), name and the whole address
@@ -342,7 +345,7 @@ export function createMenu(root, toggle) {
 				words: words.map || {},
 				marked: START.tab === 'place' ? START.key : '',
 				still,
-				onBusy: (on) => { state.mapBusy = on; if (on) { clearTimeout(state.centerTimer); } }
+				onBusy: (on) => { state.mapBusy = on; }
 			});
 			holdWatch();
 			if (state.pointed) { state.map.focus(state.pointed); }
@@ -351,10 +354,8 @@ export function createMenu(root, toggle) {
 	function dropMap() {
 		if (state.map) { state.map.destroy(); state.map = null; }
 		state.pointed = undefined;
-		clearTimeout(state.centerTimer);
+		state.tapped = undefined;
 	}
-	// The map is held under the menu's line from sm up (the table scrolls under it)
-	const mapHeld = () => matchMedia('(min-width: 576px)').matches && !!(page && page.querySelector('.menu-map'));
 	// A place pointed at, from its row or its dot: the row gets its lines, the dot its name
 	function placeFocus(key) {
 		const tb = page && page.querySelector('.menu-table--place tbody');
@@ -364,35 +365,19 @@ export function createMenu(root, toggle) {
 		}
 		if (state.map) { state.map.focus(key); }
 	}
-	// Scroll so a place's row sits in the middle of what is left below the line, the map and the heads
-	function centerRow(key) {
-		const row = page.querySelector('tbody tr[data-key="' + CSS.escape(String(key)) + '"]');
-		if (!row) { return; }
-		const fig = page.querySelector('.menu-map');
-		const th = page.querySelector('thead');
-		const top = head.offsetHeight + (fig && mapHeld() ? fig.offsetHeight : 0) + (th && th.offsetParent ? th.offsetHeight : 0);
-		const r = row.getBoundingClientRect(), sr = root.getBoundingClientRect();
-		root.scrollTo({ top: Math.max(0, root.scrollTop + (r.top - sr.top + r.height / 2) - (top + root.clientHeight) / 2), behavior: still() ? 'auto' : 'smooth' });
-	}
-
-	/* ---------- Held at the top while the menu scrolls: the menu's line, the map, the column heads ---------- */
+	/* ---------- Held at the top while the menu scrolls: the menu's line, the column heads ---------- */
 	function holdSet() {
 		// rounded down, so what is held below overlaps by a fraction of a pixel and no sliver shows
-		const band = Math.floor(head.getBoundingClientRect().height);
-		root.style.setProperty('--menu-band', band + 'px');
-		const t = page && page.querySelector('.menu-table--place'), fig = page && page.querySelector('.menu-map');
-		if (t) { t.style.setProperty('--menu-head-top', Math.floor(band + (fig && mapHeld() ? fig.getBoundingClientRect().height : 0)) + 'px'); }
+		root.style.setProperty('--menu-band', Math.floor(head.getBoundingClientRect().height) + 'px');
 	}
 	const holdRO = new ResizeObserver(holdSet);
 	function holdWatch() {
 		holdRO.disconnect();
 		holdRO.observe(head);
-		const fig = page && page.querySelector('.menu-map');
-		if (fig) { holdRO.observe(fig); }
 		holdSet();
 	}
 	holdWatch();
-	// The height held at the top right now (line, map, column heads), for bringing a row into view
+	// The height held at the top right now (line, column heads), for bringing a row into view
 	function heldHeight() {
 		const th = page && page.querySelector('thead');
 		if (th && th.offsetParent) { return Math.max(0, th.getBoundingClientRect().bottom - root.getBoundingClientRect().top); }
@@ -479,7 +464,7 @@ export function createMenu(root, toggle) {
 	function beginSlide(tab, dir) {
 		endSlide();
 		const old = page;
-		const held = Array.from(old.querySelectorAll('thead, .menu-map'));
+		const held = Array.from(old.querySelectorAll('thead'));
 		const before = held.map((el) => el.getBoundingClientRect().top);
 		const was = root.scrollTop;
 		stopVideos();
@@ -619,9 +604,9 @@ export function createMenu(root, toggle) {
 
 	/* ---------- Pointing, clicking, keys inside ---------- */
 	// A row pointed at gets its two lines, and the other rows' pictures step back.
-	// Place follows the pointer's own moves (pointermove), not pointerover: content moving under
-	// a still pointer (the scroll that centres a row) must not change what is pointed at.
-	// A dot pointed at for a moment brings its row to the middle of what the map leaves free.
+	// Place follows the pointer's own moves (pointermove), not pointerover, so content scrolling
+	// under a still pointer never changes what is pointed at. A dot pointed at shows its name
+	// and gives its row the lines; the list does not scroll to it (the map sits after the table).
 	panel.addEventListener('pointermove', (e) => {
 		if (state.tab !== 'place' || state.mapBusy) { return; }
 		const tr = e.target.closest('tbody tr');
@@ -631,10 +616,6 @@ export function createMenu(root, toggle) {
 		if (key === state.pointed) { return; }
 		state.pointed = key;
 		placeFocus(key);
-		clearTimeout(state.centerTimer);
-		if (dot && matchMedia('(hover: hover) and (min-width: 576px)').matches) {
-			state.centerTimer = setTimeout(() => centerRow(dot.dataset.key), 180);
-		}
 	});
 	panel.addEventListener('focusin', (e) => {
 		const dot = e.target.closest('.menu-map__dot');
@@ -651,19 +632,18 @@ export function createMenu(root, toggle) {
 	});
 	panel.addEventListener('pointerleave', () => {
 		state.pointed = undefined;
-		clearTimeout(state.centerTimer);
 		if (state.map) { state.map.focus(null); }
 		panel.querySelectorAll('.has-focus').forEach((tb) => tb.classList.remove('has-focus'));
 		panel.querySelectorAll('tr.is-on').forEach((r) => r.classList.remove('is-on'));
 	});
 	panel.addEventListener('click', (e) => {
 		if (e.target.closest('.menu__retry')) { show(state.tab, false); return; }
-		// A touch screen: a tap on a dot brings its row into view instead of leaving the page
+		// A touch screen has no pointing: the first tap on a dot shows its name, a second one opens it
 		const dot = e.target.closest('.menu-map__dot');
-		if (dot && matchMedia('(hover: none)').matches) {
+		if (dot && matchMedia('(hover: none)').matches && state.tapped !== dot.dataset.key) {
 			e.preventDefault();
+			state.tapped = dot.dataset.key;
 			placeFocus(dot.dataset.key);
-			centerRow(dot.dataset.key);
 			return;
 		}
 		const s = e.target.closest('[data-sort]');

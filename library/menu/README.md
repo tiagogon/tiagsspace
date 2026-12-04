@@ -1,6 +1,6 @@
 # The menu
 
-One register with five ways in, **Series · Time · Place · Medium · Links**, the same table each time: name, years, a count, and a strip of the latest sets' pictures. Designed by Tiago, 28 Nov – 4 Dec 2026, on a design page that was removed once everything was in the theme (git history has it, last state 4 Dec 2026). A look is now changed here directly: `_region-menu.scss` and `menu.js`.
+One register with five ways in, **Series · Time · Place · Medium · Links**, the same table each time: name, years and a strip of the latest sets' pictures, whose "+N" says how many more. No column of counts and no word over the pictures (Tiago, 4 Dec 2026: the strip shows it). Designed by Tiago, 28 Nov – 4 Dec 2026, on a design page that was removed once everything was in the theme (git history has it, last state 4 Dec 2026). A look is now changed here directly: `_region-menu.scss` and `menu.js`.
 
 **The server decides every row, the script only draws.** Which sets count, the order of the series, the two rows per year and a medium counting its kinds are all worked out in PHP (`rows.php`). `wp tiagsspace menu dump` prints exactly what a visitor will read.
 
@@ -75,7 +75,7 @@ A row about sets:
   - **Dated** (`/from/2022/`): the sets whose material carries the year. A set can carry several years.
   - **Posted** (`/2022/`): the sets that went up that year. Its "+" shows the months, newest first (`/2022/03/`).
   - The year is written once. A kind with no set has no row.
-- **Place**: most sets first. The column heads re-sort in the browser.
+- **Place**: most sets first. The column heads (name, From, To) re-sort in the browser. The map comes after the table.
 - **Medium**: the tree, most sets first at each level. A term counts its kinds' sets too ("Photography" includes the iPhone sets).
 - **Links**: the Index page first (type Pages), then About, Email, the platforms and the lists.
 
@@ -124,7 +124,7 @@ The file's places are matched **by name**: its ids are production's. Coordinates
 
 The coast is `land.json`, built by `bin/menu-land.py` from **Natural Earth** 1:10m land and minor islands (public domain, so no credit line anywhere). Its projection and framing (Lambert azimuthal equal-area, lat 50 / lon 22, viewBox 1000 × 787.4) are fixed in the script, and the dots are projected with the same numbers (`menu-map.js` reads them from the file). Two line levels: the theme draws the finest one at every zoom.
 
-The map is `library/js/menu/menu-map.js` (`createMap( figure, { land, rows, words, marked, still, onBusy } )`), imported by `menu.js` the first time Place is shown, together with `land.json` (both URLs printed versioned on the frame: `data-map`, `data-land`). It draws the coast and the dots, and does zoom and drag (pointer, ⌘ / Ctrl + wheel, pinch, two fingers on touch, double click or tap, + − Whole map, the keys on the focused map). Pointing, row lines and centring stay in `menu.js`. From sm up the map is held under the menu's line and the column heads under it; on phones it scrolls with the table.
+The map is `library/js/menu/menu-map.js` (`createMap( figure, { land, rows, words, marked, still, onBusy } )`), imported by `menu.js` the first time Place is shown, together with `land.json` (both URLs printed versioned on the frame: `data-map`, `data-land`). It draws the coast and the dots, and does zoom and drag (pointer, ⌘ / Ctrl + wheel, pinch, two fingers on touch, double click or tap, + − Whole map, the keys on the focused map). Pointing and row lines stay in `menu.js`. The map comes after the table and scrolls with it (Tiago, 4 Dec 2026): a dot pointed at shows its name and gives its row its lines, without scrolling to it; on a touch screen the first tap on a dot shows its name, a second opens it.
 
 ## Commands
 
@@ -143,7 +143,7 @@ wp tiagsspace menu places-geo <file> [--dry-run]
 - **M** opens and closes the menu, **Esc** closes it. M is left alone in a field, with a modifier key, in fullscreen and while a lightbox is open.
 - While it is open, the header line and the lower bar step aside, the page behind cannot scroll and is `inert`, except the folder. Focus goes to the row marked for this page, else the chosen tab, and returns to the folder on closing.
 - **The site's name never moves** (Tiago, 4 Dec 2026). While the sheet fades in, the header's own name is the name and only what follows it fades (" / Dusk"). Once the sheet is opaque (`.menu.is-settled`, `html.menu-settled`) the menu's name takes over in one frame, at the same pixel: the band's top padding is the header's `top`, and the name is printed by the header's own `tiagsspace_render_crumb()` ("S" on phones). Closing, the header's name takes over at once. Where the header's name is not on that pixel (a phone single scrolled down: that header scrolls away) the menu's name fades in with the sheet.
-- **Changing tab slides** (Tiago, 4 Dec 2026). The panel holds one page (`.menu__page`). The old page leaves the whole width exactly as it looked (its scroll kept, its held column heads and map pinned where they were held) and the new one comes in from the other side, in the tabs' order, at its top (or with the marked row in the middle). The new page arrives whole: the rows' stagger and the lines' draw-in are for opening. `--menu-slide` (0.5s); instant under reduced motion; a tab chosen meanwhile ends the running slide.
+- **Changing tab slides** (Tiago, 4 Dec 2026). The panel holds one page (`.menu__page`). The old page leaves the whole width exactly as it looked (its scroll kept, its held column heads pinned where they were held) and the new one comes in from the other side, in the tabs' order, at its top (or with the marked row in the middle). The new page arrives whole: the rows' stagger and the lines' draw-in are for opening. `--menu-slide` (0.5s); instant under reduced motion; a tab chosen meanwhile ends the running slide.
 - **Swipe** on touch screens: one finger moved sideways (10px, more sideways than down) pulls the next or previous tab in; let go past a quarter of the width or with a flick and it changes, else it springs back. Past the first and last tab the page only gives a little. Not on the map (one finger scrolls, two move it). The panel is `touch-action: pan-y`.
 - **Focus rings are for the keyboard.** `data-input` on `.menu` is `pointer` after any press and `keys` after any key; rings show only for `keys`, so a click anywhere leaves none (Bootstrap's `button:focus` ring is removed too). Opening with M lands on the marked row with its ring.
 - The marked row may sit behind a "+" (a Log branch, a month, a kind): its parents open by themselves.
