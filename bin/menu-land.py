@@ -9,12 +9,12 @@ Usage (stdlib only, no GDAL / pyshp / Pillow):
 Source: Natural Earth 1:10m physical vectors, "Land" and "Minor islands", as GeoJSON from
 github.com/nvkelso/natural-earth-vector (geojson/ne_10m_land.geojson,
 geojson/ne_10m_minor_islands.geojson) or naturalearthdata.com. Natural Earth is in the
-public domain, so the map needs no credit line (the OpenStreetMap coast of the design page,
-library/menu/test-data/land.json, is ODbL and would). Keep the downloads out of the repo:
+public domain, so the map needs no credit line (the OpenStreetMap coast first tried on the
+menu's design page, Nov 2026, is ODbL and would). Keep the downloads out of the repo:
 only the output file is committed.
 
 What it does:
-- projects every ring with the same Lambert azimuthal equal-area as the design page's file
+- projects every ring with the same Lambert azimuthal equal-area as the menu's first coast
   (lat0 50, lon0 22, R 6371 km), and keeps that file's "archive" extent exactly (viewBox,
   origin in km, scale in px per km), so the framing and the place dots are unchanged;
 - clips each ring as a line against the drawing box (CLIP: the viewBox plus the same bleed the
@@ -37,8 +37,9 @@ import json
 import math
 import sys
 
-# The design page's "archive" extent (library/menu/test-data/land.json, 29 Nov 2026). Never
-# change these on their own: the place dots are projected with the same numbers.
+# The "archive" extent chosen on the menu's design page (29 Nov 2026). Never change these on
+# their own: the place dots are projected with the same numbers (menu-map.js reads them from
+# the output file).
 PROJECTION = {'type': 'laea', 'lat0': 50.0, 'lon0': 22.0, 'R': 6371.0}
 VIEWBOX = [0, 0, 1000.0, 787.4]
 ORIGIN = [-3204.963, -2694.855]
@@ -54,7 +55,7 @@ SIN_P0, COS_P0 = math.sin(P0), math.cos(P0)
 
 
 def project(lng, lat):
-    """Same formula as project() in library/menu/test.html, to viewBox units."""
+    """Same formula as projector() in library/js/menu/menu-map.js, to viewBox units."""
     lam = (lng - PROJECTION['lon0']) * RAD
     phi = lat * RAD
     c = 1 + SIN_P0 * math.sin(phi) + COS_P0 * math.cos(phi) * math.cos(lam)

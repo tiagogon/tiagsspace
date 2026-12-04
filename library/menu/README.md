@@ -1,6 +1,6 @@
 # The menu
 
-One register with five ways in, **Series · Time · Place · Medium · Links**, the same table each time: name, years, a count, and a strip of the latest sets' pictures. Designed on `test.html` in this folder (Tiago, 28 Nov – 3 Dec 2026). That page stays the place to try a look first; the theme follows it after.
+One register with five ways in, **Series · Time · Place · Medium · Links**, the same table each time: name, years, a count, and a strip of the latest sets' pictures. Designed by Tiago, 28 Nov – 4 Dec 2026, on a design page that was removed once everything was in the theme (git history has it, last state 4 Dec 2026). A look is now changed here directly: `_region-menu.scss` and `menu.js`.
 
 **The server decides every row, the script only draws.** Which sets count, the order of the series, the two rows per year and a medium counting its kinds are all worked out in PHP (`rows.php`). `wp tiagsspace menu dump` prints exactly what a visitor will read.
 
@@ -20,7 +20,8 @@ One register with five ways in, **Series · Time · Place · Medium · Links**, 
 | `render.php` | The frame, printed by `template-parts/header-menu.php`: a dialog with the menu's line (the site's name, the five tabs) and an empty panel, the REST address, the tab and row of this page, and the words. Also the folder's address (the Index page) and the script's enqueue. |
 | `../js/menu/menu.js` | The script (an ES module): loads the data when the visitor is about to open the menu, draws the tables and strips, the "+" rows, opening and closing, the keys. Motion values are read from the stylesheet. |
 | `../styles/_region-menu.scss` | The looks. Motion values are custom properties on `.menu`. |
-| `test.html`, `test-data/` | The design page and its data (pulled from production on 28 Nov – 3 Dec 2026). Not loaded by the theme. |
+| `land.json` | The coast (see **Map**). |
+| `places-geo.json` | Each place's coordinates, read once per environment by `wp tiagsspace menu places-geo` (see **Map**). |
 
 The ACF group "Place on the map" (lat / lng on `places` terms) is in `library/acf-fields.php` (5b), with the theme's other groups.
 
@@ -63,7 +64,7 @@ A row about sets:
 
 `sets` holds only the sets some strip shows.
 
-## Rules (decided by Tiago; the design page's notes have the history)
+## Rules (decided by Tiago)
 
 - **Visible sets only**: published, in a series (`config.php`), not flagged `hide_post_from_main_page_archives_and_feed`. This is the same rule as `tiagsspace_archive_stats()`, so the menu's counts are the archive descriptions' counts.
 - **Series**, in three groups:
@@ -116,12 +117,12 @@ Each place's dot comes from the ACF fields lat / lng on its term. A place withou
 Fill them once per environment:
 
 ```
-wp tiagsspace menu places-geo library/menu/test-data/places-geo.json
+wp tiagsspace menu places-geo library/menu/places-geo.json
 ```
 
 The file's places are matched **by name**: its ids are production's. Coordinates come from Nominatim, with four fixed by hand. Screen, SWANA and Moita da Vide are left without coordinates.
 
-The coast is `land.json`, built by `bin/menu-land.py` from **Natural Earth** 1:10m land and minor islands (public domain, so no credit line anywhere). It keeps the design page's projection and framing (Lambert azimuthal equal-area, lat 50 / lon 22, viewBox 1000 × 787.4), so a dot sits where it sat on the design page. Two line levels: the theme draws the finest one at every zoom ("Fine" on the design page). The design page's own `test-data/land.json` is OpenStreetMap's (ODbL) and stays there only.
+The coast is `land.json`, built by `bin/menu-land.py` from **Natural Earth** 1:10m land and minor islands (public domain, so no credit line anywhere). Its projection and framing (Lambert azimuthal equal-area, lat 50 / lon 22, viewBox 1000 × 787.4) are fixed in the script, and the dots are projected with the same numbers (`menu-map.js` reads them from the file). Two line levels: the theme draws the finest one at every zoom.
 
 The map is `library/js/menu/menu-map.js` (`createMap( figure, { land, rows, words, marked, still, onBusy } )`), imported by `menu.js` the first time Place is shown, together with `land.json` (both URLs printed versioned on the frame: `data-map`, `data-land`). It draws the coast and the dots, and does zoom and drag (pointer, ⌘ / Ctrl + wheel, pinch, two fingers on touch, double click or tap, + − Whole map, the keys on the focused map). Pointing, row lines and centring stay in `menu.js`. From sm up the map is held under the menu's line and the column heads under it; on phones it scrolls with the table.
 
@@ -141,6 +142,10 @@ wp tiagsspace menu places-geo <file> [--dry-run]
 - The folder in the header is a link to the Index page. Without the script it opens that page; the script makes it the menu's button. A modified click (⌘, Ctrl, Shift) still opens the page.
 - **M** opens and closes the menu, **Esc** closes it. M is left alone in a field, with a modifier key, in fullscreen and while a lightbox is open.
 - While it is open, the header line and the lower bar step aside, the page behind cannot scroll and is `inert`, except the folder. Focus goes to the row marked for this page, else the chosen tab, and returns to the folder on closing.
+- **The site's name never moves** (Tiago, 4 Dec 2026). While the sheet fades in, the header's own name is the name and only what follows it fades (" / Dusk"). Once the sheet is opaque (`.menu.is-settled`, `html.menu-settled`) the menu's name takes over in one frame, at the same pixel: the band's top padding is the header's `top`, and the name is printed by the header's own `tiagsspace_render_crumb()` ("S" on phones). Closing, the header's name takes over at once. Where the header's name is not on that pixel (a phone single scrolled down: that header scrolls away) the menu's name fades in with the sheet.
+- **Changing tab slides** (Tiago, 4 Dec 2026). The panel holds one page (`.menu__page`). The old page leaves the whole width exactly as it looked (its scroll kept, its held column heads and map pinned where they were held) and the new one comes in from the other side, in the tabs' order, at its top (or with the marked row in the middle). The new page arrives whole: the rows' stagger and the lines' draw-in are for opening. `--menu-slide` (0.5s); instant under reduced motion; a tab chosen meanwhile ends the running slide.
+- **Swipe** on touch screens: one finger moved sideways (10px, more sideways than down) pulls the next or previous tab in; let go past a quarter of the width or with a flick and it changes, else it springs back. Past the first and last tab the page only gives a little. Not on the map (one finger scrolls, two move it). The panel is `touch-action: pan-y`.
+- **Focus rings are for the keyboard.** `data-input` on `.menu` is `pointer` after any press and `keys` after any key; rings show only for `keys`, so a click anywhere leaves none (Bootstrap's `button:focus` ring is removed too). Opening with M lands on the marked row with its ring.
 - The marked row may sit behind a "+" (a Log branch, a month, a kind): its parents open by themselves.
 - The data is fetched when the pointer reaches the folder, it gets focus or a finger touches it, and on M. Until it arrives the panel shows "...". A failed load shows one line and "Try again".
 - The moving pictures play only while the menu is open and they are in view. Following a link, they let go of their downloads, so Firefox can keep the page for Back. Back to a kept page shows the menu closed.

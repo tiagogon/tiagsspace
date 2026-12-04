@@ -4,9 +4,9 @@
  *
  * Everything a person might want to change without reading the rest lives here:
  * which post types are series, which are closed, a series' name in the menu,
- * the Links tab, every word the menu shows. The design page
- * (library/menu/test.html) is where a look is tried first; the values settled
- * there (Tiago, 3 Dec 2026) are the 'options' below.
+ * the Links tab, every word the menu shows. The 'options' below are the values
+ * Tiago settled on the menu's design page (3 Dec 2026, removed since; git history
+ * has it).
  *
  * Read library/menu/README.md before changing anything else in this folder.
  */

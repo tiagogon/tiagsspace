@@ -1,6 +1,6 @@
 /**
  * The menu: one register, five ways in (Series · Time · Place · Medium · Links).
- * Read library/menu/README.md first. Designed on library/menu/test.html.
+ * Read library/menu/README.md first.
  *
  * The server decides every row (library/menu/rows.php); this script only draws them.
  * The frame is printed by library/menu/render.php: #site-menu (data-src: the REST

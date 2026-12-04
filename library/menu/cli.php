@@ -51,7 +51,7 @@ WP_CLI::add_command( 'tiagsspace menu', function ( $args, $assoc ) {
 		$file = isset( $args[1] ) ? $args[1] : '';
 		$json = ( $file && is_readable( $file ) ) ? json_decode( file_get_contents( $file ), true ) : null;
 		if ( ! $json || empty( $json['places'] ) ) {
-			WP_CLI::error( 'Give a JSON file with { "places": { "<id>": { "name", "lat", "lng", "kind" } } } (library/menu/test-data/places-geo.json).' );
+			WP_CLI::error( 'Give a JSON file with { "places": { "<id>": { "name", "lat", "lng", "kind" } } } (library/menu/places-geo.json).' );
 		}
 		$dry = (bool) \WP_CLI\Utils\get_flag_value( $assoc, 'dry-run', false );
 		$tax = tiagsspace_menu_config()['taxonomies']['place'];

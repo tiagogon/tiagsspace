@@ -8,8 +8,7 @@
  * Every rule the menu follows (which sets count, the order of the series, the
  * two rows per year, a medium counting its kinds…) is decided here, so the
  * script only draws, and `wp tiagsspace menu dump` shows exactly what a visitor
- * will read. The rules came from the design page (library/menu/test.html,
- * Tiago, 29 Nov – 3 Dec 2026); README.md lists them.
+ * will read. The rules are Tiago's (29 Nov – 4 Dec 2026); README.md lists them.
  */
 
 if ( ! defined( 'ABSPATH' ) ) {

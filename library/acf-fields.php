@@ -552,7 +552,7 @@ add_action( 'acf/include_fields', function() {
 	// =========================================================================
 	// 5b. Place on the map (places terms): where the menu's Place map puts its dot
 	// (library/menu/). No coordinates, no dot. Filled once per environment with
-	// `wp tiagsspace menu places-geo library/menu/test-data/places-geo.json`.
+	// `wp tiagsspace menu places-geo library/menu/places-geo.json`.
 	// =========================================================================
 	acf_add_local_field_group( array(
 		'key' => 'group_675b0a1e4c201',

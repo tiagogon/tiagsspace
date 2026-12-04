@@ -3,7 +3,7 @@
  * Menu module — entry point (required from functions.php).
  *
  * The menu is one register with five ways in, Series · Time · Place · Medium ·
- * Links, the same table each time (design: library/menu/test.html). The server
+ * Links, the same table each time. The server
  * decides every row; the script (library/js/menu/) only draws them.
  *
  *   config.php   words, series, Links, fixed values — start here to change anything

@@ -11,9 +11,6 @@
  * pinch, one finger scrolls the menu (with a hint), double-tap zooms in. Buttons + − Whole
  * map; keys on the focused map: arrows, + −, 0. From 1× to 12×; the line and the dots keep
  * their size on screen; the map's edge never passes the middle of the frame.
- *
- * Designed on library/menu/test.html (its map code is this file's source; change a look
- * there first).
  */
 
 const ZMAX = 12;
