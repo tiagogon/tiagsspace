@@ -13,7 +13,7 @@
  * .menu) and are read once here, so they are set in one place.
  */
 
-const DATA_VERSION = 1;   // library/menu/data.php, TIAGSSPACE_MENU_DATA_VERSION
+const DATA_VERSION = 2;   // library/menu/data.php, TIAGSSPACE_MENU_DATA_VERSION
 const GAP = 4;            // px between the pictures of a strip (.menu-strip's gap)
 
 const esc = (t) => String(t == null ? '' : t).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
@@ -26,8 +26,12 @@ export function createMenu(root, toggle) {
 	const H = words.heads || {};
 	const panel = root.querySelector('.menu__panel');
 	const head = root.querySelector('.menu__head');
-	const tablist = toggle.parentElement.querySelector('.menu-ways');
-	const tabs = Array.from(tablist.querySelectorAll('[role="tab"]'));
+	// The tabs: two rows in the header, beside the folder and beside the lines at the right,
+	// one order across both (Series … Medium, Links, About): the slides and swipes follow it
+	const tablists = Array.from(document.querySelectorAll('#site-header .menu-ways'));
+	const tabs = tablists.flatMap((l) => Array.from(l.querySelectorAll('[role="tab"]')));
+	// The second way in: the lines at the top right (it opens on Links)
+	const lines = document.querySelector('#site-header .menu-lines');
 	const START = { tab: root.dataset.tab || 'series', key: root.dataset.key || '' };
 	const state = { open: false, tab: START.tab, sort: null, data: null, loading: null, focusMarked: false,
 		map: null, mapBusy: false, pointed: undefined, tapped: undefined, centerTimer: 0 };
@@ -255,7 +259,8 @@ export function createMenu(root, toggle) {
 		return table('links', ['7em', '9em', ''], [[esc(H.type)], [esc(H.name)], [esc(H.address)]], body);
 	}
 
-	const TABLES = { series: tableSeries, time: tableTime, place: tablePlace, medium: tableMedium, links: tableLinks };
+	// About: the Index, the About page and the email, in Links' rows
+	const TABLES = { series: tableSeries, time: tableTime, place: tablePlace, medium: tableMedium, links: tableLinks, about: tableLinks };
 
 	/* ---------- A "+" opens and closes gently ---------- */
 	// The rows below glide to their new place while the new rows fade in one after another;
@@ -707,38 +712,41 @@ export function createMenu(root, toggle) {
 		}
 	});
 
-	/* ---------- The tabs: an emoji each, beside the folder ---------- */
-	// They wait behind the folder, out of reach, and slide out (.is-out, _region-header-nav.scss)
-	// over the site's name, which fades, when the menu opens; closing, they slide back
-	// (Tiago, 4 Dec 2026: only after a click on the folder, not on hover). A click on one
+	/* ---------- The tabs: an emoji each, beside the folder and beside the lines ---------- */
+	// They wait behind the folder (Series … Medium) and behind the lines (Links, About), out
+	// of reach, and slide out (.is-out, _region-header-nav.scss) when the menu opens: the left
+	// row to the right over the site's name, which fades, the right row to the left; closing,
+	// they slide back (Tiago, 4 Dec 2026: only after a click, not on hover). A click on one
 	// slides the menu to that tab. Emojis to try the movement; drawn icons later.
 	function waysOut(on) {
-		tablist.classList.toggle('is-out', on);
+		tablists.forEach((l) => l.classList.toggle('is-out', on));
 		html.classList.toggle('menu-ways-out', on);
 	}
-	tablist.addEventListener('click', (e) => {
-		const b = e.target.closest('[role="tab"]');
-		if (!b || !state.open) { return; }
-		if (b.dataset.tab !== state.tab) { state.sort = null; show(b.dataset.tab, true); }
+	tablists.forEach((tablist) => {
+		tablist.addEventListener('click', (e) => {
+			const b = e.target.closest('[role="tab"]');
+			if (!b || !state.open) { return; }
+			if (b.dataset.tab !== state.tab) { state.sort = null; show(b.dataset.tab, true); }
+		});
+		tablist.addEventListener('keydown', (e) => {
+			const i = tabs.indexOf(document.activeElement);
+			const to = { ArrowRight: i + 1, ArrowLeft: i - 1, Home: 0, End: tabs.length - 1 }[e.key];
+			if (i < 0 || to === undefined) { return; }
+			e.preventDefault();
+			const next = tabs[(to + tabs.length) % tabs.length];
+			next.focus();
+			state.sort = null;
+			show(next.dataset.tab, true);
+		});
+		tablist.hidden = false;
 	});
-	tablist.addEventListener('keydown', (e) => {
-		const i = tabs.indexOf(document.activeElement);
-		const to = { ArrowRight: i + 1, ArrowLeft: i - 1, Home: 0, End: tabs.length - 1 }[e.key];
-		if (i < 0 || to === undefined) { return; }
-		e.preventDefault();
-		const next = tabs[(to + tabs.length) % tabs.length];
-		next.focus();
-		state.sort = null;
-		show(next.dataset.tab, true);
-	});
-	tablist.hidden = false;
 
 	/* ---------- Focus rings: for the keyboard only ---------- */
 	// A click anywhere leaves no ring (Tiago, 4 Dec 2026): data-input says how the menu is being
 	// used, "pointer" from any press (the folder's too), "keys" from any key; the stylesheet shows
 	// rings only for "keys". Opening with M, focus lands on the marked row with its ring.
 	// The tabs beside the folder follow the same rule.
-	const input = (how) => { root.dataset.input = how; tablist.dataset.input = how; };
+	const input = (how) => { root.dataset.input = how; tablists.concat(lines || []).forEach((l) => { l.dataset.input = how; }); };
 	input('pointer');
 	document.addEventListener('pointerdown', () => input('pointer'), true);
 	document.addEventListener('keydown', (e) => {
@@ -786,9 +794,13 @@ export function createMenu(root, toggle) {
 		const a = box(name), b = box(home);
 		return a.width > 0 && Math.abs(a.top - b.top) <= 1 && Math.abs(a.left - b.left) <= 1 && Math.abs(a.width - b.width) <= 1;
 	}
-	function setOpen(open, quiet) {
+	// tab: the tab to open on (the lines open on Links), else the page's own. by: the icon
+	// that opened it, which gets the focus back on closing
+	let opener = toggle;
+	function setOpen(open, quiet, tab, by) {
 		if (open === state.open) { return; }
 		state.open = open;
+		if (open) { opener = by || toggle; }
 		waysOut(open);
 		if (open) {
 			root.scrollTop = 0;
@@ -805,14 +817,18 @@ export function createMenu(root, toggle) {
 		if (open && sbw > 0) { html.style.setProperty('--menu-sbw', sbw + 'px'); } else { html.style.removeProperty('--menu-sbw'); }
 		html.classList.toggle('menu-open', open);
 		root.classList.toggle('is-open', open);
-		toggle.classList.toggle('is-open', open);
-		toggle.setAttribute('aria-expanded', open ? 'true' : 'false');
+		[toggle, lines].forEach((b) => {
+			if (!b) { return; }
+			b.classList.toggle('is-open', open);
+			b.setAttribute('aria-expanded', open ? 'true' : 'false');
+		});
+		if (lines) { lines.setAttribute('aria-label', (words.lines || {})[open ? 'close' : 'open'] || ''); }
 		setInert(open);
 		root.inert = !open;
 		if (open) {
 			state.sort = null;
 			state.focusMarked = !state.data;   // still loading: focus once the rows are in
-			const first = START.tab;
+			const first = tab || START.tab;
 			show(first, false);
 			if (state.data) { focusStart(); }
 			else { const sel = tabs.find((b) => b.dataset.tab === first); if (sel) { sel.focus({ preventScroll: true }); } }
@@ -820,7 +836,7 @@ export function createMenu(root, toggle) {
 			state.focusMarked = false;
 			select(START.tab);   // closed, the page's own tab is the one shown whole
 			videos().forEach((v) => v.pause());
-			if (!quiet) { toggle.focus({ preventScroll: true }); }
+			if (!quiet) { opener.focus({ preventScroll: true }); }
 		}
 	}
 
@@ -841,6 +857,15 @@ export function createMenu(root, toggle) {
 	toggle.addEventListener('pointerenter', warm);
 	toggle.addEventListener('focus', warm);
 	toggle.addEventListener('touchstart', warm, { passive: true });
+	// The lines at the top right: the same menu, opened on Links (Tiago, 4 Dec 2026); open,
+	// they are a cross that closes it
+	if (lines) {
+		lines.hidden = false;
+		lines.addEventListener('click', () => setOpen(!state.open, false, 'links', lines));
+		lines.addEventListener('pointerenter', warm);
+		lines.addEventListener('focus', warm);
+		lines.addEventListener('touchstart', warm, { passive: true });
+	}
 
 	// M opens and closes the menu, Esc closes it. M is left alone in a field, with a modifier,
 	// in fullscreen and while a lightbox is open (PhotoSwipe, Hyper's Intense viewer).

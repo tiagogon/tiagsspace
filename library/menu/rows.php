@@ -74,7 +74,7 @@ function tiagsspace_menu_sets() {
 /**
  * The finished rows of one tab.
  *
- * @param string $tab  series | time | place | medium | links
+ * @param string $tab  series | time | place | medium | links | about
  * @param array  $sets tiagsspace_menu_sets()
  * @return array[]
  */
@@ -89,7 +89,9 @@ function tiagsspace_menu_rows( $tab, $sets ) {
 		case 'medium':
 			return tiagsspace_menu_rows_medium( $sets );
 		case 'links':
-			return tiagsspace_menu_rows_links();
+			return tiagsspace_menu_rows_links( tiagsspace_menu_links() );
+		case 'about':
+			return tiagsspace_menu_rows_links( tiagsspace_menu_about() );
 	}
 	return array();
 }
@@ -414,14 +416,14 @@ function tiagsspace_menu_rows_medium( $sets ) {
 
 // ----- Links -----
 
-/** The Links tab: type, name, the whole address; external = leaves the site in a new tab. */
-function tiagsspace_menu_rows_links() {
+/** The Links and About tabs: type, name, the whole address; external = leaves the site in a new tab. */
+function tiagsspace_menu_rows_links( $list ) {
 	$home = wp_parse_url( home_url(), PHP_URL_HOST );
 	return array_map( function ( $r ) use ( $home ) {
 		$host = wp_parse_url( $r['url'], PHP_URL_HOST );
 		$r['external'] = $host && $host !== $home;
 		return $r;
-	}, tiagsspace_menu_links() );
+	}, $list );
 }
 
 // ----- Pictures -----

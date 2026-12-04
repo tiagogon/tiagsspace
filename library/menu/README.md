@@ -1,8 +1,12 @@
 # The menu
 
-One register with five ways in, **Series · Time · Place · Medium · Links**, the same table each time: name, years and a strip of the latest sets' pictures, whose "+N" says how many more. No column of counts and no word over the pictures (Tiago, 4 Dec 2026: the strip shows it). Designed by Tiago, 28 Nov – 4 Dec 2026, on a design page that was removed once everything was in the theme (git history has it, last state 4 Dec 2026). A look is now changed here directly: `_region-menu.scss` and `menu.js`.
+One register with six ways in, **Series · Time · Place · Medium · Links · About**, the same table each time: name, years and a strip of the latest sets' pictures, whose "+N" says how many more. No column of counts and no word over the pictures (Tiago, 4 Dec 2026: the strip shows it). Designed by Tiago, 28 Nov – 4 Dec 2026, on a design page that was removed once everything was in the theme (git history has it, last state 4 Dec 2026). A look is now changed here directly: `_region-menu.scss` and `menu.js`.
 
 **The server decides every row, the script only draws.** Which sets count, the order of the series, the two rows per year and a medium counting its kinds are all worked out in PHP (`rows.php`). `wp tiagsspace menu dump` prints exactly what a visitor will read.
+
+## Two ways in, six tabs (4 Dec 2026)
+
+The header has two ways into the menu: the **folder** at the left, before the site's name (it opens on the page's own tab), and the **lines** at the top right (`tiagsspace_menu_lines_render()`, proposal 1 of `library/images/graphics.html`; they open on Links). Open, the folder shows open and the lines are a cross; either one closes the menu. The tabs are an emoji each (`config.php`, `words.icons`; a trial of the movement, drawn icons later), in two rows that wait behind the icons and come out only while the menu is open: Series 🗂️, Time ⏳, Place 📍, Medium 📷 to the right of the folder, over the site's name, which fades; Links 🔗 and About ❓ to the left of the lines (`words.right`). One order runs across both rows, so the slides and the swipe go Series → … → Medium → Links → About. The chosen tab is whole, the others at .35, no line. The menu's own line keeps its height but shows nothing.
 
 ## Files
 
@@ -31,7 +35,7 @@ The ACF group "Place on the map" (lat / lng on `places` terms) is in `library/ac
 
 ```
 {
-  version: 1,                 bumped when the shape changes (the script checks it)
+  version: 2,                 bumped when the shape changes (the script checks it; 2: the About tab)
   hash:    "a1b2c3d4e5f6",    md5 of everything below except `built`: the ETag and the page's ?v=
   built:   "2026-12-03T…",
   words:   { … },             config.php, tiagsspace_menu_words()
@@ -40,7 +44,8 @@ The ACF group "Place on the map" (lat / lng on `places` terms) is in `library/ac
     time:   [ row ],
     place:  [ row ],
     medium: [ row ],
-    links:  [ { type, name, url, external } ]
+    links:  [ { type, name, url, external } ],   the links that leave the site
+    about:  [ { type, name, url, external } ]    the Index, the About page, the email
   },
   sets: { "<post id>": { image: { src, w, h }, teaser?: { src } } }
 }

@@ -20,6 +20,11 @@ function tiagsspace_menu_current() {
 	$tax = $cfg['taxonomies'];
 	$at  = array( 'tab' => 'series', 'key' => '' );
 
+	// The About and Index pages: the About tab, where both are rows
+	if ( is_page( array( 'about', 'index' ) ) ) {
+		return array( 'tab' => 'about', 'key' => '' );
+	}
+
 	if ( is_tax( $tax['branch'] ) ) {
 		return array( 'tab' => 'series', 'key' => 'log-' . get_queried_object_id() );
 	}

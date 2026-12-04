@@ -54,6 +54,9 @@
 html.menu-open {
   overflow: hidden;
   padding-right: var(--menu-sbw, 0px);
+  #site-header #topbar-right {
+    margin-right: var(--menu-sbw, 0px);
+  }
 }
 #lower-header {
   transition: opacity .3s ease-out, visibility 0s;

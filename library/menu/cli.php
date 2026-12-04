@@ -94,7 +94,7 @@ function tiagsspace_menu_dump_text( $data, $only = '' ) {
 		$out[] = '== ' . $tab . ' (' . count( $rows ) . ' rows)';
 		$depth = array();
 		foreach ( $rows as $r ) {
-			if ( 'links' === $tab ) {
+			if ( 'links' === $tab || 'about' === $tab ) {
 				$out[] = '  ' . $pad( $r['type'], 10 ) . ' ' . $pad( $r['name'], 18 ) . ' ' . $r['url'];
 				continue;
 			}

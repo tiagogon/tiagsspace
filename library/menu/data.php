@@ -9,7 +9,7 @@
  *
  *   { version, hash, built,
  *     words: { … },                                  config.php
- *     tabs:  { series: [rows], time: [rows], place: [rows], medium: [rows], links: [rows] },
+ *     tabs:  { series: [rows], time: [rows], place: [rows], medium: [rows], links: [rows], about: [rows] },
  *     sets:  { "<id>": { image: { src, w, h }, teaser?: { src } } } }
  *
  * `sets` only holds the sets some row shows in its strip. `hash` is the md5 of
@@ -21,7 +21,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-const TIAGSSPACE_MENU_DATA_VERSION = 1;
+const TIAGSSPACE_MENU_DATA_VERSION = 2;   // 2: the About tab (4 Dec 2026)
 const TIAGSSPACE_MENU_TRANSIENT    = 'tiagsspace_menu_data';
 
 /**
@@ -39,7 +39,7 @@ function tiagsspace_menu_build() {
 	}
 
 	$tabs = array();
-	foreach ( array( 'series', 'time', 'place', 'medium', 'links' ) as $tab ) {
+	foreach ( array( 'series', 'time', 'place', 'medium', 'links', 'about' ) as $tab ) {
 		$tabs[ $tab ] = tiagsspace_menu_rows( $tab, $sets );
 	}
 

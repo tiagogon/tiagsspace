@@ -64,7 +64,8 @@ $header-title-shift: map-get($cursor-sizes, folder) + 12px;
   }
 
   .topbar-left,
-  #topbar {
+  #topbar,
+  #topbar-right {
     position: fixed;
     top: $grid-gutter-width;
     z-index: 1000; // above the menu (.menu, 999): the folder stays on top to close it
@@ -76,8 +77,14 @@ $header-title-shift: map-get($cursor-sizes, folder) + 12px;
     pointer-events: auto;
     mix-blend-mode: difference;
   }
-  #topbar {
-    mix-blend-mode: normal; // the menu icon draws in the page's ink and paper, like the cursor
+  #topbar,
+  #topbar-right {
+    mix-blend-mode: normal; // the menu's icons draw in the page's ink and paper, like the cursor
+  }
+  // The top right: the menu's lines, the second way in (render.php, tiagsspace_menu_lines_render())
+  #topbar-right {
+    @include header-side-offset(right);
+    line-height: 1.2; // the title's line box, as #topbar
   }
   // The folder is at the left, before the site's name (Tiago, 4 Dec 2026): the line starts
   // one folder and a gap further in
@@ -245,6 +252,90 @@ $header-title-shift: map-get($cursor-sizes, folder) + 12px;
     pointer-events: auto;
     transform: translateX(calc(var(--n) * var(--ways-w) + #{$folder-box - 44px})); // right of the folder's box
     transition-delay: calc((var(--n) - 1) * var(--ways-step));
+  }
+  // Links and About wait behind the lines at the right and come out to their left
+  .menu-ways[data-side="right"] {
+    left: auto;
+    right: -8px; // under the lines' box (its margin-right -8px)
+    .menu-ways__tab {
+      left: auto;
+      right: 0;
+    }
+    &.is-out .menu-ways__tab {
+      transform: translateX(calc((var(--n) * var(--ways-w) + #{$folder-box - 44px}) * -1)); // left of the lines' box
+    }
+  }
+  // On phones the two rows share the line: a little closer together
+  @include media-breakpoint-down(xs) {
+    .menu-ways {
+      --ways-w: 40px;
+    }
+  }
+
+  // The menu's lines (proposal 1 of library/images/graphics.html): three lines in the page's
+  // ink at the cursor's line. Opening (.is-open, menu.js) they meet in the middle, the middle
+  // one shrinking away, then turn into a cross; closing, the cross turns back, then they part.
+  .menu-lines {
+    --lines-dur: .35s;
+    position: relative;
+    z-index: 1; // over the tabs waiting behind it
+    display: inline-flex;
+    align-items: center;
+    height: $font-size * 1.2;
+    margin: 0 -8px 0 0;
+    padding: 0 8px;
+    border: 0;
+    background: none;
+    vertical-align: top;
+    &[hidden] {
+      display: none;
+    }
+    &:focus {
+      outline: none;
+    }
+    @media (prefers-reduced-motion: reduce) {
+      --lines-dur: 0s;
+    }
+  }
+  .menu-lines__svg {
+    display: block;
+    width: map-get($cursor-sizes, folder);
+    height: map-get($cursor-sizes, folder);
+    overflow: visible;
+  }
+  .menu-lines__l {
+    fill: none;
+    stroke: var(--tg-ink);
+    stroke-width: $cursor-line / map-get($cursor-sizes, folder) * 36; // the cursor's line, in units of the 36-unit grid
+    stroke-linecap: round;
+    transform-box: view-box;
+    translate: 0 0;
+    rotate: 0deg;
+    scale: 1;
+    // closing: turn back first, then part
+    transition:
+      translate calc(var(--lines-dur) * .5) ease calc(var(--lines-dur) * .5),
+      rotate calc(var(--lines-dur) * .5) ease,
+      scale calc(var(--lines-dur) * .5) ease calc(var(--lines-dur) * .5);
+  }
+  .menu-lines__l1 { transform-origin: 18px 10px; }
+  .menu-lines__l2 { transform-origin: 18px 18px; }
+  .menu-lines__l3 { transform-origin: 18px 26px; }
+  .menu-lines.is-open {
+    .menu-lines__l {
+      // opening: meet first, then turn
+      transition:
+        translate calc(var(--lines-dur) * .5) ease,
+        rotate calc(var(--lines-dur) * .5) ease calc(var(--lines-dur) * .5),
+        scale calc(var(--lines-dur) * .5) ease;
+    }
+    .menu-lines__l1 { translate: 0 8px; rotate: 45deg; }
+    .menu-lines__l2 { scale: 0 1; }
+    .menu-lines__l3 { translate: 0 -8px; rotate: -45deg; }
+  }
+  .menu-lines[data-input="keys"]:focus-visible {
+    outline: 1px solid var(--tg-ink);
+    outline-offset: -4px;
   }
   .menu-ways__icon {
     display: block;

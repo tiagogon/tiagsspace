@@ -53,17 +53,13 @@ function tiagsspace_menu_config() {
 }
 
 /**
- * The Links tab: [ type, name, url ]. The type is written once, on its first row.
- * The Index page is the first row (Tiago, 3 Dec 2026: the Index is a page, linked from here).
+ * The Links tab: the links that leave the site, [ type, name, url ]. The type is written
+ * once, on its first row. The Index, About and Email are on the About tab (below).
  *
  * @return array<int, array{type:string,name:string,url:string}>
  */
 function tiagsspace_menu_links() {
-	$about = get_page_by_path( 'about' );
 	$rows  = array(
-		array( 'Pages', 'Index', tiagsspace_menu_index_url() ),
-		array( 'About', 'About', $about ? get_permalink( $about ) : home_url( '/about/' ) ),
-		array( 'About', 'Email', 'mailto:mail@tiags.space' ),
 		array( 'Platforms', 'Instagram', 'https://www.instagram.com/tiagsssss/' ),
 		array( 'Platforms', 'SoundCloud', 'https://soundcloud.com/tiagsssss' ),
 		array( 'Platforms', 'Mixcast', 'https://podcasts.apple.com/ca/podcast/4k-lento/id1445312236' ),
@@ -73,6 +69,27 @@ function tiagsspace_menu_links() {
 		array( 'Lists', 'Watching', 'https://letterboxd.com/tiagsssss/' ),
 		array( 'Lists', 'Collecting', 'https://tiags.tumblr.com/' ),
 	);
+	return tiagsspace_menu_link_rows( $rows );
+}
+
+/**
+ * The About tab (❓, opened from the top right with Links, Tiago 4 Dec 2026): the Index
+ * page (the Index is a page, linked from here; Tiago, 3 Dec 2026), the About page and the
+ * email, in the same rows as Links.
+ *
+ * @return array<int, array{type:string,name:string,url:string}>
+ */
+function tiagsspace_menu_about() {
+	$about = get_page_by_path( 'about' );
+	return tiagsspace_menu_link_rows( array(
+		array( 'Pages', 'Index', tiagsspace_menu_index_url() ),
+		array( 'About', 'About', $about ? get_permalink( $about ) : home_url( '/about/' ) ),
+		array( 'About', 'Email', 'mailto:mail@tiags.space' ),
+	) );
+}
+
+/** [ type, name, url ] lists as rows. */
+function tiagsspace_menu_link_rows( $rows ) {
 	return array_map( function ( $r ) {
 		return array( 'type' => $r[0], 'name' => $r[1], 'url' => $r[2] );
 	}, $rows );
@@ -94,7 +111,12 @@ function tiagsspace_menu_words() {
 			'place'  => 'Place',
 			'medium' => 'Medium',
 			'links'  => 'Links',
+			'about'  => 'About',
 		),
+		// The tabs shown at the top right, beside the menu's lines (the rest beside the folder)
+		'right'     => array( 'links', 'about' ),
+		// The lines at the top right (the second way into the menu; it opens on Links)
+		'lines'     => array( 'open' => 'Open the menu on Links', 'close' => 'Close the menu' ),
 		// Each tab's icon beside the folder (Tiago, 4 Dec 2026: emojis for now, to try the
 		// movement; drawn icons later). The word above is what screen readers say.
 		'icons'     => array(
@@ -103,6 +125,7 @@ function tiagsspace_menu_words() {
 			'place'  => '📍',
 			'medium' => '📷',
 			'links'  => '🔗',
+			'about'  => '❓',
 		),
 		'heads'     => array(
 			'series' => 'Series',

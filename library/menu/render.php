@@ -3,8 +3,8 @@
  * Menu module — the frame (printed by template-parts/header-menu.php) and its script.
  *
  * The page carries only the frame: the menu's line (the site's name, a link home) and an
- * empty panel. The five tabs are an emoji each beside the folder, in the header
- * (tiagsspace_menu_ways_render(), below). The rows come from the REST route when the visitor
+ * empty panel. The tabs are an emoji each in the header, beside the folder and beside the
+ * menu's lines (tiagsspace_menu_ways_render(), tiagsspace_menu_lines_render(), below). The rows come from the REST route when the visitor
  * is about to open the menu (library/js/menu/menu.js), so a cached page never holds
  * stale counts and a page that is never opened costs nothing.
  *
@@ -73,24 +73,45 @@ function tiagsspace_menu_render() {
 }
 
 /**
- * The tabs: an emoji each, beside the folder in the header (#topbar, which stays outside
- * the dialog and is never made inert, so they work while the menu is open). They sit behind
- * the folder until it is pointed at or the menu opens, then slide out to its right over the
- * site's name, which fades, the nearest first (Tiago, 4 Dec 2026: a trial of the movement; drawn icons come later). The
- * word of each tab stays, for screen readers. `hidden` until menu.js runs: without the
- * script only the folder shows, a link to the Index page.
+ * The tabs: an emoji each, in the header (#topbar, #topbar-right: outside the dialog and
+ * never made inert, so they work while the menu is open). Series, Time, Place and Medium
+ * wait behind the folder at the left and slide out to its right over the site's name;
+ * Links and About wait behind the menu's lines at the right and slide out to their left
+ * (config.php 'right'). Only while the menu is open (Tiago, 4 Dec 2026: emojis to try the
+ * movement; drawn icons later). The word of each tab stays, for screen readers. `hidden`
+ * until menu.js runs: without the script only the folder shows, a link to the Index page.
+ *
+ * @param string $side left | right
  */
-function tiagsspace_menu_ways_render() {
+function tiagsspace_menu_ways_render( $side = 'left' ) {
 	$words   = tiagsspace_menu_words();
 	$current = tiagsspace_menu_current();
-	$tabs    = $words['tabs'];
-	$count   = count( $tabs );
-	$n       = 1;   // distance from the folder: the first tab is the nearest
+	$right   = isset( $words['right'] ) ? $words['right'] : array();
+	$tabs    = array_filter( $words['tabs'], function ( $key ) use ( $right, $side ) {
+		return in_array( $key, $right, true ) === ( 'right' === $side );
+	}, ARRAY_FILTER_USE_KEY );
+	// Distance from the icon they wait behind (1 = the nearest): left to right on the left,
+	// right to left on the right
+	$keys = array_keys( $tabs );
+	$n    = array_flip( 'right' === $side ? array_reverse( $keys ) : $keys );
 	?>
-<div class="menu-ways" role="tablist" aria-label="<?php echo esc_attr( $words['tablist'] ); ?>" style="--count: <?php echo (int) $count; ?>" hidden>
+<div class="menu-ways" data-side="<?php echo esc_attr( $side ); ?>" role="tablist" aria-label="<?php echo esc_attr( $words['tablist'] ); ?>" style="--count: <?php echo (int) count( $tabs ); ?>" hidden>
 	<?php foreach ( $tabs as $key => $word ) : ?>
-	<button type="button" class="menu-ways__tab" role="tab" id="menu-tab-<?php echo esc_attr( $key ); ?>" data-tab="<?php echo esc_attr( $key ); ?>" aria-controls="menu-panel" aria-selected="<?php echo $key === $current['tab'] ? 'true' : 'false'; ?>" tabindex="<?php echo $key === $current['tab'] ? '0' : '-1'; ?>" style="--n: <?php echo (int) $n++; ?>"><span class="menu-ways__icon" aria-hidden="true"><?php echo esc_html( isset( $words['icons'][ $key ] ) ? $words['icons'][ $key ] : $word ); ?></span><span class="sr-only"><?php echo esc_html( $word ); ?></span></button>
+	<button type="button" class="menu-ways__tab" role="tab" id="menu-tab-<?php echo esc_attr( $key ); ?>" data-tab="<?php echo esc_attr( $key ); ?>" aria-controls="menu-panel" aria-selected="<?php echo $key === $current['tab'] ? 'true' : 'false'; ?>" tabindex="<?php echo $key === $current['tab'] ? '0' : '-1'; ?>" style="--n: <?php echo (int) $n[ $key ] + 1; ?>"><span class="menu-ways__icon" aria-hidden="true"><?php echo esc_html( isset( $words['icons'][ $key ] ) ? $words['icons'][ $key ] : $word ); ?></span><span class="sr-only"><?php echo esc_html( $word ); ?></span></button>
 	<?php endforeach; ?>
 </div>
+	<?php
+}
+
+/**
+ * The menu's lines at the top right: the second way into the menu (it opens on Links),
+ * proposal 1 of library/images/graphics.html. Three lines that meet and cross when the menu
+ * opens, and part again when it closes (_region-header-nav.scss, .is-open set by menu.js).
+ * Drawn like the folder: the 36-unit grid, the cursor's line, the page's ink.
+ */
+function tiagsspace_menu_lines_render() {
+	$words = tiagsspace_menu_words();
+	?>
+<button type="button" class="menu-lines" aria-controls="site-menu" aria-expanded="false" aria-label="<?php echo esc_attr( $words['lines']['open'] ); ?>" hidden><svg class="menu-lines__svg" viewBox="0 0 36 36" width="42" height="42" aria-hidden="true" focusable="false"><path class="menu-lines__l menu-lines__l1" d="M4 10H32"/><path class="menu-lines__l menu-lines__l2" d="M4 18H32"/><path class="menu-lines__l menu-lines__l3" d="M4 26H32"/></svg></button>
 	<?php
 }
