@@ -28,19 +28,33 @@
   window.showYear = function(text){ setLabel('over-text-year-published', text); };
   window.hideYear = function(){ setLabel('over-text-year-published', ''); };
 
-  // Keyboard parity for the hover label: focusing a thumbnail's link shows the
-  // same label as the mouse does (the figures carry data-label / data-year).
-  // One delegated pair of listeners; focusin/focusout bubble, unlike focus/blur.
-  function bindLabelFocus(){
-    function figureOf(target){
-      return target && target.closest ? target.closest('figure[data-label]') : null;
-    }
+  // The hover label, for the mouse and the keyboard alike: the figures carry
+  // data-label / data-year. One delegated pair of listeners each (mouseover/mouseout
+  // and focusin/focusout bubble, unlike mouseenter/focus), acting only when the
+  // pointer or focus crosses into or out of a figure, not on every child (link,
+  // container, img/video), so the fixed header blocks are not rewritten in between.
+  // No inline handlers: this file loads in the footer, and a hover before it ran
+  // used to call a function that did not exist yet ("showText is not defined").
+  function figureOf(target){
+    return target && target.closest ? target.closest('figure[data-label]') : null;
+  }
+  function showFigure(fig){ window.showText(fig.dataset.label); window.showYear(fig.dataset.year || ''); }
+  function hideFigure(){ window.hide(); window.hideYear(); }
+  function bindLabel(){
+    document.addEventListener('mouseover', function(e){
+      var fig = figureOf(e.target);
+      if (fig && fig !== figureOf(e.relatedTarget)) { showFigure(fig); }
+    });
+    document.addEventListener('mouseout', function(e){
+      var fig = figureOf(e.target);
+      if (fig && fig !== figureOf(e.relatedTarget)) { hideFigure(); }
+    });
     document.addEventListener('focusin', function(e){
       var fig = figureOf(e.target);
-      if (fig) { window.showText(fig.dataset.label); window.showYear(fig.dataset.year || ''); }
+      if (fig) { showFigure(fig); }
     });
     document.addEventListener('focusout', function(e){
-      if (figureOf(e.target)) { window.hide(); window.hideYear(); }
+      if (figureOf(e.target)) { hideFigure(); }
     });
   }
 
@@ -50,7 +64,7 @@
     window.addEventListener('pageshow', function(){ window.hide(); window.hideYear(); });
   }
 
-  function init(){ bindLabelFocus(); bindPageShow(); }
+  function init(){ bindLabel(); bindPageShow(); }
 
   if (document.readyState === 'loading') {
     document.addEventListener('DOMContentLoaded', init);

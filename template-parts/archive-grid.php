@@ -372,10 +372,9 @@ Index of posts for Home and Archives
 
                       ?>
 
-                      <?php // mouseenter/mouseleave, not mouseover/mouseout: those bubble from every child
-                            // (link, container, img/video) and re-wrote the fixed header blocks on each crossing.
-                            // Keyboard focus shows the same label: header-helpers.js reads data-label / data-year. ?>
-                      <figure data-label="<?php echo esc_attr( $post_title ); ?>" data-year="<?php echo esc_attr( get_the_date( 'Y-m-d' ) ); ?>" onmouseenter="showText(this.dataset.label); showYear(this.dataset.year)" onmouseleave="hide(); hideYear();">
+                      <?php // The mouse and keyboard focus show the label through header-helpers.js,
+                            // which reads data-label / data-year (one delegated listener, no inline handlers). ?>
+                      <figure data-label="<?php echo esc_attr( $post_title ); ?>" data-year="<?php echo esc_attr( get_the_date( 'Y-m-d' ) ); ?>">
 
                           <a href="<?php echo get_permalink(); ?>"<?php echo tiagsspace_opens_attr(); ?>>
 
