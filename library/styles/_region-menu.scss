@@ -32,10 +32,11 @@
   }
 }
 
-// The page's paper, fixed to the window: the sheet's own background, and behind
-// everything held at the top, so what is held reads as no box.
+// The sheet's paper: one flat colour, the top of the page's gradient (Tiago, 4 Dec 2026:
+// no gradient, no shadow), behind the sheet and everything held on it, so what is held
+// reads as no box.
 @mixin menu-paper {
-  background: linear-gradient(to top, var(--tg-paper-bottom), var(--tg-paper-top)) fixed;
+  background: var(--tg-paper-top);
 }
 @mixin menu-underline {
   text-decoration: underline;
@@ -504,11 +505,7 @@ html.menu-settled #site-header .topbar-left {
     opacity: 1;
   }
 }
-// + − Whole map: words in ink, no box; a halo of paper keeps the coast from running through them
-.menu-map__ctl,
-.menu-map__hint {
-  text-shadow: 0 0 3px var(--tg-paper-top), 0 0 6px var(--tg-paper-top), 0 0 10px var(--tg-paper-top);
-}
+// + − Whole map: words in ink, no box, no halo (Tiago, 4 Dec 2026: no shadows)
 .menu-map__ctl {
   position: absolute;
   right: 0;

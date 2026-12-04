@@ -7048,7 +7048,7 @@ html.menu-settled #site-header .topbar-left {
   overflow-y: auto;
   overscroll-behavior: contain;
   color: var(--tg-ink);
-  background: linear-gradient(to top, var(--tg-paper-bottom), var(--tg-paper-top)) fixed;
+  background: var(--tg-paper-top);
   opacity: 0;
   visibility: hidden;
   transition: opacity var(--menu-close) var(--menu-ease), visibility 0s linear var(--menu-close); }
@@ -7117,7 +7117,7 @@ html.menu-settled #site-header .topbar-left {
   z-index: 4;
   margin: 0 calc(var(--menu-gutter) * -1);
   padding: 16px var(--menu-gutter) calc(42px - 16px);
-  background: linear-gradient(to top, var(--tg-paper-bottom), var(--tg-paper-top)) fixed; }
+  background: var(--tg-paper-top); }
 
 .menu__line {
   display: flex;
@@ -7162,7 +7162,7 @@ html.menu-settled #site-header .topbar-left {
     position: sticky;
     top: var(--menu-band, 0px);
     z-index: 3;
-    background: linear-gradient(to top, var(--tg-paper-bottom), var(--tg-paper-top)) fixed; }
+    background: var(--tg-paper-top); }
   .menu-table th {
     padding: 0 1em 8px 0;
     font-size: 22px;
@@ -7292,7 +7292,7 @@ html.menu-settled #site-header .topbar-left {
   z-index: 2;
   margin: 0 0 -40px;
   padding: 24px 0 var(--menu-gutter);
-  background: linear-gradient(to top, var(--tg-paper-bottom), var(--tg-paper-top)) fixed; }
+  background: var(--tg-paper-top); }
 
 .menu-map__draw {
   position: relative;
@@ -7356,10 +7356,6 @@ html.menu-settled #site-header .topbar-left {
     transform: translate(calc(-100% - 12px), -50%); }
   .menu-map__label.is-on {
     opacity: 1; }
-
-.menu-map__ctl,
-.menu-map__hint {
-  text-shadow: 0 0 3px var(--tg-paper-top), 0 0 6px var(--tg-paper-top), 0 0 10px var(--tg-paper-top); }
 
 .menu-map__ctl {
   position: absolute;
