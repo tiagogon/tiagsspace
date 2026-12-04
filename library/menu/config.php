@@ -72,8 +72,8 @@ function tiagsspace_menu_config() {
 			// closes while the menu is open (Tiago, 4 Dec 2026, chosen on graphics.html)
 			'lines'  => '09-plus',
 			// Before the site's name, when there is no folder: a mark only, no link (Tiago,
-			// 4 Dec 2026: the torn flag, "kind of cute"). Empty for none.
-			'name'   => '08-torn-flag',
+			// 4 Dec 2026: THG drawn like the picture's TSH; the torn flag 08 before). Empty for none.
+			'name'   => '25-thg',
 		),
 		// The emojis: each tab's, and the folder's shut and open faces. The tab's word
 		// (tiagsspace_menu_words() 'tabs') is what screen readers say.
