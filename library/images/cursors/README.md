@@ -58,7 +58,7 @@ All rules live in `_component-cursors.scss`, mouse and trackpad only (`hover: ho
   - The lightbox follows the system scheme only.
 - **What gets what.**
   - **hand:** `a`, `button`, `summary`, `label[for]`, `[role=button]`, the Index rows `tr[data-href]`.
-  - **folder:** the menu's own links (not its collapse toggles, not `target` links), the header crumbs `.site-title a`, the terms in an entry's `.footer-meta` (not Edit / Download).
+  - **folder:** the menu's own links (not its collapse toggles, not `target` links), the header crumbs `.site-title a` (not the site's name, the first crumb: it goes to the main page and gets the hand, 4 Dec 2026), the terms in an entry's `.footer-meta` (not Edit / Download).
   - **external:** `a[target=_blank]`, `mailto:`, `rel~=external`.
   - **previous / next:** the adjacent set on a single work (`a[rel=prev]`, `a[rel=next]`) and the archive pages (`a.pagination__previous`, `a.pagination__next`, classes from the `*_posts_link_attributes` filters in `functions.php`).
   - **play / mix / stack / single:** links that open a work. `data-opens="film"` / `"mix"` (4K Lento) / `"set"` (two or more visible attachments) / `"single"` (one or none; counted by `tiagsspace_visible_attachment_count()`, one query per loop through `tiagsspace_prime_attachment_counts()`) from `tiagsspace_opens_attr()` (`library/template-functions.php`) on the archive and related thumbnails (`archive-grid.php`) and the Index rows (`archive-table.php`); the Log listing's entry titles (`.single-title-heading a`) get the stack.

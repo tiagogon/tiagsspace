@@ -63,7 +63,7 @@ function tiagsspace_menu_render() {
 	<nav class="menu__body" aria-label="<?php echo esc_attr( $words['menu'] ); ?>">
 		<div class="menu__head">
 			<div class="menu__line">
-				<a class="menu__home menu-to-archive" href="<?php echo esc_url( home_url( '/' ) ); ?>"><?php echo tiagsspace_render_crumb( $site, false ); // phpcs:ignore WordPress.Security.EscapeOutput -- escaped inside ?></a>
+				<a class="menu__home" href="<?php echo esc_url( home_url( '/' ) ); ?>"><?php echo tiagsspace_render_crumb( $site, false ); // phpcs:ignore WordPress.Security.EscapeOutput -- escaped inside ?></a>
 			</div>
 		</div>
 		<div class="menu__panel" id="menu-panel" role="tabpanel" aria-labelledby="menu-tab-<?php echo esc_attr( $current['tab'] ); ?>"></div>

@@ -6395,6 +6395,8 @@ div.pswp__img--placeholder,
   :where(body) .site-title a,
   :where(body) .footer-meta a:not(.post-edit-link):not(.gallery-edit-toggle):not([id^="download-all"]) {
     cursor: url("../images/cursors/straight/light/folder.svg?v=cc9b44ed39") 4 8, pointer; }
+  :where(body) .site-title > a:first-child {
+    cursor: url("../images/cursors/straight/light/hand.svg?v=cc9b44ed39") 8 4, pointer; }
   :where(body) a[target="_blank"],
   :where(body) a[href^="mailto:"],
   :where(body) a[rel~="external"],
@@ -6479,6 +6481,8 @@ div.pswp__img--placeholder,
   :where(body.background-w-dark-color) .site-title a,
   :where(body.background-w-dark-color) .footer-meta a:not(.post-edit-link):not(.gallery-edit-toggle):not([id^="download-all"]) {
     cursor: url("../images/cursors/straight/dark/folder.svg?v=cc9b44ed39") 4 8, pointer; }
+  :where(body.background-w-dark-color) .site-title > a:first-child {
+    cursor: url("../images/cursors/straight/dark/hand.svg?v=cc9b44ed39") 8 4, pointer; }
   :where(body.background-w-dark-color) a[target="_blank"],
   :where(body.background-w-dark-color) a[href^="mailto:"],
   :where(body.background-w-dark-color) a[rel~="external"],
@@ -6575,6 +6579,9 @@ div.pswp__img--placeholder,
   :where(body.tiagsssss-color) .site-title a,
   :where(body.tiagsssss-color) .footer-meta a:not(.post-edit-link):not(.gallery-edit-toggle):not([id^="download-all"]) {
     cursor: url("../images/cursors/straight/dark/folder.svg?v=cc9b44ed39") 4 8, pointer; }
+  :where(body.white-darkmode) .site-title > a:first-child,
+  :where(body.tiagsssss-color) .site-title > a:first-child {
+    cursor: url("../images/cursors/straight/dark/hand.svg?v=cc9b44ed39") 8 4, pointer; }
   :where(body.white-darkmode) a[target="_blank"],
   :where(body.white-darkmode) a[href^="mailto:"],
   :where(body.white-darkmode) a[rel~="external"],
