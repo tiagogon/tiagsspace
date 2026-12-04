@@ -380,12 +380,40 @@ export function createMenu(root, toggle) {
 		// rounded down, so what is held below overlaps by a fraction of a pixel and no sliver shows
 		root.style.setProperty('--menu-band', Math.floor(head.getBoundingClientRect().height) + 'px');
 	}
-	const holdRO = new ResizeObserver(holdSet);
+	const holdRO = new ResizeObserver(() => { holdSet(); clipSoon(); });
 	function holdWatch() {
 		holdRO.disconnect();
 		holdRO.observe(head);
+		holdRO.observe(panel);   // rows opened or closed, the map arriving
 		holdSet();
+		clipSoon();
 	}
+	// What is held has no background (the sheet's paper shows through it, _region-menu.scss),
+	// so the rows are cut where they pass under it: each page's table bodies end at the bottom
+	// of what is held at the top (the menu's line, the page's column heads) and at the top of
+	// its map. Measured on every page in the panel, the one leaving in a slide included.
+	function clipRows() {
+		const band = head.getBoundingClientRect().bottom;
+		panel.querySelectorAll('.menu__page').forEach((pg) => {
+			const th = pg.querySelector('thead');
+			const fig = pg.querySelector('.menu-map');
+			const top = th && th.offsetParent ? Math.max(band, th.getBoundingClientRect().bottom) : band;
+			const bottom = fig && fig.offsetParent ? fig.getBoundingClientRect().top : Infinity;
+			pg.querySelectorAll('tbody').forEach((tb) => {
+				const r = tb.getBoundingClientRect();
+				const t = Math.max(0, top - r.top);
+				const b = Math.max(0, r.bottom - bottom);
+				const clip = t || b ? 'inset(' + t + 'px -100vw ' + b + 'px)' : '';
+				if (tb.style.clipPath !== clip) { tb.style.clipPath = clip; }
+			});
+		});
+	}
+	let clipFrame = 0;
+	function clipSoon() {
+		if (!clipFrame) { clipFrame = requestAnimationFrame(() => { clipFrame = 0; clipRows(); }); }
+	}
+	root.addEventListener('scroll', clipSoon, { passive: true });
+	window.addEventListener('resize', clipSoon);
 	holdWatch();
 	// The height held at the top right now (line, column heads), for bringing a row into view
 	// The height of the map held at the bottom (Place), 0 elsewhere
