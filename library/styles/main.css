@@ -6813,6 +6813,60 @@ div.pswp__img--placeholder,
         transition: none; } }
   #site-header .menu-toggle.is-open .menu-folder__front {
     transform: skewX(16deg) scale(0.9, 0.5); }
+  #site-header #topbar .menu-toggle {
+    z-index: 1; }
+  #site-header .menu-ways {
+    --ways-slide: .35s;
+    --ways-step: 40ms;
+    --ways-w: 44px;
+    position: absolute;
+    top: 0;
+    right: -8px;
+    width: 58px;
+    height: 36px; }
+    #site-header .menu-ways[hidden] {
+      display: none; }
+    @media (prefers-reduced-motion: reduce) {
+      #site-header .menu-ways {
+        --ways-slide: 0s;
+        --ways-step: 0ms; } }
+  #site-header .menu-ways__tab {
+    position: absolute;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    width: var(--ways-w);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    background: none;
+    font-size: 30px;
+    line-height: 1;
+    opacity: 0;
+    pointer-events: none;
+    transform: translateX(0);
+    transition: transform var(--ways-slide) ease-out calc((var(--count) - var(--n)) * var(--ways-step)), opacity var(--ways-slide) ease-out calc((var(--count) - var(--n)) * var(--ways-step)); }
+    #site-header .menu-ways__tab:focus {
+      outline: none; }
+  #site-header .menu-ways.is-out .menu-ways__tab {
+    opacity: 1;
+    pointer-events: auto;
+    transform: translateX(calc((var(--n) * var(--ways-w) + 14px) * -1));
+    transition-delay: calc((var(--n) - 1) * var(--ways-step)); }
+  #site-header .menu-ways__icon {
+    display: block;
+    transition: opacity .2s ease-out; }
+  #site-header .menu-ways__tab[aria-selected="false"] .menu-ways__icon {
+    opacity: .35; }
+  #site-header .menu-ways__tab:hover .menu-ways__icon,
+  #site-header .menu-ways__tab:focus-visible .menu-ways__icon {
+    opacity: 1; }
+  #site-header .menu-ways[data-input="keys"] .menu-ways__tab:focus-visible {
+    outline: 1px solid var(--tg-ink);
+    outline-offset: -4px; }
 
 @media (max-width: 575.98px) {
   body.header-entry-title #site-header .topbar-left {
@@ -6996,17 +7050,6 @@ html.menu-settled #site-header .topbar-left {
   line-height: 1.2; }
   .menu__line::-webkit-scrollbar {
     display: none; }
-
-.menu__tabs {
-  display: flex;
-  gap: 1.1em; }
-
-.menu__tab {
-  white-space: nowrap; }
-  .menu__tab:hover, .menu__tab[aria-selected="true"] {
-    text-decoration: underline;
-    text-decoration-thickness: 1px;
-    text-underline-offset: .14em; }
 
 .menu__panel {
   position: relative;

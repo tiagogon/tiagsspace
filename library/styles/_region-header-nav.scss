@@ -168,6 +168,81 @@
     transform: skewX(16deg) scale(.9, .5);
   }
 
+  // The menu's tabs, an emoji each (library/menu/render.php, tiagsspace_menu_ways_render();
+  // Tiago, 4 Dec 2026: emojis to try the movement, drawn icons later). They wait behind the
+  // folder, each in a 44px box, and slide out to its left while the
+  // folder is pointed at, focused or the menu is open (.is-out, library/js/menu/menu.js):
+  // the nearest first, and back the farthest first. The chosen tab is whole, the others
+  // faded; pointing at one brings it up. No line under any of them.
+  #topbar .menu-toggle {
+    z-index: 1; // over the tabs waiting behind it
+  }
+  $folder-box: map-get($cursor-sizes, folder) + 16px; // the folder's box: its 8px padding each side
+  .menu-ways {
+    --ways-slide: .35s;
+    --ways-step: 40ms;
+    --ways-w: 44px;
+    position: absolute;
+    top: 0;
+    right: -8px; // under the folder's box (its margin-right -8px)
+    width: $folder-box;
+    height: $font-size * 1.2;
+    &[hidden] {
+      display: none;
+    }
+    @media (prefers-reduced-motion: reduce) {
+      --ways-slide: 0s;
+      --ways-step: 0ms;
+    }
+  }
+  .menu-ways__tab {
+    position: absolute;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    width: var(--ways-w);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    background: none;
+    font-size: $font-size;
+    line-height: 1;
+    opacity: 0;
+    pointer-events: none;
+    transform: translateX(0);
+    // --n: how far from the folder (1 = the nearest), --count: how many (render.php)
+    $back: calc((var(--count) - var(--n)) * var(--ways-step));
+    transition: transform var(--ways-slide) ease-out $back, opacity var(--ways-slide) ease-out $back;
+    &:focus {
+      outline: none;
+    }
+  }
+  .menu-ways.is-out .menu-ways__tab {
+    opacity: 1;
+    pointer-events: auto;
+    transform: translateX(calc((var(--n) * var(--ways-w) + #{$folder-box - 44px}) * -1)); // left of the folder's box
+    transition-delay: calc((var(--n) - 1) * var(--ways-step));
+  }
+  .menu-ways__icon {
+    display: block;
+    transition: opacity .2s ease-out;
+  }
+  .menu-ways__tab[aria-selected="false"] .menu-ways__icon {
+    opacity: .35;
+  }
+  .menu-ways__tab:hover .menu-ways__icon,
+  .menu-ways__tab:focus-visible .menu-ways__icon {
+    opacity: 1;
+  }
+  // A ring for the keyboard only, as in the menu (data-input, menu.js)
+  .menu-ways[data-input="keys"] .menu-ways__tab:focus-visible {
+    outline: 1px solid var(--tg-ink);
+    outline-offset: -4px;
+  }
+
 }
 
 // A single work on a phone (body.header-entry-title, set by library/page-title/):

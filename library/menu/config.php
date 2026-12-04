@@ -95,6 +95,15 @@ function tiagsspace_menu_words() {
 			'medium' => 'Medium',
 			'links'  => 'Links',
 		),
+		// Each tab's icon beside the folder (Tiago, 4 Dec 2026: emojis for now, to try the
+		// movement; drawn icons later). The word above is what screen readers say.
+		'icons'     => array(
+			'series' => '🗂️',
+			'time'   => '⏳',
+			'place'  => '📍',
+			'medium' => '📷',
+			'links'  => '🔗',
+		),
 		'heads'     => array(
 			'series' => 'Series',
 			'year'   => 'Year',

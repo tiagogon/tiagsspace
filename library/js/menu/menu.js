@@ -6,7 +6,8 @@
  * The frame is printed by library/menu/render.php: #site-menu (data-src: the REST
  * route, data-tab / data-key: the tab that opens first and the row marked,
  * data-words: every word). The folder in the header is a link to the Index page,
- * turned here into the menu's button.
+ * turned here into the menu's button; beside it, the tabs (an emoji each, .menu-ways),
+ * which slide out from behind it.
  *
  * Motion values live in the stylesheet (_region-menu.scss, custom properties on
  * .menu) and are read once here, so they are set in one place.
@@ -25,8 +26,7 @@ export function createMenu(root, toggle) {
 	const H = words.heads || {};
 	const panel = root.querySelector('.menu__panel');
 	const head = root.querySelector('.menu__head');
-	const line = root.querySelector('.menu__line');
-	const tablist = root.querySelector('[role="tablist"]');
+	const tablist = toggle.parentElement.querySelector('.menu-ways');
 	const tabs = Array.from(tablist.querySelectorAll('[role="tab"]'));
 	const START = { tab: root.dataset.tab || 'series', key: root.dataset.key || '' };
 	const state = { open: false, tab: START.tab, sort: null, data: null, loading: null, focusMarked: false,
@@ -418,19 +418,11 @@ export function createMenu(root, toggle) {
 			: '<p class="menu__status" role="alert">' + esc(words.failed) + ' <button type="button" class="menu__retry">' + esc(words.retry) + '</button></p>');
 		panel.replaceChildren(page);
 	}
-	// Where the line is wider than the window it scrolls sideways: bring the chosen tab into it
-	function revealTab(tab) {
-		const sel = tabs.find((b) => b.dataset.tab === tab);
-		if (!sel || line.scrollWidth <= line.clientWidth) { return; }
-		const l = sel.getBoundingClientRect().left - line.getBoundingClientRect().left + line.scrollLeft, r = l + sel.offsetWidth;
-		if (l < line.scrollLeft || r > line.scrollLeft + line.clientWidth) { line.scrollLeft = r - line.clientWidth; }
-	}
 	const tabIndex = (tab) => tabs.findIndex((b) => b.dataset.tab === tab);
 	function select(tab) {
 		state.tab = tab;
 		tabs.forEach((b) => { const on = b.dataset.tab === tab; b.setAttribute('aria-selected', on ? 'true' : 'false'); b.tabIndex = on ? 0 : -1; });
 		panel.setAttribute('aria-labelledby', 'menu-tab-' + tab);
-		revealTab(tab);
 	}
 	// What the page on screen needs: its pictures fitted and playing, its held parts, the map
 	function settlePage(tab) {
@@ -715,33 +707,63 @@ export function createMenu(root, toggle) {
 		}
 	});
 
+	/* ---------- The tabs: an emoji each, beside the folder ---------- */
+	// They wait behind the folder and slide out (.is-out, _region-header-nav.scss) while the
+	// folder or they are pointed at (a mouse) or focused, and all the time the menu is open;
+	// they go back 300ms after the pointer or the focus has left. A click opens the menu on
+	// that tab, or, open, slides to it. Tiago, 4 Dec 2026: emojis to try the movement.
+	let hovering = false, outTimer = 0;
+	// The focus holds them out only for the keyboard: after a click the folder keeps the focus,
+	// and the pointer moving away should still put them back
+	const inWays = () => hovering || (tablist.dataset.input === 'keys' && tablist.parentElement.contains(document.activeElement));
+	function waysOut(on) {
+		clearTimeout(outTimer);
+		if (on) { tablist.classList.add('is-out'); return; }
+		outTimer = setTimeout(() => { if (!state.open && !inWays()) { tablist.classList.remove('is-out'); } }, 300);
+	}
+	const zone = tablist.parentElement;   // #topbar: the folder and the tabs, one hover zone
+	zone.addEventListener('pointerenter', (e) => { if (e.pointerType === 'mouse') { hovering = true; warm(); waysOut(true); } });
+	zone.addEventListener('pointerleave', (e) => { if (e.pointerType === 'mouse') { hovering = false; waysOut(false); } });
+	zone.addEventListener('focusin', () => { if (tablist.dataset.input === 'keys') { waysOut(true); } });
+	zone.addEventListener('focusout', () => setTimeout(() => waysOut(inWays()), 0));
 	tablist.addEventListener('click', (e) => {
 		const b = e.target.closest('[role="tab"]');
-		if (b && b.dataset.tab !== state.tab) { state.sort = null; show(b.dataset.tab, true); }
+		if (!b) { return; }
+		if (!state.open) { setOpen(true, false, b.dataset.tab); return; }
+		if (b.dataset.tab !== state.tab) { state.sort = null; show(b.dataset.tab, true); }
 	});
 	tablist.addEventListener('keydown', (e) => {
-		const i = tabs.findIndex((b) => b.dataset.tab === state.tab);
+		const i = tabs.indexOf(document.activeElement);
 		const to = { ArrowRight: i + 1, ArrowLeft: i - 1, Home: 0, End: tabs.length - 1 }[e.key];
-		if (to === undefined) { return; }
+		if (i < 0 || to === undefined) { return; }
 		e.preventDefault();
 		const next = tabs[(to + tabs.length) % tabs.length];
+		if (!state.open) {   // closed: the focus moves, the menu opens on Enter
+			tabs.forEach((b) => { b.tabIndex = b === next ? 0 : -1; });
+			next.focus();
+			return;
+		}
 		next.focus();
 		state.sort = null;
 		show(next.dataset.tab, true);
 	});
+	tablist.hidden = false;
 
 	/* ---------- Focus rings: for the keyboard only ---------- */
 	// A click anywhere leaves no ring (Tiago, 4 Dec 2026): data-input says how the menu is being
 	// used, "pointer" from any press (the folder's too), "keys" from any key; the stylesheet shows
 	// rings only for "keys". Opening with M, focus lands on the marked row with its ring.
-	root.dataset.input = 'pointer';
-	document.addEventListener('pointerdown', () => { root.dataset.input = 'pointer'; }, true);
+	// The tabs beside the folder follow the same rule.
+	const input = (how) => { root.dataset.input = how; tablist.dataset.input = how; };
+	input('pointer');
+	document.addEventListener('pointerdown', () => { input('pointer'); if (!hovering) { waysOut(false); } }, true);
 	document.addEventListener('keydown', (e) => {
-		if (!/^(Shift|Meta|Control|Alt|CapsLock)$/.test(e.key)) { root.dataset.input = 'keys'; }
+		if (!/^(Shift|Meta|Control|Alt|CapsLock)$/.test(e.key)) { input('keys'); }
 	}, true);
 
 	/* ---------- Opening and closing ---------- */
 	// Everything outside the menu is inert while it is open, except the folder that closes it
+	// and the tabs beside it
 	let inerted = [];
 	function setInert(on) {
 		inerted.forEach((el) => { el.inert = false; });
@@ -780,9 +802,11 @@ export function createMenu(root, toggle) {
 		const a = box(name), b = box(home);
 		return a.width > 0 && Math.abs(a.top - b.top) <= 1 && Math.abs(a.left - b.left) <= 1 && Math.abs(a.width - b.width) <= 1;
 	}
-	function setOpen(open, quiet) {
+	// tab: the tab to open on (an emoji clicked), else the page's own
+	function setOpen(open, quiet, tab) {
 		if (open === state.open) { return; }
 		state.open = open;
+		waysOut(open);
 		if (open) {
 			root.scrollTop = 0;
 			if (nameLinedUp()) {
@@ -805,11 +829,13 @@ export function createMenu(root, toggle) {
 		if (open) {
 			state.sort = null;
 			state.focusMarked = !state.data;   // still loading: focus once the rows are in
-			show(START.tab, false);
+			const first = tab || START.tab;
+			show(first, false);
 			if (state.data) { focusStart(); }
-			else { const sel = tabs.find((b) => b.dataset.tab === START.tab); if (sel) { sel.focus({ preventScroll: true }); } }
+			else { const sel = tabs.find((b) => b.dataset.tab === first); if (sel) { sel.focus({ preventScroll: true }); } }
 		} else {
 			state.focusMarked = false;
+			select(START.tab);   // closed, the page's own tab is the one shown whole
 			videos().forEach((v) => v.pause());
 			if (!quiet) { toggle.focus({ preventScroll: true }); }
 		}

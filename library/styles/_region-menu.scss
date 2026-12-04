@@ -192,9 +192,8 @@ html.menu-settled #site-header .topbar-left {
   overflow-x: clip;   // the sliding pages end at the window's edges (clip: no scroller, so what is held still holds)
 }
 
-// The menu's line, top left where the header line was: the site's name, then the tabs.
-// Held at the top while the menu scrolls; where the window is too narrow it scrolls
-// sideways and stops short of the folder.
+// The menu's line, top left where the header line was: the site's name (the tabs are
+// emojis beside the folder, _region-header-nav.scss). Held at the top while the menu scrolls.
 .menu__head {
   position: sticky;
   top: 0;
@@ -217,17 +216,6 @@ html.menu-settled #site-header .topbar-left {
   line-height: 1.2;
   &::-webkit-scrollbar {
     display: none;
-  }
-}
-.menu__tabs {
-  display: flex;
-  gap: 1.1em;
-}
-.menu__tab {
-  white-space: nowrap;
-  &:hover,
-  &[aria-selected="true"] {
-    @include menu-underline;
   }
 }
 
