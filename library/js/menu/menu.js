@@ -31,6 +31,7 @@ export function createMenu(root, toggle) {
 	const START = { tab: root.dataset.tab || 'series', key: root.dataset.key || '' };
 	const state = { open: false, tab: START.tab, sort: null, data: null, loading: null, focusMarked: false,
 		map: null, mapBusy: false, pointed: undefined, centerTimer: 0 };
+	let page = null;   // the page on screen (.menu__page in the panel): the tab's table, and the map
 
 	/* ---------- Motion: the stylesheet's values ---------- */
 	const css = getComputedStyle(root);
@@ -42,6 +43,7 @@ export function createMenu(root, toggle) {
 	const M = {
 		open: time('--menu-open', 600),
 		close: time('--menu-close', 350),
+		slide: time('--menu-slide', 500),
 		stagger: time('--menu-stagger', 50),
 		rise: parseFloat(css.getPropertyValue('--menu-rise')) || 0,
 		ease: css.getPropertyValue('--menu-ease').trim() || 'ease-out'
@@ -128,7 +130,7 @@ export function createMenu(root, toggle) {
 	}), { root, rootMargin: '200px 0px' });
 	root.addEventListener('playing', (e) => { if (e.target.classList && e.target.classList.contains('menu-strip__vid')) { e.target.classList.add('is-playing'); } }, true);
 	const videos = () => panel.querySelectorAll('video.menu-strip__vid');
-	function watchVideos() { videos().forEach((v) => { vidIO.unobserve(v); vidIO.observe(v); }); }
+	function watchVideos() { if (page) { page.querySelectorAll('video.menu-strip__vid').forEach((v) => { vidIO.unobserve(v); vidIO.observe(v); }); } }
 	function stopVideos() { videos().forEach((v) => { vidIO.unobserve(v); v.pause(); }); }
 	// Firefox keeps a page in its back/forward cache only if no download is still open:
 	// leaving by a link, the moving pictures let go of theirs (as the archive teasers,
@@ -301,19 +303,19 @@ export function createMenu(root, toggle) {
 		btn.setAttribute('aria-expanded', open ? 'true' : 'false');
 		btn.querySelector('span').textContent = open ? '−' : '+';
 	}
-	const childRows = (key) => Array.from(panel.querySelectorAll('tr[data-parent="' + CSS.escape(key) + '"]'));
+	const childRows = (key) => Array.from(page.querySelectorAll('tr[data-parent="' + CSS.escape(key) + '"]'));
 	// The marked row may sit behind a "+" (a Log branch, a month, a kind): its parents open at once
-	function openToMarked() {
-		if (state.tab !== START.tab || !START.key) { return; }
+	function openToMarked(tab) {
+		if (tab !== START.tab || !START.key) { return; }
 		const chain = [];
-		let tr = panel.querySelector('tr[data-key="' + CSS.escape(START.key) + '"]');
+		let tr = page.querySelector('tr[data-key="' + CSS.escape(START.key) + '"]');
 		while (tr && tr.dataset.parent) {
 			chain.unshift(tr.dataset.parent);
-			tr = panel.querySelector('tr[data-key="' + CSS.escape(tr.dataset.parent) + '"]');
+			tr = page.querySelector('tr[data-key="' + CSS.escape(tr.dataset.parent) + '"]');
 		}
 		chain.forEach((key) => {
 			childRows(key).forEach((r) => { r.hidden = false; });
-			const btn = panel.querySelector('[data-open="' + CSS.escape(key) + '"]');
+			const btn = page.querySelector('[data-open="' + CSS.escape(key) + '"]');
 			if (btn) { setTwist(btn, true); }
 		});
 	}
@@ -330,10 +332,10 @@ export function createMenu(root, toggle) {
 		return mapReq;
 	}
 	function drawMap() {
-		const fig = panel.querySelector('.menu-map');
+		const fig = page && page.querySelector('.menu-map');
 		if (!fig) { return; }
 		loadMap().then(([mod, land]) => {
-			if (!fig.isConnected) { return; }   // another tab was chosen meanwhile
+			if (!fig.isConnected || !page.contains(fig)) { return; }   // another tab was chosen meanwhile
 			state.map = mod.createMap(fig, {
 				land,
 				rows: state.data.tabs.place || [],
@@ -352,10 +354,10 @@ export function createMenu(root, toggle) {
 		clearTimeout(state.centerTimer);
 	}
 	// The map is held under the menu's line from sm up (the table scrolls under it)
-	const mapHeld = () => matchMedia('(min-width: 576px)').matches && !!panel.querySelector('.menu-map');
+	const mapHeld = () => matchMedia('(min-width: 576px)').matches && !!(page && page.querySelector('.menu-map'));
 	// A place pointed at, from its row or its dot: the row gets its lines, the dot its name
 	function placeFocus(key) {
-		const tb = panel.querySelector('.menu-table--place tbody');
+		const tb = page && page.querySelector('.menu-table--place tbody');
 		if (tb) {
 			tb.classList.toggle('has-focus', key != null);
 			tb.querySelectorAll('tr').forEach((r) => r.classList.toggle('is-on', key != null && r.dataset.key === String(key)));
@@ -364,10 +366,10 @@ export function createMenu(root, toggle) {
 	}
 	// Scroll so a place's row sits in the middle of what is left below the line, the map and the heads
 	function centerRow(key) {
-		const row = panel.querySelector('tbody tr[data-key="' + CSS.escape(String(key)) + '"]');
+		const row = page.querySelector('tbody tr[data-key="' + CSS.escape(String(key)) + '"]');
 		if (!row) { return; }
-		const fig = panel.querySelector('.menu-map');
-		const th = panel.querySelector('thead');
+		const fig = page.querySelector('.menu-map');
+		const th = page.querySelector('thead');
 		const top = head.offsetHeight + (fig && mapHeld() ? fig.offsetHeight : 0) + (th && th.offsetParent ? th.offsetHeight : 0);
 		const r = row.getBoundingClientRect(), sr = root.getBoundingClientRect();
 		root.scrollTo({ top: Math.max(0, root.scrollTop + (r.top - sr.top + r.height / 2) - (top + root.clientHeight) / 2), behavior: still() ? 'auto' : 'smooth' });
@@ -378,34 +380,44 @@ export function createMenu(root, toggle) {
 		// rounded down, so what is held below overlaps by a fraction of a pixel and no sliver shows
 		const band = Math.floor(head.getBoundingClientRect().height);
 		root.style.setProperty('--menu-band', band + 'px');
-		const t = panel.querySelector('.menu-table--place'), fig = panel.querySelector('.menu-map');
+		const t = page && page.querySelector('.menu-table--place'), fig = page && page.querySelector('.menu-map');
 		if (t) { t.style.setProperty('--menu-head-top', Math.floor(band + (fig && mapHeld() ? fig.getBoundingClientRect().height : 0)) + 'px'); }
 	}
 	const holdRO = new ResizeObserver(holdSet);
 	function holdWatch() {
 		holdRO.disconnect();
 		holdRO.observe(head);
-		const fig = panel.querySelector('.menu-map');
+		const fig = page && page.querySelector('.menu-map');
 		if (fig) { holdRO.observe(fig); }
 		holdSet();
 	}
 	holdWatch();
 	// The height held at the top right now (line, map, column heads), for bringing a row into view
 	function heldHeight() {
-		const th = panel.querySelector('thead');
+		const th = page && page.querySelector('thead');
 		if (th && th.offsetParent) { return Math.max(0, th.getBoundingClientRect().bottom - root.getBoundingClientRect().top); }
 		return head.offsetHeight;
 	}
 
 	/* ---------- Showing a tab ---------- */
+	// The panel holds one page (.menu__page). Changing tab, the old page leaves sideways exactly
+	// as it looked and the new one comes in from the other side, in the tabs' order (Tiago,
+	// 4 Dec 2026); the menu's line never moves. On a touch screen a finger can pull them (below).
+	function makePage(inner) {
+		const el = document.createElement('div');
+		el.className = 'menu__page';
+		el.innerHTML = inner;
+		return el;
+	}
 	function status(kind) {
+		endSlide();
 		stopVideos();
 		dropMap();
 		panel.classList.add('is-ready');
-		panel.classList.remove('is-leaving');
-		panel.innerHTML = kind === 'loading'
+		page = makePage(kind === 'loading'
 			? '<p class="menu__status" role="status">' + esc(words.loading) + '</p>'
-			: '<p class="menu__status" role="alert">' + esc(words.failed) + ' <button type="button" class="menu__retry">' + esc(words.retry) + '</button></p>';
+			: '<p class="menu__status" role="alert">' + esc(words.failed) + ' <button type="button" class="menu__retry">' + esc(words.retry) + '</button></p>');
+		panel.replaceChildren(page);
 	}
 	// Where the line is wider than the window it scrolls sideways: bring the chosen tab into it
 	function revealTab(tab) {
@@ -414,46 +426,193 @@ export function createMenu(root, toggle) {
 		const l = sel.getBoundingClientRect().left - line.getBoundingClientRect().left + line.scrollLeft, r = l + sel.offsetWidth;
 		if (l < line.scrollLeft || r > line.scrollLeft + line.clientWidth) { line.scrollLeft = r - line.clientWidth; }
 	}
-	let leaveTimer = 0;
-	function show(tab, animate) {
+	const tabIndex = (tab) => tabs.findIndex((b) => b.dataset.tab === tab);
+	function select(tab) {
 		state.tab = tab;
 		tabs.forEach((b) => { const on = b.dataset.tab === tab; b.setAttribute('aria-selected', on ? 'true' : 'false'); b.tabIndex = on ? 0 : -1; });
 		panel.setAttribute('aria-labelledby', 'menu-tab-' + tab);
 		revealTab(tab);
-		clearTimeout(leaveTimer);
+	}
+	// What the page on screen needs: its pictures fitted and playing, its held parts, the map
+	function settlePage(tab) {
+		fitStrips(true);
+		watchVideos();
+		holdWatch();
+		if (tab === 'place') { drawMap(); }
+	}
+	function show(tab, animate) {
+		const from = state.tab;
+		select(tab);
 		if (!state.data) {
 			status('loading');
 			load().then(() => { if (state.open) { show(state.tab, false); } }, () => { if (state.open) { status('failed'); } });
 			return;
 		}
-		const fill = () => {
-			panel.classList.remove('is-ready');
-			stopVideos();
+		if (animate && page && tab !== from && !still()) {
+			const s = beginSlide(tab, tabIndex(tab) > tabIndex(from) ? 1 : -1);
 			dropMap();
-			panel.innerHTML = TABLES[tab](state.data.tabs[tab] || []);
-			openToMarked();
-			panel.querySelectorAll('.menu-in').forEach((el, k) => el.style.setProperty('--i', 2 + Math.min(k, 12)));
-			void panel.offsetWidth;
-			panel.classList.add('is-ready');
-			panel.classList.remove('is-leaving');
-			fitStrips(true);
-			watchVideos();
-			holdWatch();
-			if (tab === 'place') { drawMap(); }
-			if (state.focusMarked) { state.focusMarked = false; focusStart(); }
-		};
-		if (animate && !still()) { panel.classList.add('is-leaving'); leaveTimer = setTimeout(fill, 200); }
-		else { fill(); }
+			settlePage(tab);
+			run(s, s.w, M.slide, () => commit(s));
+			return;
+		}
+		// Opening (and under reduced motion): the rows come in one after another
+		endSlide();
+		panel.classList.remove('is-ready');
+		stopVideos();
+		dropMap();
+		page = makePage(TABLES[tab](state.data.tabs[tab] || []));
+		panel.replaceChildren(page);
+		openToMarked(tab);
+		page.querySelectorAll('.menu-in').forEach((el, k) => el.style.setProperty('--i', 2 + Math.min(k, 12)));
+		void panel.offsetWidth;
+		panel.classList.add('is-ready');
+		settlePage(tab);
+		if (state.focusMarked) { state.focusMarked = false; focusStart(); }
 	}
+
+	/* ---------- The slide ---------- */
+	// beginSlide() freezes the page on screen where it is (its scroll kept, its held column heads
+	// and map pinned where they are held) and puts the new page beside it, at its own top (or with
+	// the marked row in the middle). place() moves both; run() animates the rest of the way.
+	// The new page arrives whole: the rows' stagger and the lines' draw-in are for opening.
+	let slide = null;
+	function beginSlide(tab, dir) {
+		endSlide();
+		const old = page;
+		const held = Array.from(old.querySelectorAll('thead, .menu-map'));
+		const before = held.map((el) => el.getBoundingClientRect().top);
+		const was = root.scrollTop;
+		stopVideos();
+		const fresh = makePage(TABLES[tab](state.data.tabs[tab] || []));
+		old.inert = true;
+		old.classList.add('is-out');
+		panel.appendChild(fresh);
+		page = fresh;
+		openToMarked(tab);
+		root.scrollTop = tab === START.tab ? markedScroll() : 0;
+		old.style.top = (root.scrollTop - was) + 'px';
+		held.forEach((el, k) => {
+			el.style.position = 'relative';
+			el.style.top = '0px';
+			el.style.top = (before[k] - el.getBoundingClientRect().top) + 'px';
+		});
+		const s = { old, fresh, held, tab, dir, was, w: root.clientWidth, x: 0, anims: [], done: null };
+		place(s, 0);
+		return s;
+	}
+	// x: how far the pages have moved, 0 … w, in the slide's direction
+	function place(s, x) {
+		s.x = x;
+		s.old.style.transform = 'translateX(' + (-s.dir * x) + 'px)';
+		s.fresh.style.transform = 'translateX(' + (s.dir * (s.w - x)) + 'px)';
+	}
+	function run(s, to, ms, done) {
+		const move = (el, a, b) => el.animate([{ transform: 'translateX(' + a + 'px)' }, { transform: 'translateX(' + b + 'px)' }], { duration: ms, easing: M.ease });
+		s.anims = [move(s.old, -s.dir * s.x, -s.dir * to), move(s.fresh, s.dir * (s.w - s.x), s.dir * (s.w - to))];
+		place(s, to);   // where they end: the animations play over it
+		s.done = done;
+		slide = s;
+		s.anims[0].onfinish = () => { if (slide === s) { endSlide(); } };
+	}
+	// Ends the running slide at once (a tab chosen meanwhile, the menu shown again)
+	function endSlide() {
+		const s = slide;
+		if (!s) { return; }
+		slide = null;
+		s.anims.forEach((a) => a.cancel());
+		s.done();
+	}
+	// The new page stays
+	function commit(s) {
+		s.old.remove();
+		s.fresh.style.transform = '';
+	}
+	// The old page comes back (a swipe let go too soon)
+	function restore(s) {
+		s.fresh.remove();
+		page = s.old;
+		s.old.inert = false;
+		s.old.classList.remove('is-out');
+		s.old.style.top = '';
+		s.old.style.transform = '';
+		s.held.forEach((el) => { el.style.position = ''; el.style.top = ''; });
+		root.scrollTop = s.was;
+		holdWatch();
+		watchVideos();
+	}
+	// The scroll that puts the marked row in the middle of what is not held
+	function markedScroll() {
+		const marked = Array.from(page.querySelectorAll('tbody [aria-current="page"]')).find((el) => el.offsetParent !== null);
+		const tr = marked && marked.closest('tr');
+		if (!tr) { return 0; }
+		return Math.max(0, root.scrollTop + tr.getBoundingClientRect().top - root.getBoundingClientRect().top - (heldHeight() + root.clientHeight) / 2);
+	}
+
+	/* ---------- Swipe: a finger pulls the next tab in (touch screens; not on the map) ---------- */
+	// Once the finger has moved 10px, more sideways than down; before that the list scrolls as
+	// usual (the panel is touch-action: pan-y). Let go past a quarter of the width, or with a
+	// flick, and the tab changes; else the pages spring back. Past the first and the last tab the
+	// page only gives a little. On the map one finger scrolls and two move it (menu-map.js).
+	let sw = null, swallowUntil = 0;
+	panel.addEventListener('pointerdown', (e) => {
+		if (e.pointerType !== 'touch') { return; }
+		if (sw) { swipeEnd(null); return; }   // a second finger: not a swipe
+		if (!state.data || !page || slide || e.target.closest('.menu-map')) { return; }
+		sw = { id: e.pointerId, x0: e.clientX, y0: e.clientY, on: false, s: null, dir: 0, next: null, pull: 0, pts: [] };
+	});
+	panel.addEventListener('pointermove', (e) => {
+		if (!sw || e.pointerId !== sw.id) { return; }
+		if (!sw.on) {
+			const dx = e.clientX - sw.x0, dy = e.clientY - sw.y0;
+			if (Math.abs(dy) > 10 && Math.abs(dy) >= Math.abs(dx)) { sw = null; return; }
+			if (Math.abs(dx) <= 10 || Math.abs(dx) <= Math.abs(dy)) { return; }
+			sw.on = true;
+			sw.dir = dx < 0 ? 1 : -1;
+			sw.x0 = e.clientX;
+			const next = tabs[tabIndex(state.tab) + sw.dir];
+			sw.next = next ? next.dataset.tab : null;
+			if (next && !still()) { sw.s = beginSlide(sw.next, sw.dir); }
+			try { panel.setPointerCapture(e.pointerId); } catch (err) { /* already gone */ }
+		}
+		sw.pts.push([e.timeStamp, e.clientX]);
+		while (sw.pts.length > 2 && e.timeStamp - sw.pts[0][0] > 100) { sw.pts.shift(); }
+		sw.pull = (sw.x0 - e.clientX) * sw.dir;
+		if (sw.s) { place(sw.s, Math.min(sw.s.w, Math.max(0, sw.pull))); }
+		else if (!still()) { page.style.transform = 'translateX(' + (-sw.dir * Math.max(0, sw.pull) / 3) + 'px)'; }
+	});
+	function swipeEnd(e) {
+		const g = sw;
+		sw = null;
+		if (!g || !g.on) { return; }
+		swallowUntil = performance.now() + 400;   // the click a lifted finger may still send
+		const p = g.pts;
+		const v = p.length > 1 ? (p[0][1] - p[p.length - 1][1]) * g.dir / Math.max(1, p[p.length - 1][0] - p[0][0]) : 0;
+		const go = !!e && !!g.next && (g.pull > root.clientWidth / 4 || v > 0.4);
+		if (g.s) {
+			if (go) {
+				select(g.next);
+				run(g.s, g.s.w, Math.max(150, M.slide * (1 - g.s.x / g.s.w)), () => { commit(g.s); dropMap(); settlePage(g.s.tab); });
+			} else {
+				run(g.s, 0, 250, () => restore(g.s));
+			}
+		} else if (go) {   // reduced motion: nothing follows the finger, the tab changes at once
+			show(g.next, false);
+		} else if (page.style.transform) {
+			const t = page.style.transform;
+			page.style.transform = '';
+			page.animate([{ transform: t }, { transform: 'none' }], { duration: 250, easing: M.ease });
+		}
+	}
+	panel.addEventListener('pointerup', (e) => { if (sw && e.pointerId === sw.id) { swipeEnd(e); } });
+	panel.addEventListener('pointercancel', (e) => { if (sw && e.pointerId === sw.id) { swipeEnd(null); } });
+	panel.addEventListener('click', (e) => {
+		if (performance.now() < swallowUntil) { e.preventDefault(); e.stopPropagation(); }
+	}, true);
 
 	// Focus on opening: the marked row (brought to the middle of what is not held), else the chosen tab
 	function focusStart() {
-		const marked = Array.from(panel.querySelectorAll('tbody [aria-current="page"]')).find((el) => el.offsetParent !== null);
-		const tr = marked && marked.closest('tr');
-		if (tr) {
-			const top = heldHeight();
-			root.scrollTop = Math.max(0, root.scrollTop + tr.getBoundingClientRect().top - root.getBoundingClientRect().top - (top + root.clientHeight) / 2);
-		}
+		const marked = Array.from(page.querySelectorAll('tbody [aria-current="page"]')).find((el) => el.offsetParent !== null);
+		if (marked) { root.scrollTop = markedScroll(); }
 		const target = marked || tabs.find((b) => b.getAttribute('aria-selected') === 'true');
 		if (target) { target.focus({ preventScroll: true }); }
 	}
@@ -513,7 +672,7 @@ export function createMenu(root, toggle) {
 			const cur = state.sort || { k: 'n', dir: -1 };
 			state.sort = { k, dir: cur.k === k ? -cur.dir : (k === 'name' ? 1 : -1) };
 			// Only the table is written again: the map keeps its zoom
-			const old = panel.querySelector('.menu-table--place');
+			const old = page.querySelector('.menu-table--place');
 			stopVideos();
 			old.insertAdjacentHTML('afterend', placeTable(state.data.tabs.place || []));
 			old.remove();
@@ -521,7 +680,7 @@ export function createMenu(root, toggle) {
 			fitStrips(true);
 			watchVideos();
 			if (state.pointed) { placeFocus(state.pointed); }
-			const again = panel.querySelector('[data-sort="' + k + '"]');
+			const again = page.querySelector('[data-sort="' + k + '"]');
 			if (again) { again.focus(); }
 			return;
 		}
