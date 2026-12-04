@@ -425,7 +425,9 @@ html.menu-settled #site-header .topbar-left {
 
 // ---------- Place: the map (library/js/menu/menu-map.js) ----------
 // Natural Earth's coast, one ink line, no land fill, no credit needed (public domain). Places
-// are ink dots by sets. The map comes after the table and scrolls with it (Tiago, 4 Dec 2026).
+// are ink dots by sets. The map comes after the table and is held at the bottom of the window
+// (Tiago, 4 Dec 2026): always in view, the table scrolling above it, on the sheet's own paper so
+// it reads as no box; at the end of the list it stays where it is, under the last row.
 
 .menu {
   --menu-map-h: 45vh;
@@ -434,7 +436,12 @@ html.menu-settled #site-header .topbar-left {
   }
 }
 .menu-map {
-  margin: 40px 0 0;
+  position: sticky;
+  bottom: 0;
+  z-index: 2;
+  margin: 0 0 -40px;                    // over the sheet's 40px under the list: at the end it never lifts
+  padding: 24px 0 var(--menu-gutter);   // the + − buttons off the window's edge
+  @include menu-paper;
 }
 .menu-map__draw {
   position: relative;

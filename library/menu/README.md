@@ -75,7 +75,7 @@ A row about sets:
   - **Dated** (`/from/2022/`): the sets whose material carries the year. A set can carry several years.
   - **Posted** (`/2022/`): the sets that went up that year. Its "+" shows the months, newest first (`/2022/03/`).
   - The year is written once. A kind with no set has no row.
-- **Place**: most sets first. The column heads (name, From, To) re-sort in the browser. The map comes after the table.
+- **Place**: most sets first. The column heads (name, From, To) re-sort in the browser. The map is held at the bottom of the window, the table scrolling above it.
 - **Medium**: the tree, most sets first at each level. A term counts its kinds' sets too ("Photography" includes the iPhone sets).
 - **Links**: the Index page first (type Pages), then About, Email, the platforms and the lists.
 
@@ -124,7 +124,7 @@ The file's places are matched **by name**: its ids are production's. Coordinates
 
 The coast is `land.json`, built by `bin/menu-land.py` from **Natural Earth** 1:10m land and minor islands (public domain, so no credit line anywhere). Its projection and framing (Lambert azimuthal equal-area, lat 50 / lon 22, viewBox 1000 × 787.4) are fixed in the script, and the dots are projected with the same numbers (`menu-map.js` reads them from the file). Two line levels: the theme draws the finest one at every zoom.
 
-The map is `library/js/menu/menu-map.js` (`createMap( figure, { land, rows, words, marked, still, onBusy } )`), imported by `menu.js` the first time Place is shown, together with `land.json` (both URLs printed versioned on the frame: `data-map`, `data-land`). It draws the coast and the dots, and does zoom and drag (pointer, ⌘ / Ctrl + wheel, pinch, two fingers on touch, double click or tap, + − Whole map, the keys on the focused map). Pointing and row lines stay in `menu.js`. The map comes after the table and scrolls with it (Tiago, 4 Dec 2026): a dot pointed at shows its name and gives its row its lines, without scrolling to it; on a touch screen the first tap on a dot shows its name, a second opens it.
+The map is `library/js/menu/menu-map.js` (`createMap( figure, { land, rows, words, marked, still, onBusy } )`), imported by `menu.js` the first time Place is shown, together with `land.json` (both URLs printed versioned on the frame: `data-map`, `data-land`). It draws the coast and the dots, and does zoom and drag (pointer, ⌘ / Ctrl + wheel, pinch, two fingers on touch, double click or tap, + − Whole map, the keys on the focused map). Pointing and row lines stay in `menu.js`. The map comes after the table and is held at the bottom of the window (`position: sticky; bottom: 0`, on the sheet's paper; Tiago, 4 Dec 2026): always in view, the table scrolling above it, and at the end of the list it stays where it is (its `-40px` bottom margin covers the sheet's padding). A dot pointed at for 180ms shows its name, gives its row its lines and brings the row to the middle of the space between the column heads and the map (`centerRow()`); on a touch screen the first tap on a dot does that, a second opens it. A slide freezes the leaving page's map where it was held, like its column heads.
 
 ## Commands
 

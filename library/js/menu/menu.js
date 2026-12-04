@@ -30,7 +30,7 @@ export function createMenu(root, toggle) {
 	const tabs = Array.from(tablist.querySelectorAll('[role="tab"]'));
 	const START = { tab: root.dataset.tab || 'series', key: root.dataset.key || '' };
 	const state = { open: false, tab: START.tab, sort: null, data: null, loading: null, focusMarked: false,
-		map: null, mapBusy: false, pointed: undefined, tapped: undefined };
+		map: null, mapBusy: false, pointed: undefined, tapped: undefined, centerTimer: 0 };
 	let page = null;   // the page on screen (.menu__page in the panel): the tab's table, and the map
 
 	/* ---------- Motion: the stylesheet's values ---------- */
@@ -345,7 +345,7 @@ export function createMenu(root, toggle) {
 				words: words.map || {},
 				marked: START.tab === 'place' ? START.key : '',
 				still,
-				onBusy: (on) => { state.mapBusy = on; }
+				onBusy: (on) => { state.mapBusy = on; if (on) { clearTimeout(state.centerTimer); } }
 			});
 			holdWatch();
 			if (state.pointed) { state.map.focus(state.pointed); }
@@ -355,6 +355,7 @@ export function createMenu(root, toggle) {
 		if (state.map) { state.map.destroy(); state.map = null; }
 		state.pointed = undefined;
 		state.tapped = undefined;
+		clearTimeout(state.centerTimer);
 	}
 	// A place pointed at, from its row or its dot: the row gets its lines, the dot its name
 	function placeFocus(key) {
@@ -364,6 +365,14 @@ export function createMenu(root, toggle) {
 			tb.querySelectorAll('tr').forEach((r) => r.classList.toggle('is-on', key != null && r.dataset.key === String(key)));
 		}
 		if (state.map) { state.map.focus(key); }
+	}
+	// Scroll so a place's row sits in the middle of the space between what is held at the top
+	// (the line, the column heads) and the map held at the bottom
+	function centerRow(key) {
+		const row = page.querySelector('tbody tr[data-key="' + CSS.escape(String(key)) + '"]');
+		if (!row) { return; }
+		const r = row.getBoundingClientRect(), sr = root.getBoundingClientRect();
+		root.scrollTo({ top: Math.max(0, root.scrollTop + (r.top - sr.top + r.height / 2) - (heldHeight() + root.clientHeight - mapHeight()) / 2), behavior: still() ? 'auto' : 'smooth' });
 	}
 	/* ---------- Held at the top while the menu scrolls: the menu's line, the column heads ---------- */
 	function holdSet() {
@@ -378,6 +387,11 @@ export function createMenu(root, toggle) {
 	}
 	holdWatch();
 	// The height held at the top right now (line, column heads), for bringing a row into view
+	// The height of the map held at the bottom (Place), 0 elsewhere
+	function mapHeight() {
+		const fig = page && page.querySelector('.menu-map');
+		return fig ? fig.offsetHeight : 0;
+	}
 	function heldHeight() {
 		const th = page && page.querySelector('thead');
 		if (th && th.offsetParent) { return Math.max(0, th.getBoundingClientRect().bottom - root.getBoundingClientRect().top); }
@@ -464,7 +478,7 @@ export function createMenu(root, toggle) {
 	function beginSlide(tab, dir) {
 		endSlide();
 		const old = page;
-		const held = Array.from(old.querySelectorAll('thead'));
+		const held = Array.from(old.querySelectorAll('thead, .menu-map'));
 		const before = held.map((el) => el.getBoundingClientRect().top);
 		const was = root.scrollTop;
 		stopVideos();
@@ -530,7 +544,7 @@ export function createMenu(root, toggle) {
 		const marked = Array.from(page.querySelectorAll('tbody [aria-current="page"]')).find((el) => el.offsetParent !== null);
 		const tr = marked && marked.closest('tr');
 		if (!tr) { return 0; }
-		return Math.max(0, root.scrollTop + tr.getBoundingClientRect().top - root.getBoundingClientRect().top - (heldHeight() + root.clientHeight) / 2);
+		return Math.max(0, root.scrollTop + tr.getBoundingClientRect().top - root.getBoundingClientRect().top - (heldHeight() + root.clientHeight - mapHeight()) / 2);
 	}
 
 	/* ---------- Swipe: a finger pulls the next tab in (touch screens; not on the map) ---------- */
@@ -605,8 +619,8 @@ export function createMenu(root, toggle) {
 	/* ---------- Pointing, clicking, keys inside ---------- */
 	// A row pointed at gets its two lines, and the other rows' pictures step back.
 	// Place follows the pointer's own moves (pointermove), not pointerover, so content scrolling
-	// under a still pointer never changes what is pointed at. A dot pointed at shows its name
-	// and gives its row the lines; the list does not scroll to it (the map sits after the table).
+	// under a still pointer never changes what is pointed at. A dot pointed at for a moment shows
+	// its name and brings its row to the middle of the space above the map.
 	panel.addEventListener('pointermove', (e) => {
 		if (state.tab !== 'place' || state.mapBusy) { return; }
 		const tr = e.target.closest('tbody tr');
@@ -616,6 +630,10 @@ export function createMenu(root, toggle) {
 		if (key === state.pointed) { return; }
 		state.pointed = key;
 		placeFocus(key);
+		clearTimeout(state.centerTimer);
+		if (dot && matchMedia('(hover: hover)').matches) {
+			state.centerTimer = setTimeout(() => centerRow(dot.dataset.key), 180);
+		}
 	});
 	panel.addEventListener('focusin', (e) => {
 		const dot = e.target.closest('.menu-map__dot');
@@ -632,18 +650,21 @@ export function createMenu(root, toggle) {
 	});
 	panel.addEventListener('pointerleave', () => {
 		state.pointed = undefined;
+		clearTimeout(state.centerTimer);
 		if (state.map) { state.map.focus(null); }
 		panel.querySelectorAll('.has-focus').forEach((tb) => tb.classList.remove('has-focus'));
 		panel.querySelectorAll('tr.is-on').forEach((r) => r.classList.remove('is-on'));
 	});
 	panel.addEventListener('click', (e) => {
 		if (e.target.closest('.menu__retry')) { show(state.tab, false); return; }
-		// A touch screen has no pointing: the first tap on a dot shows its name, a second one opens it
+		// A touch screen has no pointing: the first tap on a dot shows its name and brings its row
+		// above the map, a second one opens it
 		const dot = e.target.closest('.menu-map__dot');
 		if (dot && matchMedia('(hover: none)').matches && state.tapped !== dot.dataset.key) {
 			e.preventDefault();
 			state.tapped = dot.dataset.key;
 			placeFocus(dot.dataset.key);
+			centerRow(dot.dataset.key);
 			return;
 		}
 		const s = e.target.closest('[data-sort]');

@@ -7163,7 +7163,12 @@ html.menu-settled #site-header .topbar-left {
       --menu-map-h: 40vh; } }
 
 .menu-map {
-  margin: 40px 0 0; }
+  position: sticky;
+  bottom: 0;
+  z-index: 2;
+  margin: 0 0 -40px;
+  padding: 24px 0 var(--menu-gutter);
+  background: linear-gradient(to top, var(--tg-paper-bottom), var(--tg-paper-top)) fixed; }
 
 .menu-map__draw {
   position: relative;
