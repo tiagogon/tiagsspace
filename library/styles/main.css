@@ -6768,11 +6768,20 @@ div.pswp__img--placeholder,
     @media (min-width: 992px) {
       #site-header .topbar-left {
         left: 16px; } }
-    body.menu-folder #site-header .topbar-left {
+    body.menu-folder #site-header .topbar-left, body.menu-name-mark #site-header .topbar-left {
       left: 66px; }
       @media (min-width: 992px) {
-        body.menu-folder #site-header .topbar-left {
+        body.menu-folder #site-header .topbar-left, body.menu-name-mark #site-header .topbar-left {
           left: 70px; } }
+    #site-header .topbar-left .menu-name-mark {
+      position: absolute;
+      top: -3px;
+      left: -54px;
+      width: 42px;
+      height: 42px;
+      background: #fff;
+      -webkit-mask: var(--mark) center / 30px 30px no-repeat;
+      mask: var(--mark) center / 30px 30px no-repeat; }
     #site-header .topbar-left h1, #site-header .topbar-left .site-title, #site-header .topbar-left a {
       font-size: 30px;
       color: #fff; }
@@ -7045,7 +7054,8 @@ div.pswp__img--placeholder,
     position: absolute;
     max-width: calc(100vw - 72px); }
 
-  body.header-entry-title.menu-folder #site-header .topbar-left {
+  body.header-entry-title.menu-folder #site-header .topbar-left,
+  body.header-entry-title.menu-name-mark #site-header .topbar-left {
     max-width: calc(100vw - 78px); } }
 #site-header .site-title,
 #lower-header .site-title {

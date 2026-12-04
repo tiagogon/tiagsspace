@@ -94,13 +94,27 @@ $header-title-shift: map-get($cursor-sizes, folder) + 12px;
     @media (min-width: map-get($grid-breakpoints, lg)) {
       left: $grid-gutter-width;
     }
-    body.menu-folder & {
+    body.menu-folder &,
+    body.menu-name-mark & {
       left: $grid-gutter-width-mobile + $header-title-shift;
       @media (min-width: map-get($grid-breakpoints, lg)) {
         left: $grid-gutter-width + $header-title-shift;
       }
     }
     transition: opacity .2s ease-out;
+    // The illustration before the name (body.menu-name-mark, library/menu/icons.php), in the
+    // folder's place: in the line's blend base like the words, so it inverts as they do, and
+    // it fades with them while the menu is open
+    .menu-name-mark {
+      position: absolute;
+      top: ($font-size * 1.2 - map-get($cursor-sizes, folder)) / 2;
+      left: -$header-title-shift;
+      width: map-get($cursor-sizes, folder);
+      height: map-get($cursor-sizes, folder);
+      background: $white;
+      -webkit-mask: var(--mark) center / #{$font-size} #{$font-size} no-repeat;
+      mask: var(--mark) center / #{$font-size} #{$font-size} no-repeat;
+    }
     max-width: 66vw; // the old col-32 width, so long hover labels wrap the same way
     h1, .site-title, a {
       font-size: $font-size;
@@ -472,7 +486,8 @@ $header-title-shift: map-get($cursor-sizes, folder) + 12px;
       max-width: calc(100vw - 72px); // left of the plus
     }
   }
-  body.header-entry-title.menu-folder #site-header .topbar-left {
+  body.header-entry-title.menu-folder #site-header .topbar-left,
+  body.header-entry-title.menu-name-mark #site-header .topbar-left {
     max-width: calc(100vw - #{2 * $grid-gutter-width-mobile + $header-title-shift});
   }
 }

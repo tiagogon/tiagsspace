@@ -80,6 +80,8 @@ function tiagsspace_menu_render() {
 add_filter( 'body_class', function ( $classes ) {
 	if ( ! empty( tiagsspace_menu_config()['folder'] ) ) {
 		$classes[] = 'menu-folder';
+	} elseif ( tiagsspace_menu_name_mark() ) {
+		$classes[] = 'menu-name-mark'; // an illustration before the name, in the folder's place
 	}
 	return $classes;
 } );

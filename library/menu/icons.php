@@ -70,6 +70,20 @@ function tiagsspace_menu_icon_drawings() {
 }
 
 /**
+ * The illustration before the site's name ('marks' 'name', only without the folder): a mark,
+ * not a link, in the header's line (header.php), so it blends and fades with the title.
+ *
+ * @return string Empty when there is none.
+ */
+function tiagsspace_menu_name_mark() {
+	$cfg = tiagsspace_menu_config();
+	if ( ! empty( $cfg['folder'] ) || 'marks' !== tiagsspace_menu_icon_style() || empty( $cfg['marks']['name'] ) ) {
+		return '';
+	}
+	return tiagsspace_menu_mark( $cfg['marks']['name'], 'menu-name-mark' );
+}
+
+/**
  * One tab's icon (decorative: the tab's word is beside it for screen readers).
  *
  * @param string $key A tab key (series, time, place, medium, links, about).

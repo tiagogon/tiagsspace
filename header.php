@@ -25,7 +25,11 @@
 
 				<div class="topbar-left col-32">
 
-					<?php get_template_part( 'template-parts/header', 'title' ); ?>
+					<?php
+					// An illustration before the site's name (library/menu/config.php 'marks' 'name')
+					echo tiagsspace_menu_name_mark(); // phpcs:ignore WordPress.Security.EscapeOutput -- escaped in tiagsspace_menu_mark()
+					get_template_part( 'template-parts/header', 'title' );
+					?>
 
 				</div>
 
