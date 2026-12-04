@@ -718,8 +718,10 @@ export function createMenu(root, toggle) {
 	const inWays = () => hovering || (tablist.dataset.input === 'keys' && tablist.parentElement.contains(document.activeElement));
 	function waysOut(on) {
 		clearTimeout(outTimer);
-		if (on) { tablist.classList.add('is-out'); return; }
-		outTimer = setTimeout(() => { if (!state.open && !inWays()) { tablist.classList.remove('is-out'); } }, 300);
+		if (on) { tablist.classList.add('is-out'); html.classList.add('menu-ways-out'); return; }
+		outTimer = setTimeout(() => {
+			if (!state.open && !inWays()) { tablist.classList.remove('is-out'); html.classList.remove('menu-ways-out'); }
+		}, 300);
 	}
 	const zone = tablist.parentElement;   // #topbar: the folder and the tabs, one hover zone
 	zone.addEventListener('pointerenter', (e) => { if (e.pointerType === 'mouse') { hovering = true; warm(); waysOut(true); } });

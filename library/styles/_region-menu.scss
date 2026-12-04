@@ -54,9 +54,6 @@
 html.menu-open {
   overflow: hidden;
   padding-right: var(--menu-sbw, 0px);
-  #site-header #topbar {
-    margin-right: var(--menu-sbw, 0px);
-  }
 }
 #lower-header {
   transition: opacity .3s ease-out, visibility 0s;
@@ -90,11 +87,10 @@ html.menu-open #site-header .topbar-left {
 html.menu-settled #site-header .topbar-left {
   visibility: hidden;
 }
+// With the folder at the left (4 Dec 2026), the tabs stand where the name was while the
+// menu is open: the menu's name keeps its place in the line, unseen
 .menu__home {
-  opacity: 0;
-}
-.menu.is-settled .menu__home {
-  opacity: 1;
+  visibility: hidden;
 }
 
 // The sheet: under the folder (#topbar, z-index 1000), over everything else.

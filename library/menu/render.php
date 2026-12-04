@@ -75,8 +75,8 @@ function tiagsspace_menu_render() {
 /**
  * The tabs: an emoji each, beside the folder in the header (#topbar, which stays outside
  * the dialog and is never made inert, so they work while the menu is open). They sit behind
- * the folder until it is pointed at or the menu opens, then slide out to its left, the
- * nearest first (Tiago, 4 Dec 2026: a trial of the movement; drawn icons come later). The
+ * the folder until it is pointed at or the menu opens, then slide out to its right over the
+ * site's name, which fades, the nearest first (Tiago, 4 Dec 2026: a trial of the movement; drawn icons come later). The
  * word of each tab stays, for screen readers. `hidden` until menu.js runs: without the
  * script only the folder shows, a link to the Index page.
  */
@@ -85,11 +85,11 @@ function tiagsspace_menu_ways_render() {
 	$current = tiagsspace_menu_current();
 	$tabs    = $words['tabs'];
 	$count   = count( $tabs );
-	$n       = $count;   // distance from the folder: the last tab is the nearest
+	$n       = 1;   // distance from the folder: the first tab is the nearest
 	?>
 <div class="menu-ways" role="tablist" aria-label="<?php echo esc_attr( $words['tablist'] ); ?>" style="--count: <?php echo (int) $count; ?>" hidden>
 	<?php foreach ( $tabs as $key => $word ) : ?>
-	<button type="button" class="menu-ways__tab" role="tab" id="menu-tab-<?php echo esc_attr( $key ); ?>" data-tab="<?php echo esc_attr( $key ); ?>" aria-controls="menu-panel" aria-selected="<?php echo $key === $current['tab'] ? 'true' : 'false'; ?>" tabindex="<?php echo $key === $current['tab'] ? '0' : '-1'; ?>" style="--n: <?php echo (int) $n--; ?>"><span class="menu-ways__icon" aria-hidden="true"><?php echo esc_html( isset( $words['icons'][ $key ] ) ? $words['icons'][ $key ] : $word ); ?></span><span class="sr-only"><?php echo esc_html( $word ); ?></span></button>
+	<button type="button" class="menu-ways__tab" role="tab" id="menu-tab-<?php echo esc_attr( $key ); ?>" data-tab="<?php echo esc_attr( $key ); ?>" aria-controls="menu-panel" aria-selected="<?php echo $key === $current['tab'] ? 'true' : 'false'; ?>" tabindex="<?php echo $key === $current['tab'] ? '0' : '-1'; ?>" style="--n: <?php echo (int) $n++; ?>"><span class="menu-ways__icon" aria-hidden="true"><?php echo esc_html( isset( $words['icons'][ $key ] ) ? $words['icons'][ $key ] : $word ); ?></span><span class="sr-only"><?php echo esc_html( $word ); ?></span></button>
 	<?php endforeach; ?>
 </div>
 	<?php

@@ -25,6 +25,9 @@
 
 // Horizontal offset of the fixed text blocks: the same values as `.side-padding`
 // (_region-archive-grid.scss), so the text sits exactly where the padded bar put it.
+// How far the site's name sits from the line's edge: the folder before it, and a gap
+$header-title-shift: map-get($cursor-sizes, folder) + 12px;
+
 @mixin header-side-offset($side) {
   #{$side}: $grid-gutter-width-mobile;
   @media (min-width: map-get($grid-breakpoints, lg)) {
@@ -76,8 +79,14 @@
   #topbar {
     mix-blend-mode: normal; // the menu icon draws in the page's ink and paper, like the cursor
   }
+  // The folder is at the left, before the site's name (Tiago, 4 Dec 2026): the line starts
+  // one folder and a gap further in
   .topbar-left  {
-    @include header-side-offset(left);
+    left: $grid-gutter-width-mobile + $header-title-shift;
+    @media (min-width: map-get($grid-breakpoints, lg)) {
+      left: $grid-gutter-width + $header-title-shift;
+    }
+    transition: opacity .2s ease-out;
     max-width: 66vw; // the old col-32 width, so long hover labels wrap the same way
     h1, .site-title, a {
       font-size: $font-size;
@@ -93,22 +102,21 @@
     }
   }
   #topbar {
-    @include header-side-offset(right);
+    @include header-side-offset(left);
     // Same line box as .site-title (line-height 1.2), so the folder shares the
     // title's baseline; with the body's 1.5 it sat ~6px lower (visible on phones).
     line-height: 1.2;
   }
   #topbar {
-    text-align: right;
+    text-align: left;
     a {
-      text-align: right;
+      text-align: left;
       margin: 0;
       position: relative;
       display: inline-block;
       outline: none;
       color: $white;
       font-size: $font-size;
-      margin-left: 13px;
       line-height: inherit; // 1.2 from #topbar — keeps the baseline level with the title
     }
   }
@@ -129,7 +137,7 @@
     align-items: center;
     height: $font-size * 1.2;
     padding: 0 8px;
-    margin-right: -8px;
+    margin-left: -8px; // the drawing starts on the line's edge, its box still 8px wider each side
     vertical-align: top;
   }
   .menu-folder {
@@ -170,9 +178,9 @@
 
   // The menu's tabs, an emoji each (library/menu/render.php, tiagsspace_menu_ways_render();
   // Tiago, 4 Dec 2026: emojis to try the movement, drawn icons later). They wait behind the
-  // folder, each in a 44px box, and slide out to its left while the
-  // folder is pointed at, focused or the menu is open (.is-out, library/js/menu/menu.js):
-  // the nearest first, and back the farthest first. The chosen tab is whole, the others
+  // folder, each in a 44px box, and slide out to its right, over the site's name, which
+  // fades (html.menu-ways-out), while the folder is pointed at, focused or the menu is open
+  // (.is-out, library/js/menu/menu.js): the nearest first, and back the farthest first. The chosen tab is whole, the others
   // faded; pointing at one brings it up. No line under any of them.
   #topbar .menu-toggle {
     z-index: 1; // over the tabs waiting behind it
@@ -184,7 +192,7 @@
     --ways-w: 44px;
     position: absolute;
     top: 0;
-    right: -8px; // under the folder's box (its margin-right -8px)
+    left: -8px; // under the folder's box (its margin-left -8px)
     width: $folder-box;
     height: $font-size * 1.2;
     &[hidden] {
@@ -198,7 +206,7 @@
   .menu-ways__tab {
     position: absolute;
     top: 0;
-    right: 0;
+    left: 0;
     bottom: 0;
     width: var(--ways-w);
     display: flex;
@@ -220,10 +228,17 @@
       outline: none;
     }
   }
+  // The site's name steps aside while the tabs are out over it
+  .topbar-left {
+    html.menu-ways-out & {
+      opacity: 0;
+      pointer-events: none;
+    }
+  }
   .menu-ways.is-out .menu-ways__tab {
     opacity: 1;
     pointer-events: auto;
-    transform: translateX(calc((var(--n) * var(--ways-w) + #{$folder-box - 44px}) * -1)); // left of the folder's box
+    transform: translateX(calc(var(--n) * var(--ways-w) + #{$folder-box - 44px})); // right of the folder's box
     transition-delay: calc((var(--n) - 1) * var(--ways-step));
   }
   .menu-ways__icon {
@@ -254,7 +269,7 @@
   body.header-entry-title #site-header {
     .topbar-left {
       position: absolute;
-      max-width: calc(100vw - 72px);
+      max-width: calc(100vw - #{2 * $grid-gutter-width-mobile + $header-title-shift});
     }
   }
 }
