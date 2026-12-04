@@ -136,8 +136,6 @@ function tiagsspace_menu_words() {
 			'from'   => 'From',
 			'to'     => 'To',
 			'images' => 'Images',
-			'type'   => 'Type',
-			'name'   => 'Name',
 		),
 		'dated'     => 'Dated',
 		'posted'    => 'Posted',

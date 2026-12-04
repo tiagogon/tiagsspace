@@ -242,20 +242,17 @@ export function createMenu(root, toggle) {
 		return table('medium', ['11em', '3.6em', '3.6em', ''], [[esc(H.medium)], [esc(H.from), 'yr'], [esc(H.to), 'yr'], [imagesHead]], body);
 	}
 
-	// Links and About: type (once per group) and name, no address (Tiago, 4 Dec 2026: keep it
-	// simple). An empty first column pushes both to the right of the line, their text aligned
-	// right; the line under the heads still runs the whole width
+	// Links and About: the names alone, at the right of the page; no column heads, no line, no
+	// types, no addresses (Tiago, 4 Dec 2026: keep them that simple)
 	function tableLinks(rows) {
 		const body = rows.map((r, k) => {
 			// Outside the site: a new tab (the whole row too, through its name's link)
 			const out = r.external ? ' target="_blank" rel="noopener"' : '';
 			const away = r.external || /^mailto:/.test(r.url) ? ' is-external' : '';
-			const first = !k || rows[k - 1].type !== r.type;
-			return '<tr class="menu-row menu-in is-link' + away + '" data-key="link-' + k + '">' + cell('gap', '') + cell('type', first ? esc(r.type) : '')
-				+ '<td class="menu-table__name"><a href="' + esc(r.url) + '"' + out + '>' + esc(r.name) + '</a></td>'
-				+ cell('rgp', esc(r.type)) + '</tr>';
+			return '<tr class="menu-row menu-in is-link' + away + '" data-key="link-' + k + '">'
+				+ '<td class="menu-table__name"><a href="' + esc(r.url) + '"' + out + '>' + esc(r.name) + '</a></td></tr>';
 		}).join('');
-		return table('links', ['', '9em', '9em'], [['', 'gap'], [esc(H.type)], [esc(H.name)]], body);
+		return '<table class="menu-table menu-table--links"><tbody>' + body + '</tbody></table>';
 	}
 
 	// About: the Index, the About page and the email, in Links' rows

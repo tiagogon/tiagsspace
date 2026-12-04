@@ -574,18 +574,10 @@ html.menu-settled #site-header .topbar-left {
   }
 }
 
-// Links and About: type and name only, the two columns at the right of the line (an empty
-// first column takes the rest) and their text aligned right (Tiago, 4 Dec 2026); the line under
-// the heads still runs the whole width
-.menu-table--links {
-  th,
-  td {
-    text-align: right;
-  }
-  th:last-child,
-  td.menu-table__name {
-    padding-right: 0;
-  }
+// Links and About: the names alone, at the right of the page (Tiago, 4 Dec 2026)
+.menu-table--links td.menu-table__name {
+  padding-right: 0;
+  text-align: right;
 }
 
 // ---------- Phones: one block per row, no column heads ----------
@@ -595,8 +587,7 @@ html.menu-settled #site-header .topbar-left {
     display: block;
     thead,
     colgroup,
-    td.menu-table__yr,
-    td.menu-table__type {
+    td.menu-table__yr {
       display: none;
     }
     tbody {
@@ -629,27 +620,8 @@ html.menu-settled #site-header .topbar-left {
       margin-top: 8px;
     }
   }
-  // Links and About on phones: the type on its own line over its group, like Time's years,
-  // the names under it, all at the right
-  .menu-table--links {
-    td.menu-table__gap,
-    td.menu-table__rgp,
-    td.menu-table__type:empty {
-      display: none;
-    }
-    td.menu-table__type {
-      display: block;
-      grid-column: 1 / -1;
-      grid-row: 1;
-      margin-bottom: 4px;
-    }
-    td.menu-table__name {
-      grid-column: 1 / -1;
-      grid-row: 2;
-    }
-    tr:has(td.menu-table__type:not(:empty)):not(:first-child) {
-      padding-top: 28px;
-    }
+  .menu-table--links td.menu-table__name {
+    grid-column: 1 / -1;
   }
   .menu-table--time {
     td.menu-table__year {
