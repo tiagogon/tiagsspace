@@ -6794,6 +6794,7 @@ div.pswp__img--placeholder,
       font-size: 30px;
       line-height: inherit; }
   #site-header #topbar .menu-toggle {
+    text-decoration: none;
     display: inline-flex;
     align-items: center;
     height: 36px;
@@ -6840,6 +6841,28 @@ div.pswp__img--placeholder,
     opacity: 0; }
   #site-header .menu-toggle.is-open .menu-folder-emoji__open {
     opacity: 1; }
+  #site-header .menu-folder-mark {
+    display: block;
+    width: 42px;
+    height: 42px;
+    background: var(--tg-ink);
+    -webkit-mask: var(--mark) center / 30px 30px no-repeat;
+    mask: var(--mark) center / 30px 30px no-repeat; }
+  #site-header .menu-folder-word {
+    display: grid;
+    place-items: center;
+    width: 42px;
+    height: 42px;
+    font-size: 30px;
+    color: var(--tg-ink); }
+    #site-header .menu-folder-word > span {
+      position: relative;
+      top: -.14em;
+      font-size: .42em;
+      font-weight: 600;
+      line-height: 1;
+      letter-spacing: .01em;
+      white-space: nowrap; }
   #site-header #topbar .menu-toggle {
     z-index: 1; }
   #site-header .menu-ways {
@@ -6963,6 +6986,13 @@ div.pswp__img--placeholder,
     height: var(--ways-icon);
     font-size: 30px;
     line-height: 1; }
+  #site-header .menu-mark {
+    display: block;
+    width: var(--ways-icon);
+    height: var(--ways-icon);
+    background: var(--tg-ink);
+    -webkit-mask: var(--mark) center / 30px 30px no-repeat;
+    mask: var(--mark) center / 30px 30px no-repeat; }
   #site-header .menu-icon {
     display: block;
     width: var(--ways-icon);

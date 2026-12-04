@@ -2,7 +2,12 @@
 /**
  * Menu module — the tabs' icons and the folder before the site's name.
  *
- * Two looks, one switch: tiagsspace_menu_config() 'icons'.
+ * Three looks, one switch: tiagsspace_menu_config() 'icons'.
+ * - 'marks' (on trial, Tiago, 4 Dec 2026, set P4 of library/images/graphics.html): the
+ *   illustrations of library/images/menu-marks/ (cut from his animated picture, white on
+ *   transparent, 96px), each used as a mask over the page's ink, so they follow light and dark
+ *   pages. The folder may be a word set in the site's Lora ('THG', at the size of the picture's
+ *   own TSH) or one of the illustrations. Nothing changes when the menu opens.
  * - 'emoji' (Tiago, 4 Dec 2026, chosen on library/images/graphics.html, "Tiago's line,
  *   option 2"): the emojis of tiagsspace_menu_config() 'emoji', drawn by the visitor's own
  *   emoji font (core's emoji replacer is off, library/helpers.php). The folder is 📁, 📂
@@ -12,7 +17,7 @@
  *   any size (non-scaling, _region-header-nav.scss) and a few ink dots; the folder is the
  *   folder cursor's outline.
  *
- * A new tab's icon is one emoji in config.php, and one drawing here (`menu-icon__l` for a
+ * A new tab's icon is one illustration and one emoji in config.php, and one drawing here (`menu-icon__l` for a
  * line, `menu-icon__i` for an ink dot).
  */
 
@@ -20,10 +25,26 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-/** 'emoji' or 'drawn'. */
+/** 'marks', 'emoji' or 'drawn'. */
 function tiagsspace_menu_icon_style() {
 	$cfg = tiagsspace_menu_config();
-	return ( isset( $cfg['icons'] ) && 'drawn' === $cfg['icons'] ) ? 'drawn' : 'emoji';
+	return ( isset( $cfg['icons'] ) && in_array( $cfg['icons'], array( 'marks', 'drawn' ), true ) ) ? $cfg['icons'] : 'emoji';
+}
+
+/**
+ * One illustration of library/images/menu-marks/ as a mask in the ink ('marks').
+ *
+ * @param string $name  File name without .png.
+ * @param string $class The span's class.
+ * @return string Empty when the file is missing.
+ */
+function tiagsspace_menu_mark( $name, $class ) {
+	$rel = 'library/images/menu-marks/' . sanitize_file_name( $name ) . '.png';
+	if ( ! is_file( get_template_directory() . '/' . $rel ) ) {
+		return '';
+	}
+	$url = add_query_arg( 'ver', tiagsspace_asset_ver( '/' . $rel ), get_template_directory_uri() . '/' . $rel );
+	return '<span class="' . esc_attr( $class ) . '" style="' . esc_attr( '--mark:url("' . esc_url( $url ) . '")' ) . '" aria-hidden="true"></span>';
 }
 
 /**
@@ -55,6 +76,10 @@ function tiagsspace_menu_icon_drawings() {
  * @return string Empty when the tab has none.
  */
 function tiagsspace_menu_icon( $key ) {
+	if ( 'marks' === tiagsspace_menu_icon_style() ) {
+		$marks = tiagsspace_menu_config()['marks'];
+		return ( empty( $marks[ $key ] ) || ! is_string( $marks[ $key ] ) ) ? '' : tiagsspace_menu_mark( $marks[ $key ], 'menu-mark' );
+	}
 	if ( 'emoji' === tiagsspace_menu_icon_style() ) {
 		$emoji = tiagsspace_menu_config()['emoji'];
 		if ( empty( $emoji[ $key ] ) || ! is_string( $emoji[ $key ] ) ) {
@@ -75,6 +100,15 @@ function tiagsspace_menu_icon( $key ) {
  * the class .is-open on the toggle (library/js/menu/menu.js); styles in _region-header-nav.scss.
  */
 function tiagsspace_menu_folder_render() {
+	if ( 'marks' === tiagsspace_menu_icon_style() ) {
+		$folder = tiagsspace_menu_config()['marks']['folder'];
+		if ( is_array( $folder ) && isset( $folder['word'] ) ) {
+			echo '<span class="menu-folder-word" aria-hidden="true"><span>' . esc_html( $folder['word'] ) . '</span></span>';
+		} else {
+			echo tiagsspace_menu_mark( (string) $folder, 'menu-folder-mark' ); // phpcs:ignore WordPress.Security.EscapeOutput -- escaped inside
+		}
+		return;
+	}
 	if ( 'emoji' === tiagsspace_menu_icon_style() ) {
 		$faces = (array) tiagsspace_menu_config()['emoji']['folder'];
 		$shut  = $faces[0];

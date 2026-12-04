@@ -49,10 +49,22 @@ function tiagsspace_menu_config() {
 		// How long the built data may live without being rebuilt (the safety net when a
 		// change is missed by every hook; see cache.php).
 		'ttl'       => 12 * HOUR_IN_SECONDS,
-		// The tabs' icons and the folder before the site's name: 'emoji' (Tiago, 4 Dec 2026:
-		// "Tiago's line, option 2" of library/images/graphics.html) or 'drawn' (the line
-		// drawings of library/menu/icons.php, kept for later).
-		'icons'     => 'emoji',
+		// The tabs' icons and the folder before the site's name: 'marks' (on trial, Tiago,
+		// 4 Dec 2026: set P4 "Faces and voices" of library/images/graphics.html, illustrations
+		// from his animated picture), 'emoji' ("Tiago's line, option 2") or 'drawn' (the line
+		// drawings of library/menu/icons.php).
+		'icons'     => 'marks',
+		// The illustrations: a file name in library/images/menu-marks/ (without .png), drawn
+		// in the page's ink. The folder is a word set in the site's Lora instead ('word').
+		'marks'     => array(
+			'folder' => array( 'word' => 'THG' ),
+			'series' => '12-lambda',
+			'time'   => '16-swirl',
+			'place'  => '24-winding-line',
+			'medium' => '23-face-headphones',
+			'links'  => '14-paperclip',
+			'about'  => '17-face',
+		),
 		// The emojis: each tab's, and the folder's shut and open faces. The tab's word
 		// (tiagsspace_menu_words() 'tabs') is what screen readers say.
 		'emoji'     => array(

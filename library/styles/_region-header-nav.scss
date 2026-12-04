@@ -129,14 +129,16 @@ $header-title-shift: map-get($cursor-sizes, folder) + 12px;
   }
 
   // The menu icon (header.php, tiagsspace_menu_folder_render() in library/menu/icons.php):
-  // 📁, turning to 📂 while the menu is open (Tiago, 4 Dec 2026), or, with 'icons' => 'drawn',
-  // the folder cursor's outline as a line only, whose front's edge drops into it. The folder
+  // THG in Lora, or an illustration ('icons' => 'marks', on trial), 📁 turning to 📂 while the
+  // menu is open ('emoji'), or the folder cursor's outline as a line only, whose front's edge
+  // drops into it ('drawn'). The folder
   // cursor's size, read from _component-cursors-built.scss (bin/cursors-derive.py: SIZES ×
   // SCALE); the drawing in the page's ink (--tg-ink). #topbar does NOT blend: it holds only
   // these icons. Centred in the title's line box ($font-size × 1.2); 8px of padding each side
   // makes a target wider than the icon without moving it. Opening is .is-open
   // (library/js/menu/menu.js).
   #topbar .menu-toggle {
+    text-decoration: none; // no link underline under the THG word
     display: inline-flex;
     align-items: center;
     height: $font-size * 1.2;
@@ -194,6 +196,38 @@ $header-title-shift: map-get($cursor-sizes, folder) + 12px;
   }
   .menu-toggle.is-open .menu-folder-emoji__open {
     opacity: 1;
+  }
+  // The illustrations ('marks', library/menu/icons.php): each file a mask over the page's ink,
+  // drawn at the emojis' size in the middle of its box. The folder may be a word in Lora 600,
+  // as wide and as high in its square as the picture's TSH (.42 of the square, a little above
+  // the middle).
+  @mixin menu-mark($box) {
+    display: block;
+    width: $box;
+    height: $box;
+    background: var(--tg-ink);
+    -webkit-mask: var(--mark) center / #{$menu-emoji-size} #{$menu-emoji-size} no-repeat;
+    mask: var(--mark) center / #{$menu-emoji-size} #{$menu-emoji-size} no-repeat;
+  }
+  .menu-folder-mark {
+    @include menu-mark(map-get($cursor-sizes, folder));
+  }
+  .menu-folder-word {
+    display: grid;
+    place-items: center;
+    width: map-get($cursor-sizes, folder);
+    height: map-get($cursor-sizes, folder);
+    font-size: $menu-emoji-size;
+    color: var(--tg-ink);
+    > span {
+      position: relative;
+      top: -.14em; // of its own size, as on graphics.html
+      font-size: .42em;
+      font-weight: 600;
+      line-height: 1;
+      letter-spacing: .01em;
+      white-space: nowrap;
+    }
   }
 
   // The menu's tabs, an emoji each (or a drawing; library/menu/icons.php, in
@@ -363,6 +397,9 @@ $header-title-shift: map-get($cursor-sizes, folder) + 12px;
     height: var(--ways-icon);
     font-size: $menu-emoji-size;
     line-height: 1;
+  }
+  .menu-mark {
+    @include menu-mark(var(--ways-icon));
   }
   .menu-icon {
     display: block;
