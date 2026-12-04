@@ -4,7 +4,7 @@ $cursor-sizes: (arrow: 30px, folder: 42px, other: 42px);
 $cursor-line: 1.5000px;
 // Click point of each cursor, in px at its own size:
 $cursor-hotspots: (
-  straight: (arrow: 2 2, close: 21 21, external: 21 21, folder: 4 8, grab: 22 23, grabbing: 20 19, hand: 8 4, magnify: 21 21, mix: 21 21, next: 39 21, pause: 21 21, play: 21 21, previous: 3 21, scrub: 21 21, single: 21 21, stack: 21 21)
+  straight: (arrow: 2 2, close: 21 21, external: 21 21, folder: 4 8, grab: 10 10, grabbing: 11 14, hand: 8 4, magnify: 21 21, mix: 21 21, next: 39 21, pause: 21 21, play: 21 21, previous: 3 21, scrub: 21 21, single: 21 21, stack: 21 21)
 );
 // A hash of every built cursor file, appended to each cursor URL (?v=) so a redraw is a new URL.
 $cursor-version: "cc9b44ed39";

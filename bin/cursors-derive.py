@@ -62,8 +62,10 @@ SCALE = ARROW / SIZES['arrow']
 # click at the centre (18 18). Per set.
 HOTSPOTS = {
     'straight': {'arrow': (2, 2), 'hand': (6.6, 3.6), 'folder': (3.5, 6.5), 'previous': (2.2, 18),
-                 'next': (33.8, 18), 'grab': (18.6, 19.5), 'grabbing': (17.1, 16.3)},
+                 'next': (33.8, 18), 'grab': (8.9, 8.8), 'grabbing': (9.3, 12.4)},
 }
+# The hands click with the index finger, not the palm (Tiago, 3 Dec 2026): the open hand at the
+# index fingertip, the closed hand at that finger's knuckle (the drawings turned by -21°).
 
 
 def size_of(name):

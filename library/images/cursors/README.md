@@ -39,7 +39,7 @@ Names: `arrow`; `hand` (links); `folder` (links to an archive); `external` (link
 
 The hotspot is the pixel that clicks. Hotspots are set in drawing units in `HOTSPOTS` in `bin/cursors-derive.py` (the rest click at the centre, 18 18); the script writes them in px at each cursor's size (units × size/36, rounded) as `$cursor-hotspots` into `library/styles/_component-cursors-built.scss`.
 
-- `arrow` and `hand`: the tip. **The hands are turned** (Tiago, chosen with the test page's Hand angle slider): all three (pointing, open, closed) −21°. Each file is the upright drawing in `<g transform="translate(…) rotate(<angle> 17 17)">`, the translate re-centring it in the square. The pointing hand clicks at its fingertip (5 3); the open and closed hands at the middle of the palm (14 15, 13 13).
+- `arrow` and `hand`: the tip. **The hands are turned** (Tiago, chosen with the test page's Hand angle slider): all three (pointing, open, closed) −21°. Each file is the upright drawing in `<g transform="translate(…) rotate(<angle> 17 17)">`, the translate re-centring it in the square. The pointing hand clicks at its fingertip (5 3); the open and closed hands with the index finger too (Tiago, 3 Dec 2026), the open hand at its tip, the closed hand at its knuckle (`HOTSPOTS` 8.9 8.8 and 9.3 12.4, so 10 10 and 11 14 px); before, the middle of the palm.
 - `folder`: its top-left corner.
 - `previous` and `next`: the arrow tips (2 14 and 26 14).
 - Everything else: the centre (14 14).
