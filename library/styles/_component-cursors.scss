@@ -54,9 +54,10 @@ $cursor-fallbacks: (arrow: auto, magnify: zoom-in, close: zoom-out, grab: grab, 
     @include cursor($set, hand, $mode);
   }
 
-  // Links to an archive: the menu (not its collapse toggles), the header
-  // crumbs, the terms in an entry's footer (not Edit / Gallery edit / Download)
-  #collapseMenu a:not([data-toggle]):not([target]),
+  // Links to an archive: the menu's rows, names and pictures (library/js/menu/menu.js),
+  // the header crumbs, the terms in an entry's footer (not Edit / Gallery edit / Download)
+  .menu a.menu-to-archive,
+  .menu tr.is-archive,
   .site-title a,
   .footer-meta a:not(.post-edit-link):not(.gallery-edit-toggle):not([id^="download-all"]) {
     @include cursor($set, folder, $mode);

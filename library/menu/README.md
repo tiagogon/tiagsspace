@@ -17,6 +17,9 @@ One register with five ways in, **Series · Time · Place · Medium · Links**, 
 | `current.php` | `tiagsspace_menu_current()`: the tab that opens first and the row marked, for this page. |
 | `rest.php` | `GET /wp-json/tiagsspace/v1/menu`. |
 | `cli.php` | `wp tiagsspace menu dump \| rebuild \| thumbs \| places-geo`. |
+| `render.php` | The frame, printed by `template-parts/header-menu.php`: a dialog with the menu's line (the site's name, the five tabs) and an empty panel, the REST address, the tab and row of this page, and the words. Also the folder's address (the Index page) and the script's enqueue. |
+| `../js/menu/menu.js` | The script (an ES module): loads the data when the visitor is about to open the menu, draws the tables and strips, the "+" rows, opening and closing, the keys. Motion values are read from the stylesheet. |
+| `../styles/_region-menu.scss` | The looks. Motion values are custom properties on `.menu`. |
 | `test.html`, `test-data/` | The design page and its data (pulled from production on 28 Nov – 3 Dec 2026). Not loaded by the theme. |
 
 The ACF group "Place on the map" (lat / lng on `places` terms) is in `library/acf-fields.php` (5b), with the theme's other groups.
@@ -128,6 +131,15 @@ wp tiagsspace menu places-geo <file> [--dry-run]
 ```
 
 **Before and after any change here, run `dump` and diff the two.** On production, run `thumbs` detached (`nohup … &`, with a log). The first run makes about 530 files.
+
+## Opening and closing
+
+- The folder in the header is a link to the Index page. Without the script it opens that page; the script makes it the menu's button. A modified click (⌘, Ctrl, Shift) still opens the page.
+- **M** opens and closes the menu, **Esc** closes it. M is left alone in a field, with a modifier key, in fullscreen and while a lightbox is open.
+- While it is open, the header line and the lower bar step aside, the page behind cannot scroll and is `inert`, except the folder. Focus goes to the row marked for this page, else the chosen tab, and returns to the folder on closing.
+- The marked row may sit behind a "+" (a Log branch, a month, a kind): its parents open by themselves.
+- The data is fetched when the pointer reaches the folder, it gets focus or a finger touches it, and on M. Until it arrives the panel shows "...". A failed load shows one line and "Try again".
+- The moving pictures play only while the menu is open and they are in view. Following a link, they let go of their downloads, so Firefox can keep the page for Back. Back to a kept page shows the menu closed.
 
 ## Changing things
 

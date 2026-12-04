@@ -59,10 +59,9 @@ function tiagsspace_menu_config() {
  * @return array<int, array{type:string,name:string,url:string}>
  */
 function tiagsspace_menu_links() {
-	$index = get_page_by_path( 'index' );
 	$about = get_page_by_path( 'about' );
 	$rows  = array(
-		array( 'Pages', 'Index', $index ? get_permalink( $index ) : home_url( '/index/' ) ),
+		array( 'Pages', 'Index', tiagsspace_menu_index_url() ),
 		array( 'About', 'About', $about ? get_permalink( $about ) : home_url( '/about/' ) ),
 		array( 'About', 'Email', 'mailto:mail@tiags.space' ),
 		array( 'Platforms', 'Instagram', 'https://www.instagram.com/tiagsssss/' ),

@@ -4,44 +4,6 @@
 
 
 // --------------------------------------------------
-// Collapse menu (fullscreen overlay)
-// --------------------------------------------------
-
-#collapseMenu {
-  position: fixed;
-  z-index: 999;
-  background: inherit;
-  overflow: hidden;
-  list-style: none;
-  .row {
-    padding-top: 60px;
-    height: 102vh;
-    overflow-y: auto;   // was `scroll`: no permanent scrollbar gutters where scrollbars take space
-    overflow-x: hidden;
-    .menu-group {
-      padding-bottom: $grid-gutter-width*2;
-      ul {
-        list-style: none;
-        li:first-child {
-          margin-top: $grid-gutter-width/2;
-        }
-        li {
-          margin-left: none;
-          margin-bottom: $font-size/2;
-          font-size: $font-size;
-          .active {
-            text-decoration: underline;
-          }
-          li {
-            margin-left: $grid-gutter-width;
-          }
-        }
-      }
-    }
-  }
-}
-
-// --------------------------------------------------
 // Display: hide and reveal toggle
 // --------------------------------------------------
 
@@ -70,7 +32,7 @@
   }
 }
 
-// Negative/invert effect: the title block and the Reveal/Hide word are
+// Negative/invert effect: the title block and the lower bar are
 // transparent, position: fixed and `mix-blend-mode: difference` with white text,
 // so they read as the inverse of whatever is behind them — white over dark, black
 // over light. Only those two small boxes blend (the GPU reads back and blends
@@ -102,7 +64,7 @@
   #topbar {
     position: fixed;
     top: $grid-gutter-width;
-    z-index: 1000; // above #collapseMenu (999), as the bar was
+    z-index: 1000; // above the menu (.menu, 999): the folder stays on top to close it
     width: auto;
     max-width: none;
     flex: none;
@@ -114,12 +76,6 @@
   #topbar {
     mix-blend-mode: normal; // the menu icon draws in the page's ink and paper, like the cursor
   }
-  // Bootstrap's `.collapsing { position: relative }` would pull the title block
-  // into flow while the menu toggles it; keep it fixed throughout.
-  .topbar-left.collapsing {
-    position: fixed;
-  }
-
   .topbar-left  {
     @include header-side-offset(left);
     max-width: 66vw; // the old col-32 width, so long hover labels wrap the same way
@@ -138,7 +94,7 @@
   }
   #topbar {
     @include header-side-offset(right);
-    // Same line box as .site-title (line-height 1.2), so "Reveal" shares the
+    // Same line box as .site-title (line-height 1.2), so the folder shares the
     // title's baseline; with the body's 1.5 it sat ~6px lower (visible on phones).
     line-height: 1.2;
   }
@@ -165,8 +121,8 @@
   // library/images/cursors/straight/{light,dark}/folder.svg. So #topbar does NOT
   // blend: it holds only this icon, which reads on photographs as the cursor does.
   // Centred in the title's line box ($font-size × 1.2); 8px of padding each side makes
-  // a 44px-wide target without moving it. Opening (.is-open, library/js/header-helpers.js)
-  // drops the front forward in Bootstrap's collapse time (.35s); the front keeps the
+  // a 44px-wide target without moving it. Opening (.is-open, library/js/menu/menu.js)
+  // drops the front forward in .35s; the front keeps the
   // cursor's true line while squashed.
   #topbar .menu-toggle {
     display: inline-flex;
@@ -221,8 +177,7 @@
 // blends exactly as fixed did. Archives keep the fixed header at every width.
 @include media-breakpoint-down(xs) {
   body.header-entry-title #site-header {
-    .topbar-left,
-    .topbar-left.collapsing {
+    .topbar-left {
       position: absolute;
       max-width: calc(100vw - 72px);
     }
@@ -272,19 +227,6 @@
 
 
 // --------------------------------------------------
-// Menu words: the page's ink, on the pages that turn dark with the system
-// (.white pages keep the plain link colour; dark pages get white below)
-// --------------------------------------------------
-
-.tiagsssss-color, .white-darkmode {
-  #collapseMenu {
-    a, h1, .site-title {
-      color: var(--tg-ink);
-    }
-  }
-}
-
-// --------------------------------------------------
 // Dark background color overrides
 // --------------------------------------------------
 
@@ -298,7 +240,6 @@
 // Link hover for header and menu elements: underline only, no colour change
 body #site-header #topbar a:hover,
 body #site-header .topbar-left a:hover,
-body #lower-header a:hover,
-body #collapseMenu a:hover {
+body #lower-header a:hover {
   text-decoration: underline;
 }

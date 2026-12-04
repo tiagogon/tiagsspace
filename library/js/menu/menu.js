@@ -1,0 +1,547 @@
+/**
+ * The menu: one register, five ways in (Series · Time · Place · Medium · Links).
+ * Read library/menu/README.md first. Designed on library/menu/test.html.
+ *
+ * The server decides every row (library/menu/rows.php); this script only draws them.
+ * The frame is printed by library/menu/render.php: #site-menu (data-src: the REST
+ * route, data-tab / data-key: the tab that opens first and the row marked,
+ * data-words: every word). The folder in the header is a link to the Index page,
+ * turned here into the menu's button.
+ *
+ * Motion values live in the stylesheet (_region-menu.scss, custom properties on
+ * .menu) and are read once here, so they are set in one place.
+ */
+
+const DATA_VERSION = 1;   // library/menu/data.php, TIAGSSPACE_MENU_DATA_VERSION
+const GAP = 4;            // px between the pictures of a strip (.menu-strip's gap)
+
+const esc = (t) => String(t == null ? '' : t).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const fmt = (s, ...a) => String(s || '').replace(/%(?:(\d)\$)?s/g, (m, n) => esc(a[n ? n - 1 : 0]));
+const range = (a, b) => (a == null || a === '' ? '' : (a === b || !b ? String(a) : a + '–' + b));
+
+export function createMenu(root, toggle) {
+	const html = document.documentElement;
+	const words = JSON.parse(root.dataset.words || '{}');
+	const H = words.heads || {};
+	const panel = root.querySelector('.menu__panel');
+	const head = root.querySelector('.menu__head');
+	const line = root.querySelector('.menu__line');
+	const tablist = root.querySelector('[role="tablist"]');
+	const tabs = Array.from(tablist.querySelectorAll('[role="tab"]'));
+	const START = { tab: root.dataset.tab || 'series', key: root.dataset.key || '' };
+	const state = { open: false, tab: START.tab, sort: null, data: null, loading: null, focusMarked: false };
+
+	/* ---------- Motion: the stylesheet's values ---------- */
+	const css = getComputedStyle(root);
+	const time = (name, fallback) => {
+		const v = css.getPropertyValue(name).trim();
+		const n = parseFloat(v);
+		return isNaN(n) ? fallback : (/ms$/.test(v) ? n : n * 1000);
+	};
+	const M = {
+		open: time('--menu-open', 600),
+		close: time('--menu-close', 350),
+		stagger: time('--menu-stagger', 50),
+		rise: parseFloat(css.getPropertyValue('--menu-rise')) || 0,
+		ease: css.getPropertyValue('--menu-ease').trim() || 'ease-out'
+	};
+	const still = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+	/* ---------- Data ---------- */
+	function load() {
+		if (state.data) { return Promise.resolve(state.data); }
+		if (!state.loading) {
+			state.loading = fetch(root.dataset.src, { headers: { Accept: 'application/json' } })
+				.then((r) => { if (!r.ok) { throw new Error('HTTP ' + r.status); } return r.json(); })
+				.then((d) => {
+					if (!d || d.version !== DATA_VERSION || !d.tabs) { throw new Error('menu data version'); }
+					state.data = d;
+					return d;
+				})
+				.catch((e) => { state.loading = null; throw e; });
+		}
+		return state.loading;
+	}
+
+	/* ---------- Strips: the latest sets' pictures, whole, at one height ---------- */
+	// Every picture leads to the row's page, never to a single set (Tiago, 3 Dec 2026).
+	// fitStrips() keeps those that fit and ends the strip with "+N".
+	function strip(r) {
+		const sets = state.data.sets || {};
+		const items = (r.sets || []).map((id) => sets[id]).filter((s) => s && s.image);
+		const total = r.pictures || items.length;
+		return '<div class="menu-strip" data-total="' + total + '" aria-hidden="true">' + items.map((s, k) => {
+			const w = s.image.w || 480, h = s.image.h || 360;
+			return '<a href="' + esc(r.url) + '" class="menu-strip__i menu-to-archive" tabindex="-1" style="--ar:' + w + '/' + h + '">'
+				+ '<img src="' + esc(s.image.src) + '" alt="" width="' + w + '" height="' + h + '" style="--k:' + k + '" loading="lazy" decoding="async">'
+				+ (s.teaser ? '<video class="menu-strip__vid" muted loop playsinline disablepictureinpicture preload="none" data-src="' + esc(s.teaser.src) + '"></video>' : '')
+				+ '</a>';
+		}).join('') + '<a href="' + esc(r.url) + '" class="menu-strip__more menu-to-archive" tabindex="-1" hidden></a></div>';
+	}
+
+	function fitStrips(force) {
+		panel.querySelectorAll('.menu-strip').forEach((st) => {
+			const W = st.clientWidth, Ht = st.clientHeight;
+			if (!W || !Ht) { return; }   // in a hidden row: fitted when it opens
+			const key = W + 'x' + Ht;
+			if (!force && st.dataset.fit === key) { return; }
+			st.dataset.fit = key;
+			const items = st.querySelectorAll('.menu-strip__i');
+			const total = +st.dataset.total || items.length;
+			const more = st.querySelector('.menu-strip__more');
+			more.textContent = '+' + total;   // the widest it can be: its room is kept
+			more.hidden = false;
+			const reserve = more.offsetWidth + GAP;
+			let x = 0, n = 0;
+			for (; n < items.length; n++) {
+				const [w, h] = items[n].style.getPropertyValue('--ar').split('/').map(Number);
+				const next = x + (n ? GAP : 0) + Ht * w / h;
+				if (next + (total - n - 1 > 0 ? reserve : 0) > W) { break; }
+				x = next;
+			}
+			items.forEach((a, k) => { a.hidden = k >= n; });
+			const left = total - n;
+			more.textContent = '+' + left;
+			more.hidden = left <= 0;
+		});
+	}
+	let fitRaf = 0;
+	new ResizeObserver(() => { cancelAnimationFrame(fitRaf); fitRaf = requestAnimationFrame(() => fitStrips(false)); }).observe(panel);
+	if (document.fonts) { document.fonts.ready.then(() => fitStrips(true)); }
+
+	// The pictures fade in once loaded (a capture listener: load does not bubble)
+	['load', 'error'].forEach((t) => root.addEventListener(t, (e) => {
+		if (e.target.tagName === 'IMG') { e.target.classList.add('is-loaded'); }
+	}, true));
+
+	/* ---------- Moving pictures: only while the menu is open and they are in view ---------- */
+	const vidIO = new IntersectionObserver((entries) => entries.forEach((e) => {
+		const v = e.target;
+		if (e.isIntersecting && state.open && !still()) {
+			if (!v.getAttribute('src')) { v.src = v.dataset.src; }
+			const p = v.play();
+			if (p) { p.catch(() => {}); }
+		} else if (!v.paused) {
+			v.pause();
+		}
+	}), { root, rootMargin: '200px 0px' });
+	root.addEventListener('playing', (e) => { if (e.target.classList && e.target.classList.contains('menu-strip__vid')) { e.target.classList.add('is-playing'); } }, true);
+	const videos = () => panel.querySelectorAll('video.menu-strip__vid');
+	function watchVideos() { videos().forEach((v) => { vidIO.unobserve(v); vidIO.observe(v); }); }
+	function stopVideos() { videos().forEach((v) => { vidIO.unobserve(v); v.pause(); }); }
+	// Firefox keeps a page in its back/forward cache only if no download is still open:
+	// leaving by a link, the moving pictures let go of theirs (as the archive teasers,
+	// footer.php). They come back if the page is not left after all.
+	let parkTimer = 0;
+	function park() {
+		videos().forEach((v) => {
+			vidIO.unobserve(v);
+			v.pause();
+			v.classList.remove('is-playing');
+			if (v.getAttribute('src')) { v.removeAttribute('src'); v.load(); }
+		});
+		clearTimeout(parkTimer);
+		parkTimer = setTimeout(() => { if (state.open) { watchVideos(); } }, 1500);
+	}
+	root.addEventListener('pointerdown', (e) => {
+		if (e.button === 0 && !e.metaKey && !e.ctrlKey && !e.shiftKey && e.target.closest('a[href]:not([target])')) { park(); }
+	});
+	root.addEventListener('keydown', (e) => {
+		if (e.key === 'Enter' && e.target.closest('a[href]:not([target])')) { park(); }
+	});
+
+	/* ---------- The tables ---------- */
+	const kidsOf = (rows) => new Set(rows.filter((r) => r.parent).map((r) => r.parent));
+	function depths(rows) {
+		const d = {};
+		rows.forEach((r) => { d[r.key] = r.parent ? (d[r.parent] || 0) + 1 : 0; });
+		return d;
+	}
+	const cell = (cls, inner) => '<td class="menu-table__' + cls + '">' + inner + '</td>';
+	const isMarked = (tab, r) => tab === START.tab && String(r.key) === START.key;
+	function rowStart(r, depth, cls) {
+		return '<tr class="menu-row menu-in' + (cls || '') + '" data-key="' + esc(r.key) + '"'
+			+ (r.parent ? ' data-parent="' + esc(r.parent) + '" hidden' : '')
+			+ (depth ? ' style="--menu-depth:' + depth + '"' : '') + '>';
+	}
+	function nameCell(tab, r, before) {
+		return '<td class="menu-table__name">' + (before || '')
+			+ '<a href="' + esc(r.url) + '" class="menu-to-archive"' + (isMarked(tab, r) ? ' aria-current="page"' : '') + '>' + esc(r.name) + '</a></td>';
+	}
+	const twist = (r, label) => '<button type="button" class="menu-tw" aria-expanded="false" data-open="' + esc(r.key) + '" aria-label="' + label + '"><span aria-hidden="true">+</span></button>';
+	function table(mod, cols, heads, body) {
+		return '<table class="menu-table menu-table--' + mod + '">'
+			+ '<colgroup>' + cols.map((w) => '<col' + (w ? ' style="width:' + w + '"' : '') + '>').join('') + '</colgroup>'
+			+ '<thead><tr class="menu-in">' + heads.map((h) => '<th scope="col"' + (h[1] ? ' class="menu-table__' + h[1] + '"' : '') + (h[2] || '') + '>' + h[0] + '</th>').join('') + '</tr></thead>'
+			+ '<tbody>' + body + '</tbody></table>';
+	}
+
+	// Series: the open series, the Log and its branches (behind its "+"), the closed series
+	function tableSeries(rows) {
+		const kids = kidsOf(rows), d = depths(rows);
+		const body = rows.map((r) => rowStart(r, d[r.key], ' is-archive')
+			+ nameCell('series', r, kids.has(r.key) ? twist(r, fmt(words.open, r.name)) : '')
+			+ cell('yr', r.from || '') + cell('yr', r.to || '') + cell('rgp', range(r.from, r.to))
+			+ cell('im', strip(r)) + '</tr>').join('');
+		return table('series', ['9em', '3.6em', '3.6em', ''], [[esc(H.series)], [esc(H.from), 'yr'], [esc(H.to), 'yr'], [esc(H.images)]], body);
+	}
+
+	// Time: two rows per year (Dated, Posted), the year written once; Posted's "+" shows its months
+	function tableTime(rows) {
+		const kids = kidsOf(rows);
+		const body = rows.map((r) => {
+			const month = r.kind === 'month';
+			const before = kids.has(r.key)
+				? twist(r, fmt(words.openMonths, String(r.key).replace(/^p/, '')))
+				: (month ? '' : '<span class="menu-tw" aria-hidden="true"></span>');
+			return rowStart(r, 0, ' is-archive' + (r.year ? ' menu-row--year' : '') + (month ? ' menu-row--month' : ''))
+				+ cell('year', r.year || '') + nameCell('time', r, before)
+				+ cell('n', r.count) + cell('rgp', r.count) + cell('im', strip(r)) + '</tr>';
+		}).join('');
+		return table('time', ['3.6em', '8.6em', '4.2em', ''], [[esc(H.year)], [esc(H.kind)], [esc(H.sets), 'n'], [esc(H.images)]], body);
+	}
+
+	// Place: most sets first; the column heads re-sort
+	const SORTS = { name: (r) => r.name, from: (r) => r.from || 0, to: (r) => r.to || 0, n: (r) => r.count };
+	function tablePlace(rows) {
+		const sort = state.sort || { k: 'n', dir: -1 };
+		const val = SORTS[sort.k] || SORTS.n;
+		const sorted = rows.slice().sort((x, y) => {
+			const a = val(x), b = val(y);
+			return (typeof a === 'string' ? a.localeCompare(b) : a - b) * sort.dir || String(x.name).localeCompare(y.name);
+		});
+		const th = (label, k, cls) => [
+			'<button type="button" data-sort="' + k + '">' + esc(label) + '</button>', cls,
+			' aria-sort="' + (sort.k === k ? (sort.dir > 0 ? 'ascending' : 'descending') : 'none') + '"'
+		];
+		const body = sorted.map((r) => rowStart(r, 0, ' is-archive') + nameCell('place', r)
+			+ cell('yr', r.from || '') + cell('yr', r.to || '') + cell('n', r.count) + cell('rgp', range(r.from, r.to))
+			+ cell('im', strip(r)) + '</tr>').join('');
+		return '<div class="menu-place">'
+			+ table('place', ['12em', '3.6em', '3.6em', '3.6em', ''], [th(H.place, 'name'), th(H.from, 'from', 'yr'), th(H.to, 'to', 'yr'), th(H.sets, 'n', 'n'), [esc(H.images)]], body)
+			+ '</div>';
+	}
+
+	// Medium: the tree, most sets first at each level; a kind behind its parent's "+"
+	function tableMedium(rows) {
+		const kids = kidsOf(rows), d = depths(rows);
+		const body = rows.map((r) => rowStart(r, d[r.key], ' is-archive')
+			+ nameCell('medium', r, kids.has(r.key) ? twist(r, fmt(words.openKinds, r.name)) : '')
+			+ cell('yr', r.from || '') + cell('yr', r.to || '') + cell('n', r.count) + cell('rgp', range(r.from, r.to))
+			+ cell('im', strip(r)) + '</tr>').join('');
+		return table('medium', ['11em', '3.6em', '3.6em', '3.6em', ''], [[esc(H.medium)], [esc(H.from), 'yr'], [esc(H.to), 'yr'], [esc(H.sets), 'n'], [esc(H.images)]], body);
+	}
+
+	// Links: type (once per group), name and the whole address
+	function tableLinks(rows) {
+		const body = rows.map((r, k) => {
+			const out = r.external ? ' target="_blank" rel="noopener"' : '';
+			const first = !k || rows[k - 1].type !== r.type;
+			return '<tr class="menu-row menu-in" data-key="link-' + k + '">' + cell('type', first ? esc(r.type) : '')
+				+ '<td class="menu-table__name"><a href="' + esc(r.url) + '"' + out + '>' + esc(r.name) + '</a></td>'
+				+ '<td class="menu-table__url"><a href="' + esc(r.url) + '"' + out + ' tabindex="-1">' + esc(r.url).replace(/\/(?!\/)|\./g, '$&<wbr>') + '</a></td>'
+				+ cell('rgp', esc(r.type)) + '</tr>';
+		}).join('');
+		return table('links', ['7em', '9em', ''], [[esc(H.type)], [esc(H.name)], [esc(H.address)]], body);
+	}
+
+	const TABLES = { series: tableSeries, time: tableTime, place: tablePlace, medium: tableMedium, links: tableLinks };
+
+	/* ---------- A "+" opens and closes gently ---------- */
+	// The rows below glide to their new place while the new rows fade in one after another;
+	// closing, the rows fade out first, then the rows below glide up. Instant under reduced motion.
+	const FOLDING = new WeakMap();   // a parent row whose rows are fading out: { timer, rows }
+	function rowsAfter(tr) {
+		const out = [];
+		for (let r = tr.nextElementSibling; r && out.length <= 60; r = r.nextElementSibling) {   // far enough below the window
+			if (!r.hidden) { out.push(r); }
+		}
+		return out;
+	}
+	function glide(rows, tops) {
+		rows.forEach((r, k) => {
+			const dy = tops[k] - r.getBoundingClientRect().top;
+			if (dy) { r.animate([{ transform: 'translateY(' + dy + 'px)' }, { transform: 'none' }], { duration: M.open * 0.8, easing: M.ease }); }
+		});
+	}
+	const stopAnims = (rows) => rows.forEach((r) => r.getAnimations().forEach((a) => a.cancel()));
+	function unfold(parent, kids) {
+		const was = FOLDING.get(parent);   // opened again while closing: the closing stops where it is
+		if (was) { clearTimeout(was.timer); FOLDING.delete(parent); stopAnims(was.rows); was.rows.forEach((r) => { if (!kids.includes(r)) { r.hidden = true; } }); }
+		if (still()) { kids.forEach((r) => { r.hidden = false; }); fitStrips(false); return; }
+		const below = rowsAfter(parent).filter((r) => !kids.includes(r));
+		stopAnims(below.concat(kids));
+		const tops = below.map((r) => r.getBoundingClientRect().top);
+		kids.forEach((r) => { r.hidden = false; });
+		fitStrips(false);
+		glide(below, tops);
+		kids.forEach((r, k) => r.animate(
+			[{ opacity: 0, transform: 'translateY(' + M.rise + 'px)' }, { opacity: 1, transform: 'none' }],
+			{ duration: M.open, easing: M.ease, delay: Math.min(k, 12) * M.stagger, fill: 'backwards' }));
+	}
+	function fold(parent, rows) {
+		if (still() || !rows.length) { rows.forEach((r) => { r.hidden = true; }); return; }
+		stopAnims(rows);
+		rows.forEach((r) => r.animate([{ opacity: 1 }, { opacity: 0 }], { duration: M.close, easing: M.ease, fill: 'forwards' }));
+		FOLDING.set(parent, { rows, timer: setTimeout(() => {
+			FOLDING.delete(parent);
+			const below = rowsAfter(parent).filter((x) => !rows.includes(x));
+			const tops = below.map((x) => x.getBoundingClientRect().top);
+			stopAnims(rows);
+			rows.forEach((x) => { x.hidden = true; });
+			glide(below, tops);
+		}, M.close) });
+	}
+	function setTwist(btn, open) {
+		btn.setAttribute('aria-expanded', open ? 'true' : 'false');
+		btn.querySelector('span').textContent = open ? '−' : '+';
+	}
+	const childRows = (key) => Array.from(panel.querySelectorAll('tr[data-parent="' + CSS.escape(key) + '"]'));
+	// The marked row may sit behind a "+" (a Log branch, a month, a kind): its parents open at once
+	function openToMarked() {
+		if (state.tab !== START.tab || !START.key) { return; }
+		const chain = [];
+		let tr = panel.querySelector('tr[data-key="' + CSS.escape(START.key) + '"]');
+		while (tr && tr.dataset.parent) {
+			chain.unshift(tr.dataset.parent);
+			tr = panel.querySelector('tr[data-key="' + CSS.escape(tr.dataset.parent) + '"]');
+		}
+		chain.forEach((key) => {
+			childRows(key).forEach((r) => { r.hidden = false; });
+			const btn = panel.querySelector('[data-open="' + CSS.escape(key) + '"]');
+			if (btn) { setTwist(btn, true); }
+		});
+	}
+
+	/* ---------- Held at the top while the menu scrolls: the menu's line, the column heads ---------- */
+	function holdSet() {
+		// rounded down, so what is held below overlaps by a fraction of a pixel and no sliver shows
+		root.style.setProperty('--menu-band', Math.floor(head.getBoundingClientRect().height) + 'px');
+	}
+	new ResizeObserver(holdSet).observe(head);
+	// The height held at the top right now (line, column heads), for bringing a row into view
+	function heldHeight() {
+		const th = panel.querySelector('thead');
+		if (th && th.offsetParent) { return Math.max(0, th.getBoundingClientRect().bottom - root.getBoundingClientRect().top); }
+		return head.offsetHeight;
+	}
+
+	/* ---------- Showing a tab ---------- */
+	function status(kind) {
+		stopVideos();
+		panel.classList.add('is-ready');
+		panel.classList.remove('is-leaving');
+		panel.innerHTML = kind === 'loading'
+			? '<p class="menu__status" role="status">' + esc(words.loading) + '</p>'
+			: '<p class="menu__status" role="alert">' + esc(words.failed) + ' <button type="button" class="menu__retry">' + esc(words.retry) + '</button></p>';
+	}
+	// Where the line is wider than the window it scrolls sideways: bring the chosen tab into it
+	function revealTab(tab) {
+		const sel = tabs.find((b) => b.dataset.tab === tab);
+		if (!sel || line.scrollWidth <= line.clientWidth) { return; }
+		const l = sel.getBoundingClientRect().left - line.getBoundingClientRect().left + line.scrollLeft, r = l + sel.offsetWidth;
+		if (l < line.scrollLeft || r > line.scrollLeft + line.clientWidth) { line.scrollLeft = r - line.clientWidth; }
+	}
+	let leaveTimer = 0;
+	function show(tab, animate) {
+		state.tab = tab;
+		tabs.forEach((b) => { const on = b.dataset.tab === tab; b.setAttribute('aria-selected', on ? 'true' : 'false'); b.tabIndex = on ? 0 : -1; });
+		panel.setAttribute('aria-labelledby', 'menu-tab-' + tab);
+		revealTab(tab);
+		clearTimeout(leaveTimer);
+		if (!state.data) {
+			status('loading');
+			load().then(() => { if (state.open) { show(state.tab, false); } }, () => { if (state.open) { status('failed'); } });
+			return;
+		}
+		const fill = () => {
+			panel.classList.remove('is-ready');
+			stopVideos();
+			panel.innerHTML = TABLES[tab](state.data.tabs[tab] || []);
+			openToMarked();
+			panel.querySelectorAll('.menu-in').forEach((el, k) => el.style.setProperty('--i', 2 + Math.min(k, 12)));
+			void panel.offsetWidth;
+			panel.classList.add('is-ready');
+			panel.classList.remove('is-leaving');
+			fitStrips(true);
+			watchVideos();
+			if (state.focusMarked) { state.focusMarked = false; focusStart(); }
+		};
+		if (animate && !still()) { panel.classList.add('is-leaving'); leaveTimer = setTimeout(fill, 200); }
+		else { fill(); }
+	}
+
+	// Focus on opening: the marked row (brought to the middle of what is not held), else the chosen tab
+	function focusStart() {
+		const marked = Array.from(panel.querySelectorAll('[aria-current="page"]')).find((el) => el.offsetParent !== null);
+		const tr = marked && marked.closest('tr');
+		if (tr) {
+			const top = heldHeight();
+			root.scrollTop = Math.max(0, root.scrollTop + tr.getBoundingClientRect().top - root.getBoundingClientRect().top - (top + root.clientHeight) / 2);
+		}
+		const target = marked || tabs.find((b) => b.getAttribute('aria-selected') === 'true');
+		if (target) { target.focus({ preventScroll: true }); }
+	}
+
+	/* ---------- Pointing, clicking, keys inside ---------- */
+	// A row pointed at gets its two lines, and the other rows' pictures step back
+	panel.addEventListener('pointerover', (e) => {
+		const tr = e.target.closest('tbody tr');
+		const tb = tr && tr.parentElement;
+		if (!tb) { return; }
+		tb.classList.add('has-focus');
+		tb.querySelectorAll('tr.is-on').forEach((r) => { if (r !== tr) { r.classList.remove('is-on'); } });
+		tr.classList.add('is-on');
+	});
+	panel.addEventListener('pointerleave', () => {
+		panel.querySelectorAll('.has-focus').forEach((tb) => tb.classList.remove('has-focus'));
+		panel.querySelectorAll('tr.is-on').forEach((r) => r.classList.remove('is-on'));
+	});
+	panel.addEventListener('click', (e) => {
+		if (e.target.closest('.menu__retry')) { show(state.tab, false); return; }
+		const s = e.target.closest('[data-sort]');
+		if (s) {
+			const k = s.dataset.sort;
+			const cur = state.sort || { k: 'n', dir: -1 };
+			state.sort = { k, dir: cur.k === k ? -cur.dir : (k === 'name' ? 1 : -1) };
+			show('place', false);
+			const again = panel.querySelector('[data-sort="' + k + '"]');
+			if (again) { again.focus(); }
+			return;
+		}
+		const tw = e.target.closest('[data-open]');
+		if (tw) {
+			const open = tw.getAttribute('aria-expanded') !== 'true';
+			setTwist(tw, open);
+			const parent = tw.closest('tr');
+			if (open) {
+				unfold(parent, childRows(tw.dataset.open));
+			} else {
+				const shut = [];
+				(function hideAll(key) {
+					childRows(key).forEach((r) => {
+						if (!r.hidden) { shut.push(r); }
+						const b = r.querySelector('[data-open]');
+						if (b) { setTwist(b, false); }
+						hideAll(r.dataset.key);
+					});
+				})(tw.dataset.open);
+				fold(parent, shut);
+			}
+			return;
+		}
+		// A click anywhere on a row is a click on its name: its archive (Tiago, 3 Dec 2026)
+		const row = e.target.closest('tbody tr.is-archive');
+		if (row && !e.target.closest('a, button')) {
+			const a = row.querySelector('.menu-table__name a');
+			if (a) { a.click(); }
+		}
+	});
+
+	tablist.addEventListener('click', (e) => {
+		const b = e.target.closest('[role="tab"]');
+		if (b && b.dataset.tab !== state.tab) { state.sort = null; show(b.dataset.tab, true); }
+	});
+	tablist.addEventListener('keydown', (e) => {
+		const i = tabs.findIndex((b) => b.dataset.tab === state.tab);
+		const to = { ArrowRight: i + 1, ArrowLeft: i - 1, Home: 0, End: tabs.length - 1 }[e.key];
+		if (to === undefined) { return; }
+		e.preventDefault();
+		const next = tabs[(to + tabs.length) % tabs.length];
+		next.focus();
+		state.sort = null;
+		show(next.dataset.tab, true);
+	});
+
+	/* ---------- Opening and closing ---------- */
+	// Everything outside the menu is inert while it is open, except the folder that closes it
+	let inerted = [];
+	function setInert(on) {
+		inerted.forEach((el) => { el.inert = false; });
+		inerted = [];
+		if (!on) { return; }
+		const header = toggle.closest('#site-header');
+		Array.from(document.body.children).forEach((el) => {
+			if (el === root || el.inert || /^(SCRIPT|STYLE|TEMPLATE|LINK)$/.test(el.tagName)) { return; }
+			if (el === header) {
+				header.querySelectorAll('.topbar-left').forEach((t) => { if (!t.inert) { t.inert = true; inerted.push(t); } });
+				return;
+			}
+			el.inert = true;
+			inerted.push(el);
+		});
+	}
+	function setOpen(open, quiet) {
+		if (open === state.open) { return; }
+		state.open = open;
+		const sbw = window.innerWidth - html.clientWidth;   // the scrollbar the page loses while locked
+		if (open && sbw > 0) { html.style.setProperty('--menu-sbw', sbw + 'px'); } else { html.style.removeProperty('--menu-sbw'); }
+		html.classList.toggle('menu-open', open);
+		root.classList.toggle('is-open', open);
+		toggle.classList.toggle('is-open', open);
+		toggle.setAttribute('aria-expanded', open ? 'true' : 'false');
+		setInert(open);
+		root.inert = !open;
+		if (open) {
+			root.scrollTop = 0;
+			state.sort = null;
+			state.focusMarked = !state.data;   // still loading: focus once the rows are in
+			show(START.tab, false);
+			if (state.data) { focusStart(); }
+			else { const sel = tabs.find((b) => b.dataset.tab === START.tab); if (sel) { sel.focus({ preventScroll: true }); } }
+		} else {
+			state.focusMarked = false;
+			videos().forEach((v) => v.pause());
+			if (!quiet) { toggle.focus({ preventScroll: true }); }
+		}
+	}
+
+	// The folder: a link to the Index page, now the menu's button (a modified click still opens the page)
+	toggle.setAttribute('role', 'button');
+	toggle.setAttribute('aria-controls', root.id);
+	toggle.setAttribute('aria-expanded', 'false');
+	toggle.addEventListener('click', (e) => {
+		if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button) { return; }
+		e.preventDefault();
+		setOpen(!state.open);
+	});
+	toggle.addEventListener('keydown', (e) => {   // a button opens on Space too
+		if (e.key === ' ') { e.preventDefault(); setOpen(!state.open); }
+	});
+	// The data is asked for when the visitor is about to open the menu
+	const warm = () => { load().catch(() => {}); };
+	toggle.addEventListener('pointerenter', warm);
+	toggle.addEventListener('focus', warm);
+	toggle.addEventListener('touchstart', warm, { passive: true });
+
+	// M opens and closes the menu, Esc closes it. M is left alone in a field, with a modifier,
+	// in fullscreen and while a lightbox is open (PhotoSwipe, Hyper's Intense viewer).
+	const typing = (el) => el && (el.isContentEditable || /^(INPUT|SELECT|TEXTAREA)$/.test(el.tagName));
+	const lightboxOpen = () => !!document.querySelector('.pswp--open, body > figure[style*="z-index: 999999"]');
+	document.addEventListener('keydown', (e) => {
+		if (e.defaultPrevented) { return; }
+		if (e.key === 'Escape' && state.open) { e.preventDefault(); setOpen(false); return; }
+		if ((e.key === 'm' || e.key === 'M') && !e.metaKey && !e.ctrlKey && !e.altKey && !typing(e.target)
+			&& !document.fullscreenElement && !lightboxOpen()) {
+			e.preventDefault();
+			if (!state.open) { warm(); }
+			setOpen(!state.open);
+		}
+	});
+
+	// Back to a page kept in the back/forward cache: the menu shows closed, without its fade
+	window.addEventListener('pageshow', (e) => {
+		if (!e.persisted || !state.open) { return; }
+		root.classList.add('is-instant');
+		setOpen(false, true);
+		requestAnimationFrame(() => requestAnimationFrame(() => root.classList.remove('is-instant')));
+	});
+
+	return { open: () => setOpen(true), close: () => setOpen(false), isOpen: () => state.open };
+}
+
+const root = document.getElementById('site-menu');
+const toggle = document.querySelector('#site-header .menu-toggle');
+if (root && toggle) {
+	window.tiagsspaceMenu = createMenu(root, toggle);
+}

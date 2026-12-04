@@ -13,6 +13,7 @@
  *   thumbs.php   the strips' small pictures (own files, own meta)
  *   current.php  the tab that opens first and the row marked, per page
  *   rest.php     GET /wp-json/tiagsspace/v1/menu
+ *   render.php   the frame (header-menu.php), the folder's address, the script
  *   cli.php      wp tiagsspace menu dump | rebuild | thumbs | places-geo
  *
  * Read README.md before changing it.
@@ -29,6 +30,7 @@ require_once __DIR__ . '/data.php';
 require_once __DIR__ . '/cache.php';
 require_once __DIR__ . '/current.php';
 require_once __DIR__ . '/rest.php';
+require_once __DIR__ . '/render.php';
 require_once __DIR__ . '/cli.php';
 
 /**

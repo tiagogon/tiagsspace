@@ -9,7 +9,7 @@ if (is_home() || is_paged() || is_archive()) : ?>
 
 <div id="lower-header" class="left-side side-padding d-none d-sm-inline" role="banner">
 	<div class="row">
-		<div class="left-side col-32 multi-collapse show">
+		<div class="left-side col-32">
 			<p class="site-title"><span id="over-text-year-published"></span></p>
 		</div>
 	</div>

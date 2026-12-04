@@ -1,0 +1,453 @@
+// --------------------------------------------------
+// The menu: one register, five ways in (Series · Time · Place · Medium · Links)
+// --------------------------------------------------
+// Frame: library/menu/render.php. Rows: library/js/menu/menu.js. Read library/menu/README.md.
+// Designed on library/menu/test.html (Tiago, 28 Nov – 3 Dec 2026): looks are tried there first.
+//
+// Type: the table's content at $font-size (30), its column heads at $font-size-content (22).
+// Colour: the page's ink and paper only (--tg-ink, --tg-paper-*, _foundations-themes.scss),
+// so light, dark and the pages that turn dark with the system follow by themselves.
+// Text is always the ink, never grey. One ink line only, under the column heads; the row
+// pointed at gets a line above and below it.
+
+// Motion, read once by menu.js (it animates the "+" rows with the same values).
+.menu {
+  --menu-open: .6s;
+  --menu-close: .35s;
+  --menu-stagger: 50ms;
+  --menu-rise: 4px;
+  --menu-ease: ease-out;
+  --menu-gutter: #{$grid-gutter-width-mobile};
+  --menu-strip-h: 56px;
+  @media (min-width: map-get($grid-breakpoints, lg)) {
+    --menu-gutter: #{$grid-gutter-width};
+  }
+  @media (prefers-reduced-motion: reduce) {
+    --menu-stagger: 0ms;
+    --menu-rise: 0px;
+  }
+  @include media-breakpoint-down(xs) {
+    --menu-strip-h: 48px;
+  }
+}
+
+// The page's paper, fixed to the window: the sheet's own background, and behind
+// everything held at the top, so what is held reads as no box.
+@mixin menu-paper {
+  background: linear-gradient(to top, var(--tg-paper-bottom), var(--tg-paper-top)) fixed;
+}
+@mixin menu-underline {
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: .14em;
+}
+// The row lines: drawn as two 1px backgrounds, so they can grow in
+@mixin menu-lines($top, $bottom) {
+  background-size: $top 1px, $bottom 1px;
+}
+
+// ---------- Open and closed ----------
+
+// The page behind holds still (menu.js puts the lost scrollbar's width back), and the
+// header line steps aside: the menu's own line takes its place (Tiago, 29 Nov 2026).
+html.menu-open {
+  overflow: hidden;
+  padding-right: var(--menu-sbw, 0px);
+  #site-header #topbar {
+    margin-right: var(--menu-sbw, 0px);
+  }
+}
+#site-header .topbar-left,
+#lower-header {
+  transition: opacity .3s ease-out, visibility 0s;
+}
+html.menu-open #site-header .topbar-left,
+html.menu-open #lower-header {
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity .3s ease-out, visibility 0s linear .3s;
+}
+
+// The sheet: under the folder (#topbar, z-index 1000), over everything else.
+.menu {
+  position: fixed;
+  inset: 0;
+  z-index: 999;
+  overflow-x: hidden;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  color: var(--tg-ink);
+  @include menu-paper;
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity var(--menu-close) var(--menu-ease), visibility 0s linear var(--menu-close);
+  &.is-open {
+    opacity: 1;
+    visibility: visible;
+    transition: opacity var(--menu-open) var(--menu-ease), visibility 0s;
+  }
+  &.is-instant,
+  &.is-instant * {
+    transition: none !important;
+  }
+}
+
+// Each line comes in a little after the one before it (--i, set by menu.js)
+.menu-in {
+  opacity: 0;
+  transform: translateY(var(--menu-rise));
+  transition: opacity var(--menu-close) var(--menu-ease), transform var(--menu-close) var(--menu-ease);
+}
+.menu.is-open .menu-in {
+  opacity: 1;
+  transform: none;
+  transition:
+    opacity var(--menu-open) var(--menu-ease) calc(var(--i, 0) * var(--menu-stagger)),
+    transform var(--menu-open) var(--menu-ease) calc(var(--i, 0) * var(--menu-stagger));
+}
+// Rows written in after a tab change wait for the panel, then come in the same way
+.menu.is-open .menu__panel:not(.is-ready) .menu-in {
+  opacity: 0;
+  transform: translateY(var(--menu-rise));
+  transition: none;
+}
+
+// ---------- Words, links, buttons ----------
+
+.menu {
+  a {
+    color: var(--tg-ink);
+    text-decoration: none;
+    &:hover,
+    &:focus-visible {
+      @include menu-underline;
+      color: var(--tg-ink);
+    }
+  }
+  [aria-current="page"] {
+    @include menu-underline;
+  }
+  button {
+    margin: 0;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: inherit;
+    font: inherit;
+    text-align: inherit;
+  }
+  :focus-visible {
+    outline: 1px solid var(--tg-ink);
+    outline-offset: 3px;
+  }
+}
+
+.menu__body {
+  display: block;
+  min-height: 100%;
+  padding: 0 var(--menu-gutter) 40px;
+}
+
+// The menu's line, top left where the header line was: the site's name, then the tabs.
+// Held at the top while the menu scrolls; where the window is too narrow it scrolls
+// sideways and stops short of the folder.
+.menu__head {
+  position: sticky;
+  top: 0;
+  z-index: 4;
+  margin: 0 calc(var(--menu-gutter) * -1);
+  padding: var(--menu-gutter) var(--menu-gutter) calc(42px - var(--menu-gutter));
+  @include menu-paper;
+}
+.menu__line {
+  display: flex;
+  gap: 1.1em;
+  margin-right: 56px;
+  padding-bottom: 6px;
+  overflow: auto hidden;
+  scrollbar-width: none;
+  white-space: nowrap;
+  font-size: $font-size;
+  line-height: 1.2;
+  &::-webkit-scrollbar {
+    display: none;
+  }
+}
+.menu__tabs {
+  display: flex;
+  gap: 1.1em;
+}
+.menu__tab {
+  white-space: nowrap;
+  &:hover,
+  &[aria-selected="true"] {
+    @include menu-underline;
+  }
+}
+
+.menu__panel {
+  transition: opacity .2s var(--menu-ease);
+  &.is-leaving {
+    opacity: 0;
+  }
+}
+.menu__status {
+  margin: 0;
+  font-size: $font-size;
+  line-height: 1.2;
+}
+.menu__retry {
+  @include menu-underline;
+}
+
+// ---------- The table ----------
+
+.menu-table {
+  width: 100%;
+  border-collapse: collapse;
+  table-layout: fixed;
+  font-size: $font-size;
+  line-height: 1.2;
+  thead {
+    position: sticky;
+    top: var(--menu-head-top, var(--menu-band, 0px));
+    z-index: 3;
+    @include menu-paper;
+  }
+  th {
+    padding: 0 1em 8px 0;
+    font-size: $font-size-content;
+    font-weight: 400;
+    text-align: left;
+    white-space: nowrap;
+    &[aria-sort="ascending"] button,
+    &[aria-sort="descending"] button {
+      @include menu-underline;
+    }
+  }
+  td {
+    padding: 10px 1em 10px 0;
+    vertical-align: middle;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .menu-table__yr,
+  .menu-table__n,
+  .menu-table__year,
+  .menu-table__rgp {
+    font-variant-numeric: tabular-nums;
+  }
+  .menu-table__n {
+    padding-right: 1.6em;
+    text-align: right;
+  }
+  td.menu-table__name {
+    white-space: nowrap;
+  }
+  td.menu-table__im {
+    padding-right: 0;
+  }
+  td.menu-table__rgp {
+    display: none;
+  }
+  // A long address breaks after a slash or a dot (<wbr>)
+  td.menu-table__url {
+    white-space: normal;
+    overflow-wrap: break-word;
+  }
+  tr[hidden] {
+    display: none;
+  }
+
+  // The line under the column heads draws in on opening
+  thead tr {
+    background-image: linear-gradient(var(--tg-ink), var(--tg-ink));
+    background-repeat: no-repeat;
+    background-position: 0 100%;
+    background-size: 0 1px;
+    transition: background-size var(--menu-close) var(--menu-ease);
+  }
+
+  // The row pointed at gets a line above and below it; no text is underlined on hover.
+  // The first row's top line would sit on the heads' line: it keeps only the bottom one.
+  tbody tr {
+    background-image: linear-gradient(var(--tg-ink), var(--tg-ink)), linear-gradient(var(--tg-ink), var(--tg-ink));
+    background-repeat: no-repeat;
+    background-position: 0 0, 0 100%;
+    @include menu-lines(0, 0);
+    transition: background-size .25s var(--menu-ease);
+  }
+  tbody.has-focus tr.is-on {
+    @include menu-lines(100%, 100%);
+  }
+  tbody.has-focus tr.is-on:first-child {
+    @include menu-lines(0, 100%);
+  }
+  tbody a:not([aria-current]):hover,
+  tbody a:not([aria-current]):focus-visible {
+    text-decoration: none;
+  }
+  // While a row is pointed at, the other rows' pictures step back; text never does
+  tbody.has-focus tr:not(.is-on) .menu-strip {
+    opacity: .3;
+  }
+}
+@media (hover: hover) {
+  .menu-table tbody tr:hover {
+    @include menu-lines(100%, 100%);
+  }
+  .menu-table tbody tr:first-child:hover {
+    @include menu-lines(0, 100%);
+  }
+}
+.menu.is-open .menu__panel.is-ready .menu-table thead tr {
+  background-size: 100% 1px;
+  transition: background-size calc(var(--menu-open) * 1.4) var(--menu-ease) calc(var(--i, 0) * var(--menu-stagger));
+}
+
+// The "+" before a name; an empty one keeps Time's two words in line
+.menu-tw {
+  display: inline-block;
+  width: 1em;
+  margin-left: -.15em;
+  text-align: center;
+}
+
+// Time: a year's rows read as one, with room above each year but the first;
+// the months indent under Posted
+.menu-table--time tr.menu-row--year:not(:first-child) td {
+  padding-top: 28px;
+}
+
+// ---------- The strips: the latest sets' pictures, whole, at one height ----------
+// menu.js keeps those that fit and writes "+N", what is left, as a link to the row's page.
+// Each box has its picture's ratio (--ar), so the fit is right before anything loads.
+
+.menu-strip {
+  display: flex;
+  gap: 4px;   // GAP in menu.js
+  height: var(--menu-strip-h);
+  overflow: hidden;
+  transition: opacity .4s var(--menu-ease);
+  a {
+    position: relative;
+    display: block;
+    flex: none;
+    height: 100%;
+  }
+  a[hidden] {
+    display: none;
+  }
+  img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    opacity: 0;
+    transition: opacity var(--menu-open) var(--menu-ease);
+    &.is-loaded {
+      opacity: 1;
+      transition-delay: calc(var(--k, 0) * 40ms);
+    }
+  }
+}
+.menu-strip__i {
+  aspect-ratio: var(--ar);
+}
+.menu .menu-strip__more {
+  height: auto;
+  align-self: center;
+  padding-left: 8px;
+  font-size: $font-size-content;
+  line-height: 1;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+// A set whose archive picture moves plays it here too, muted and looping, over its still
+.menu-strip__vid {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  opacity: 0;
+  transition: opacity var(--menu-open) var(--menu-ease);
+  &.is-playing {
+    opacity: 1;
+  }
+}
+
+// ---------- Phones: one block per row, no column heads ----------
+
+@include media-breakpoint-down(xs) {
+  .menu-table {
+    display: block;
+    thead,
+    colgroup,
+    td.menu-table__n,
+    td.menu-table__yr,
+    td.menu-table__type {
+      display: none;
+    }
+    tbody {
+      display: block;
+    }
+    tr {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      column-gap: 1em;
+      padding: 10px 0;
+    }
+    td {
+      display: block;
+      padding: 0;
+    }
+    td.menu-table__name {
+      grid-column: 1;
+      grid-row: 1;
+      white-space: normal;
+    }
+    td.menu-table__rgp {
+      display: block;
+      grid-column: 2;
+      grid-row: 1;
+      text-align: right;
+    }
+    td.menu-table__im {
+      grid-column: 1 / -1;
+      grid-row: 3;
+      margin-top: 8px;
+    }
+    td.menu-table__url {
+      grid-column: 1 / -1;
+      grid-row: 2;
+    }
+  }
+  .menu-table--time {
+    td.menu-table__year {
+      grid-column: 1 / -1;
+      grid-row: 1;
+      margin-bottom: 4px;
+    }
+    td.menu-table__year:empty {
+      display: none;
+    }
+    td.menu-table__name,
+    td.menu-table__rgp {
+      grid-row: 2;
+    }
+    tr.menu-row--year:not(:first-child) {
+      padding-top: 28px;
+    }
+    tr.menu-row--year:not(:first-child) td {
+      padding-top: 0;
+    }
+  }
+}
+
+// The indent of a row behind a "+" (after the phone block, which clears the cells' padding)
+.menu-table td.menu-table__name {
+  padding-left: calc(var(--menu-depth, 0) * 1.1em);
+}
+.menu-table--time tr.menu-row--month td.menu-table__name {
+  padding-left: 1.95em;
+}

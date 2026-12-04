@@ -115,7 +115,7 @@ function tiagsspace_enqueue_assets() {
         // Classie removed: no longer needed; use classList/jQuery
 
         // Header helpers to replace inline scripts
-        wp_enqueue_script('header-helpers', $template_dir . '/library/js/header-helpers.js', array('jquery'), tiagsspace_asset_ver('/library/js/header-helpers.js'), true);
+        wp_enqueue_script('header-helpers', $template_dir . '/library/js/header-helpers.js', array(), tiagsspace_asset_ver('/library/js/header-helpers.js'), true);
     // Plyr: registered only (see the CSS note above)
     wp_register_script('plyr', $template_dir . '/library/js/plyr/plyr.js', [], tiagsspace_asset_ver('/library/js/plyr/plyr.js'), true);
     // Listings load it up front: Infinite Scroll may bring the first teaser on a later page.

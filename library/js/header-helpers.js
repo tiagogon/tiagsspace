@@ -28,40 +28,6 @@
   window.showYear = function(text){ setLabel('over-text-year-published', text); };
   window.hideYear = function(){ setLabel('over-text-year-published', ''); };
 
-  // Auto-open Log branch collapse if there's an active link
-  function autoOpenCollapses(){
-    var logBranch = document.getElementById('collapselog-branch');
-    if (logBranch && logBranch.querySelector('.active')) {
-      if (window.jQuery && typeof jQuery(logBranch).collapse === 'function') {
-        jQuery(logBranch).collapse('show');
-      } else {
-        logBranch.classList.add('show');
-      }
-    }
-  }
-
-  // Reveal/Hide word: follow the MENU only. The toggle collapses three targets at
-  // once (menu, top title, lower date); Bootstrap rewrites the trigger's
-  // aria-expanded after each one, and the last processed is a title being hidden,
-  // so the word ended up inverted. shown/hidden fire after the whole toggle.
-  // The menu icon (the folder) moves with the menu from the start of the toggle, so it
-  // follows show/hide, on a class of its own (.is-open) that Bootstrap never rewrites.
-  function bindMenuWord(){
-    if (!window.jQuery) { return; }
-    var $menu = jQuery('#collapseMenu');
-    var $trigger = jQuery('#topbar a[href="#collapseMenu"]');
-    if (!$menu.length || !$trigger.length) { return; }
-    $trigger.toggleClass('is-open', $menu.hasClass('show'));
-    $menu.on('show.bs.collapse hide.bs.collapse', function(e){
-      if (e.target !== this) { return; }
-      $trigger.toggleClass('is-open', e.type === 'show');
-    });
-    $menu.on('shown.bs.collapse hidden.bs.collapse', function(e){
-      if (e.target !== this) { return; } // ignore nested collapses (Log branches) bubbling up
-      $trigger.attr('aria-expanded', e.type === 'shown' ? 'true' : 'false');
-    });
-  }
-
   // Keyboard parity for the hover label: focusing a thumbnail's link shows the
   // same label as the mouse does (the figures carry data-label / data-year).
   // One delegated pair of listeners; focusin/focusout bubble, unlike focus/blur.
@@ -84,7 +50,7 @@
     window.addEventListener('pageshow', function(){ window.hide(); window.hideYear(); });
   }
 
-  function init(){ autoOpenCollapses(); bindMenuWord(); bindLabelFocus(); bindPageShow(); }
+  function init(){ bindLabelFocus(); bindPageShow(); }
 
   if (document.readyState === 'loading') {
     document.addEventListener('DOMContentLoaded', init);
