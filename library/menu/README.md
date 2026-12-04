@@ -21,7 +21,7 @@ The header has two ways into the menu: the **folder** at the left, before the si
 | `current.php` | `tiagsspace_menu_current()`: the tab that opens first and the row marked, for this page. |
 | `rest.php` | `GET /wp-json/tiagsspace/v1/menu`. |
 | `cli.php` | `wp tiagsspace menu dump \| rebuild \| thumbs \| places-geo`. |
-| `render.php` | The frame, printed by `template-parts/header-menu.php`: a dialog with the menu's line (the site's name, the five tabs) and an empty panel, the REST address, the tab and row of this page, and the words. Also the folder's address (the Index page) and the script's enqueue. |
+| `render.php` | The frame, printed by `template-parts/header-menu.php`: a dialog with the menu's line (the site's name; the tabs are beside the folder and the lines in the header) and an empty panel, the REST address, the tab and row of this page, and the words. Also the folder's address (the Index page) and the script's enqueue. |
 | `../js/menu/menu.js` | The script (an ES module): loads the data when the visitor is about to open the menu, draws the tables and strips, the "+" rows, opening and closing, the keys. Motion values are read from the stylesheet. |
 | `../styles/_region-menu.scss` | The looks. Motion values are custom properties on `.menu`. |
 | `land.json` | The coast (see **Map**). |

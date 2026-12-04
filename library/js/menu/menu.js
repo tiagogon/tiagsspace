@@ -242,21 +242,20 @@ export function createMenu(root, toggle) {
 		return table('medium', ['11em', '3.6em', '3.6em', ''], [[esc(H.medium)], [esc(H.from), 'yr'], [esc(H.to), 'yr'], [imagesHead]], body);
 	}
 
-	// Links: type (once per group), name and the whole address
+	// Links and About: type (once per group) and name, no address (Tiago, 4 Dec 2026: keep it
+	// simple). An empty first column pushes both to the right of the line, their text aligned
+	// right; the line under the heads still runs the whole width
 	function tableLinks(rows) {
 		const body = rows.map((r, k) => {
 			// Outside the site: a new tab (the whole row too, through its name's link)
 			const out = r.external ? ' target="_blank" rel="noopener"' : '';
 			const away = r.external || /^mailto:/.test(r.url) ? ' is-external' : '';
 			const first = !k || rows[k - 1].type !== r.type;
-			// The address without its scheme: "soundcloud.com/tiagsssss", "mail@tiags.space" (Tiago, 4 Dec 2026)
-			const shown = esc(r.url.replace(/^(https?:\/\/|mailto:)/, ''));
-			return '<tr class="menu-row menu-in is-link' + away + '" data-key="link-' + k + '">' + cell('type', first ? esc(r.type) : '')
+			return '<tr class="menu-row menu-in is-link' + away + '" data-key="link-' + k + '">' + cell('gap', '') + cell('type', first ? esc(r.type) : '')
 				+ '<td class="menu-table__name"><a href="' + esc(r.url) + '"' + out + '>' + esc(r.name) + '</a></td>'
-				+ '<td class="menu-table__url"><a href="' + esc(r.url) + '"' + out + ' tabindex="-1">' + shown.replace(/\/(?!\/)|\./g, '$&<wbr>') + '</a></td>'
 				+ cell('rgp', esc(r.type)) + '</tr>';
 		}).join('');
-		return table('links', ['7em', '9em', ''], [[esc(H.type)], [esc(H.name)], [esc(H.address)]], body);
+		return table('links', ['', '9em', '9em'], [['', 'gap'], [esc(H.type)], [esc(H.name)]], body);
 	}
 
 	// About: the Index, the About page and the email, in Links' rows
