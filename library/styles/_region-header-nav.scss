@@ -170,9 +170,9 @@ $header-title-shift: map-get($cursor-sizes, folder) + 12px;
   .menu-toggle.is-open .menu-folder__front {
     transform: translate(1.5px, 7px) scale(.88, 1);
   }
-  // The emojis (folder and tabs) fill the folder's box: Apple's glyph at 38px is about 42px
-  // (measured on library/images/graphics.html). Drawn by the visitor's own emoji font.
-  $menu-emoji-size: 38px;
+  // The emojis (folder and tabs) at the size of the site's name, the h1 (Tiago, 4 Dec 2026),
+  // centred in the folder's box. Drawn by the visitor's own emoji font.
+  $menu-emoji-size: $font-size;
   .menu-folder-emoji {
     display: grid;
     place-items: center;
@@ -284,7 +284,6 @@ $header-title-shift: map-get($cursor-sizes, folder) + 12px;
     .menu-ways {
       --ways-w: 40px;
       --ways-icon: 34px;
-      --ways-emoji: #{round($menu-emoji-size * 34 / 42)};
       --ways-mark: 14px;
     }
   }
@@ -362,7 +361,7 @@ $header-title-shift: map-get($cursor-sizes, folder) + 12px;
     place-items: center;
     width: var(--ways-icon);
     height: var(--ways-icon);
-    font-size: var(--ways-emoji, #{$menu-emoji-size});
+    font-size: $menu-emoji-size;
     line-height: 1;
   }
   .menu-icon {
@@ -387,7 +386,7 @@ $header-title-shift: map-get($cursor-sizes, folder) + 12px;
     content: "";
     position: absolute;
     left: 50%;
-    top: calc(50% + var(--ways-icon) / 2 + 4px);
+    top: calc(50% + var(--ways-icon) / 2);
     width: var(--ways-mark, 18px);
     height: $cursor-line;
     margin-left: calc(var(--ways-mark, 18px) / -2);
