@@ -178,9 +178,9 @@ $header-title-shift: map-get($cursor-sizes, folder) + 12px;
 
   // The menu's tabs, an emoji each (library/menu/render.php, tiagsspace_menu_ways_render();
   // Tiago, 4 Dec 2026: emojis to try the movement, drawn icons later). They wait behind the
-  // folder, each in a 44px box, and slide out to its right, over the site's name, which
-  // fades (html.menu-ways-out), while the folder is pointed at, focused or the menu is open
-  // (.is-out, library/js/menu/menu.js): the nearest first, and back the farthest first. The chosen tab is whole, the others
+  // folder, each in a 44px box, out of reach, and slide out to its right, over the site's
+  // name, which fades (html.menu-ways-out), when the menu opens (.is-out, library/js/menu/menu.js;
+  // not on hover, Tiago, 4 Dec 2026): the nearest first, and back the farthest first. The chosen tab is whole, the others
   // faded; pointing at one brings it up. No line under any of them.
   #topbar .menu-toggle {
     z-index: 1; // over the tabs waiting behind it
@@ -219,11 +219,15 @@ $header-title-shift: map-get($cursor-sizes, folder) + 12px;
     font-size: $font-size;
     line-height: 1;
     opacity: 0;
+    visibility: hidden; // out of reach of Tab while behind the folder
     pointer-events: none;
     transform: translateX(0);
     // --n: how far from the folder (1 = the nearest), --count: how many (render.php)
     $back: calc((var(--count) - var(--n)) * var(--ways-step));
-    transition: transform var(--ways-slide) ease-out $back, opacity var(--ways-slide) ease-out $back;
+    transition:
+      transform var(--ways-slide) ease-out $back,
+      opacity var(--ways-slide) ease-out $back,
+      visibility 0s linear calc(var(--ways-slide) + #{$back});
     &:focus {
       outline: none;
     }
@@ -237,6 +241,7 @@ $header-title-shift: map-get($cursor-sizes, folder) + 12px;
   }
   .menu-ways.is-out .menu-ways__tab {
     opacity: 1;
+    visibility: visible;
     pointer-events: auto;
     transform: translateX(calc(var(--n) * var(--ways-w) + #{$folder-box - 44px})); // right of the folder's box
     transition-delay: calc((var(--n) - 1) * var(--ways-step));

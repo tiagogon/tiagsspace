@@ -708,30 +708,17 @@ export function createMenu(root, toggle) {
 	});
 
 	/* ---------- The tabs: an emoji each, beside the folder ---------- */
-	// They wait behind the folder and slide out (.is-out, _region-header-nav.scss) while the
-	// folder or they are pointed at (a mouse) or focused, and all the time the menu is open;
-	// they go back 300ms after the pointer or the focus has left. A click opens the menu on
-	// that tab, or, open, slides to it. Tiago, 4 Dec 2026: emojis to try the movement.
-	let hovering = false, outTimer = 0;
-	// The focus holds them out only for the keyboard: after a click the folder keeps the focus,
-	// and the pointer moving away should still put them back
-	const inWays = () => hovering || (tablist.dataset.input === 'keys' && tablist.parentElement.contains(document.activeElement));
+	// They wait behind the folder, out of reach, and slide out (.is-out, _region-header-nav.scss)
+	// over the site's name, which fades, when the menu opens; closing, they slide back
+	// (Tiago, 4 Dec 2026: only after a click on the folder, not on hover). A click on one
+	// slides the menu to that tab. Emojis to try the movement; drawn icons later.
 	function waysOut(on) {
-		clearTimeout(outTimer);
-		if (on) { tablist.classList.add('is-out'); html.classList.add('menu-ways-out'); return; }
-		outTimer = setTimeout(() => {
-			if (!state.open && !inWays()) { tablist.classList.remove('is-out'); html.classList.remove('menu-ways-out'); }
-		}, 300);
+		tablist.classList.toggle('is-out', on);
+		html.classList.toggle('menu-ways-out', on);
 	}
-	const zone = tablist.parentElement;   // #topbar: the folder and the tabs, one hover zone
-	zone.addEventListener('pointerenter', (e) => { if (e.pointerType === 'mouse') { hovering = true; warm(); waysOut(true); } });
-	zone.addEventListener('pointerleave', (e) => { if (e.pointerType === 'mouse') { hovering = false; waysOut(false); } });
-	zone.addEventListener('focusin', () => { if (tablist.dataset.input === 'keys') { waysOut(true); } });
-	zone.addEventListener('focusout', () => setTimeout(() => waysOut(inWays()), 0));
 	tablist.addEventListener('click', (e) => {
 		const b = e.target.closest('[role="tab"]');
-		if (!b) { return; }
-		if (!state.open) { setOpen(true, false, b.dataset.tab); return; }
+		if (!b || !state.open) { return; }
 		if (b.dataset.tab !== state.tab) { state.sort = null; show(b.dataset.tab, true); }
 	});
 	tablist.addEventListener('keydown', (e) => {
@@ -740,11 +727,6 @@ export function createMenu(root, toggle) {
 		if (i < 0 || to === undefined) { return; }
 		e.preventDefault();
 		const next = tabs[(to + tabs.length) % tabs.length];
-		if (!state.open) {   // closed: the focus moves, the menu opens on Enter
-			tabs.forEach((b) => { b.tabIndex = b === next ? 0 : -1; });
-			next.focus();
-			return;
-		}
 		next.focus();
 		state.sort = null;
 		show(next.dataset.tab, true);
@@ -758,7 +740,7 @@ export function createMenu(root, toggle) {
 	// The tabs beside the folder follow the same rule.
 	const input = (how) => { root.dataset.input = how; tablist.dataset.input = how; };
 	input('pointer');
-	document.addEventListener('pointerdown', () => { input('pointer'); if (!hovering) { waysOut(false); } }, true);
+	document.addEventListener('pointerdown', () => input('pointer'), true);
 	document.addEventListener('keydown', (e) => {
 		if (!/^(Shift|Meta|Control|Alt|CapsLock)$/.test(e.key)) { input('keys'); }
 	}, true);
@@ -804,8 +786,7 @@ export function createMenu(root, toggle) {
 		const a = box(name), b = box(home);
 		return a.width > 0 && Math.abs(a.top - b.top) <= 1 && Math.abs(a.left - b.left) <= 1 && Math.abs(a.width - b.width) <= 1;
 	}
-	// tab: the tab to open on (an emoji clicked), else the page's own
-	function setOpen(open, quiet, tab) {
+	function setOpen(open, quiet) {
 		if (open === state.open) { return; }
 		state.open = open;
 		waysOut(open);
@@ -831,7 +812,7 @@ export function createMenu(root, toggle) {
 		if (open) {
 			state.sort = null;
 			state.focusMarked = !state.data;   // still loading: focus once the rows are in
-			const first = tab || START.tab;
+			const first = START.tab;
 			show(first, false);
 			if (state.data) { focusStart(); }
 			else { const sel = tabs.find((b) => b.dataset.tab === first); if (sel) { sel.focus({ preventScroll: true }); } }
