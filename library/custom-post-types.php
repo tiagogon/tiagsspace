@@ -410,7 +410,9 @@ function tsm_convert_id_to_term_in_query($query) {
 
 function my_get_posts( $query ) {
 
-    if ( is_home() && $query->is_main_query() )
+    // The home page and the date archives (/2022/: the sets posted that year, linked from the
+    // menu's Time tab as "Posted"). WordPress lists only plain posts there otherwise.
+    if ( $query->is_main_query() && ( is_home() || $query->is_date() ) && ! is_admin() )
         $query->set( 'post_type', array( 'post', 'dusk', 'films', 'hyper', 'strings', 'log', 'cidade', 'campo', '4k-lento') );
 
     return $query;

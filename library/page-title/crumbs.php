@@ -189,6 +189,19 @@ if ( ! function_exists( 'tiagsspace_page_crumbs' ) ) {
                     $crumbs[] = tiagsspace_crumb( $term->name );
                 }
             }
+        } elseif ( $query->is_date() ) {
+            // A year archive: "Posted / 2022". A month (the menu's Time tab opens a year's months):
+            // "Posted / 2022 / March", the year linked to its archive. A day archive, linked from
+            // nowhere, reads as its month.
+            $year     = (int) $query->get( 'year' );
+            $month    = (int) $query->get( 'monthnum' );
+            $crumbs[] = tiagsspace_crumb( $config['date_word'] );
+            if ( $month >= 1 && $month <= 12 ) {
+                $crumbs[] = tiagsspace_crumb( (string) $year, array( 'url' => get_year_link( $year ) ) );
+                $crumbs[] = tiagsspace_crumb( date_i18n( 'F', gmmktime( 12, 0, 0, $month, 15, 2000 ), true ) );
+            } else {
+                $crumbs[] = tiagsspace_crumb( (string) $year );
+            }
         }
         // Home, search, 404 and anything unmatched: the site alone.
 

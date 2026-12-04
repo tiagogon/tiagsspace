@@ -148,6 +148,9 @@ tiagsspace_render_crumbs( tiagsspace_entry_crumbs( 35362 ), [ 'links' => false, 
 - Two oddities are intentional, do not "fix" them: the Links page template keeps its only `<h1>`
   inside a header that is `display: none` (as before the module); the `from` taxonomy reads
   "Dating" in the header and "Time" in the menu (Tiago's wording).
+- A date archive (`/2022/`, the sets posted that year) reads "Tiags' Space / Posted / 2022"
+  (`date_word` in `config.php`); a month archive "Tiags' Space / Posted / 2022 / March", the year
+  linked to its archive; a day archive reads as its month.
 
 ## Checking a change
 

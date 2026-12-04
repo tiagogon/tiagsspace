@@ -62,6 +62,11 @@ return array(
         'post_tag' => 'Tag',
     ),
 
+    // The word before the year on a date archive: "Tiags' Space / Posted / 2022"
+    // (the sets that went up that year; the year the material is dated to is the
+    // `from` taxonomy above).
+    'date_word' => 'Posted',
+
     // The Log's branches: a term archive reads "Tiags' Space / Log / Blwww" and a
     // Log entry "Log / Blwww / Thunder".
     'branch_taxonomy'  => 'log-branch',

@@ -615,6 +615,13 @@ function tiagsspace_archive_stats( $scope = null ) {
                            JOIN {$wpdb->term_taxonomy} tt ON tt.term_taxonomy_id = tr.term_taxonomy_id
                            WHERE tr.object_id = p.ID AND tt.taxonomy = '{$taxonomy}' AND tt.term_id IN ($ids_in) )";
     }
+    if ( $scope['type'] === 'posted' ) {
+        // The sets posted that year (an integer only, same reason as above).
+        $visible_set .= ' AND YEAR( p.post_date ) = ' . (int) $scope['year'];
+        if ( ! empty( $scope['month'] ) ) {
+            $visible_set .= ' AND MONTH( p.post_date ) = ' . (int) $scope['month'];
+        }
+    }
 
     $sets = (int) $wpdb->get_var( $wpdb->prepare(
         "SELECT COUNT(*) FROM {$wpdb->posts} p WHERE $visible_set",
@@ -686,6 +693,11 @@ function tiagsspace_archive_scope( $args = array() ) {
     }
     if ( ! empty( $args['term_id'] ) && ! empty( $args['taxonomy'] ) ) {
         return array( 'type' => 'term', 'taxonomy' => (string) $args['taxonomy'], 'term_id' => (int) $args['term_id'] );
+    }
+    // A date archive (/2022/, /2022/03/): the sets posted that year or month.
+    if ( is_date() && get_query_var( 'year' ) ) {
+        $month = (int) get_query_var( 'monthnum' );
+        return array( 'type' => 'posted', 'year' => (int) get_query_var( 'year' ), 'month' => ( $month >= 1 && $month <= 12 ) ? $month : 0 );
     }
     return array( 'type' => 'all' );
 }
@@ -804,6 +816,12 @@ function tiagsspace_archive_label( $scope = null ) {
         }
     }
 
+    // A date archive: the sets posted that year. Wording approved by Tiago, 3 Dec 2026.
+    if ( $scope['type'] === 'posted' ) {
+        return tiagsspace_count_words( $n, true ) . ' ' . $plural( $n, 'set', 'sets' )
+            . ( $images ? ' and ' . $images : '' ) . ' posted in ' . tiagsspace_posted_when( $scope ) . '.';
+    }
+
     // Whole archive.
     return tiagsspace_count_words( $n, true ) . ' ' . $plural( $n, 'set', 'sets' )
         . ( $images ? ' and ' . $images : '' ) . $tail( 'made', $made ) . '.';
@@ -859,7 +877,7 @@ function tiagsspace_title_templates() {
         'title-post'          => '%%title%%' . $s . $site,
         'title-page'          => '%%title%%' . $s . $site,
         'title-attachment'    => '%%title%%' . $s . $site,
-        'title-archive-wpseo' => '%%date%% %%pagenumber%%' . $s . $site,
+        'title-archive-wpseo' => '%%date%% %%pagenumber%%' . $s . 'Posted' . $s . $site,
         'title-search-wpseo'  => '%%searchphrase%%' . $s . 'Search' . $s . $site,
         'title-404-wpseo'     => 'Not found' . $s . $site,
     );
@@ -960,6 +978,8 @@ function tiagsspace_bare_share_title( $title ) {
     } elseif ( is_tax() || is_tag() || is_category() ) {
         $term = get_queried_object();
         $bare = ( $term && ! empty( $term->name ) ) ? $term->name : '';
+    } elseif ( is_date() ) {
+        $bare = 'Posted in ' . tiagsspace_posted_when( tiagsspace_archive_scope() );
     } else {
         $bare = '';
     }
@@ -1021,6 +1041,29 @@ function tiagsspace_description_with_label( $description, $presentation ) {
 }
 add_filter( 'wpseo_metadesc', 'tiagsspace_description_with_label', 10, 2 );
 add_filter( 'wpseo_opengraph_desc', 'tiagsspace_description_with_label', 10, 2 );
+
+/** "2022" or "March 2022": the year or month of a `posted` scope. */
+function tiagsspace_posted_when( $scope ) {
+    $year = (int) ( isset( $scope['year'] ) ? $scope['year'] : 0 );
+    if ( ! empty( $scope['month'] ) ) {
+        return date_i18n( 'F', gmmktime( 12, 0, 0, (int) $scope['month'], 15, 2000 ), true ) . ' ' . $year;
+    }
+    return (string) $year;
+}
+
+// A date archive (/2022/, "Posted" in the menu's Time tab) is described by its own
+// sentence. Yoast keeps one description for every date archive in its settings, and
+// that copy dates from before the copy rules; the sentence is built here instead.
+function tiagsspace_date_archive_description( $description ) {
+    if ( ! is_date() ) {
+        return $description;
+    }
+    $label = tiagsspace_archive_label();
+    return $label !== '' ? $label : $description;
+}
+add_filter( 'wpseo_metadesc', 'tiagsspace_date_archive_description', 20 );
+add_filter( 'wpseo_opengraph_desc', 'tiagsspace_date_archive_description', 20 );
+add_filter( 'wpseo_twitter_description', 'tiagsspace_date_archive_description', 20 );
 
 
 // ----- AI / text-and-data-mining reservation -----
