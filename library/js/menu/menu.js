@@ -588,9 +588,42 @@ export function createMenu(root, toggle) {
 			inerted.push(el);
 		});
 	}
+	// The site's name never moves (Tiago, 4 Dec 2026). While the sheet fades, the header's
+	// own name is the name (only what follows it fades, _region-menu.scss); once the sheet is
+	// opaque the menu's name takes over in one frame (.is-settled). Closing, the header's name
+	// takes over at once. Where the header's name is not on the menu's pixel (a phone single
+	// scrolled down: that header scrolls away) there is nothing to hold: the menu's name
+	// comes in with the sheet.
+	const home = root.querySelector('.menu__home');
+	let settleTimer = 0;
+	function onSettled(e) { if (e.target === root && e.propertyName === 'opacity') { settle(true); } }
+	function settle(on) {
+		clearTimeout(settleTimer);
+		root.removeEventListener('transitionend', onSettled);
+		root.classList.toggle('is-settled', on);
+		html.classList.toggle('menu-settled', on);
+	}
+	function nameLinedUp() {
+		const name = document.querySelector('#site-header .topbar-left .site-title > a:first-child');
+		if (!name || !home) { return false; }
+		const box = (el) => { const r = document.createRange(); r.selectNodeContents(el); return r.getBoundingClientRect(); };   // the words, not the boxes
+		const a = box(name), b = box(home);
+		return a.width > 0 && Math.abs(a.top - b.top) <= 1 && Math.abs(a.left - b.left) <= 1 && Math.abs(a.width - b.width) <= 1;
+	}
 	function setOpen(open, quiet) {
 		if (open === state.open) { return; }
 		state.open = open;
+		if (open) {
+			root.scrollTop = 0;
+			if (nameLinedUp()) {
+				root.addEventListener('transitionend', onSettled);
+				settleTimer = setTimeout(() => settle(true), M.open + 100);
+			} else {
+				settle(true);
+			}
+		} else {
+			settle(false);
+		}
 		const sbw = window.innerWidth - html.clientWidth;   // the scrollbar the page loses while locked
 		if (open && sbw > 0) { html.style.setProperty('--menu-sbw', sbw + 'px'); } else { html.style.removeProperty('--menu-sbw'); }
 		html.classList.toggle('menu-open', open);
@@ -600,7 +633,6 @@ export function createMenu(root, toggle) {
 		setInert(open);
 		root.inert = !open;
 		if (open) {
-			root.scrollTop = 0;
 			state.sort = null;
 			state.focusMarked = !state.data;   // still loading: focus once the rows are in
 			show(START.tab, false);

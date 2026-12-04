@@ -6822,7 +6822,6 @@ div.pswp__img--placeholder,
 #lower-header .site-title {
   margin-top: 0;
   margin-bottom: .5rem;
-  font-weight: 500;
   line-height: 1.2; }
 
 #lower-header {
@@ -6877,15 +6876,33 @@ html.menu-open {
   html.menu-open #site-header #topbar {
     margin-right: var(--menu-sbw, 0px); }
 
-#site-header .topbar-left,
 #lower-header {
   transition: opacity .3s ease-out, visibility 0s; }
 
-html.menu-open #site-header .topbar-left,
 html.menu-open #lower-header {
   opacity: 0;
   visibility: hidden;
   transition: opacity .3s ease-out, visibility 0s linear .3s; }
+
+#site-header .topbar-left .site-title,
+#site-header .topbar-left .site-title * {
+  transition: color .3s ease-out; }
+
+html.menu-open #site-header .topbar-left .site-title,
+html.menu-open #site-header .topbar-left .site-title * {
+  color: transparent; }
+html.menu-open #site-header .topbar-left .site-title > a:first-child,
+html.menu-open #site-header .topbar-left .site-title > a:first-child * {
+  color: #fff; }
+
+html.menu-settled #site-header .topbar-left {
+  visibility: hidden; }
+
+.menu__home {
+  opacity: 0; }
+
+.menu.is-settled .menu__home {
+  opacity: 1; }
 
 .menu {
   position: fixed;
@@ -6955,7 +6972,7 @@ html.menu-open #lower-header {
   top: 0;
   z-index: 4;
   margin: 0 calc(var(--menu-gutter) * -1);
-  padding: var(--menu-gutter) var(--menu-gutter) calc(42px - var(--menu-gutter));
+  padding: 16px var(--menu-gutter) calc(42px - 16px);
   background: linear-gradient(to top, var(--tg-paper-bottom), var(--tg-paper-top)) fixed; }
 
 .menu__line {

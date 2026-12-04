@@ -46,8 +46,11 @@ function tiagsspace_menu_asset_url( $path ) {
 function tiagsspace_menu_render() {
 	$words   = tiagsspace_menu_words();
 	$current = tiagsspace_menu_current();
-	$site    = tiagsspace_page_title_config( 'site' );   // the header line's first crumb, "Tiags' Space"
-	$site    = isset( $site['label'] ) ? $site['label'] : get_bloginfo( 'name' );
+	// The site's name exactly as the header line writes it ("S" on phones, "Tiags' Space"
+	// above): the header's name is the menu's name while the menu opens and closes, and
+	// the two swap in one frame at the same pixel (menu.js, setOpen()).
+	$site    = tiagsspace_page_title_config( 'site' );
+	$site    = is_array( $site ) && isset( $site['label'] ) ? $site : array( 'label' => get_bloginfo( 'name' ) );
 	?>
 <div class="menu" id="site-menu" role="dialog" aria-label="<?php echo esc_attr( $words['menu'] ); ?>" inert
 	data-src="<?php echo esc_url( tiagsspace_menu_rest_url() ); ?>"
@@ -57,10 +60,10 @@ function tiagsspace_menu_render() {
 	data-land="<?php echo esc_url( tiagsspace_menu_asset_url( '/library/menu/land.json' ) ); ?>"
 	data-words="<?php echo esc_attr( wp_json_encode( $words ) ); ?>">
 	<nav class="menu__body" aria-label="<?php echo esc_attr( $words['menu'] ); ?>">
-		<div class="menu__head menu-in">
+		<div class="menu__head">
 			<div class="menu__line">
-				<a class="menu__home menu-to-archive" href="<?php echo esc_url( home_url( '/' ) ); ?>"><?php echo esc_html( $site ); ?></a>
-				<div class="menu__tabs" role="tablist" aria-label="<?php echo esc_attr( $words['tablist'] ); ?>">
+				<a class="menu__home menu-to-archive" href="<?php echo esc_url( home_url( '/' ) ); ?>"><?php echo tiagsspace_render_crumb( $site, false ); // phpcs:ignore WordPress.Security.EscapeOutput -- escaped inside ?></a>
+				<div class="menu__tabs menu-in" role="tablist" aria-label="<?php echo esc_attr( $words['tablist'] ); ?>">
 					<?php foreach ( $words['tabs'] as $key => $word ) : ?>
 					<button type="button" class="menu__tab" role="tab" id="menu-tab-<?php echo esc_attr( $key ); ?>" data-tab="<?php echo esc_attr( $key ); ?>" aria-controls="menu-panel" aria-selected="<?php echo $key === $current['tab'] ? 'true' : 'false'; ?>" tabindex="<?php echo $key === $current['tab'] ? '0' : '-1'; ?>"><?php echo esc_html( $word ); ?></button>
 					<?php endforeach; ?>

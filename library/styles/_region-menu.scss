@@ -57,15 +57,43 @@ html.menu-open {
     margin-right: var(--menu-sbw, 0px);
   }
 }
-#site-header .topbar-left,
 #lower-header {
   transition: opacity .3s ease-out, visibility 0s;
 }
-html.menu-open #site-header .topbar-left,
 html.menu-open #lower-header {
   opacity: 0;
   visibility: hidden;
   transition: opacity .3s ease-out, visibility 0s linear .3s;
+}
+
+// The site's name never moves (Tiago, 4 Dec 2026). While the menu opens and closes the
+// header's own name is the name: only what follows it fades (" / Dusk", a hovered set's
+// label). Once the sheet is opaque (.menu.is-settled, html.menu-settled, set by menu.js)
+// the menu's name takes over in one frame, at the same pixel: same size, same box
+// (.menu__head's top padding is the header's top), same words ("S" on phones).
+// Closing, the header's name takes over at once and the sheet fades out under it.
+#site-header .topbar-left .site-title,
+#site-header .topbar-left .site-title * {
+  transition: color .3s ease-out;
+}
+html.menu-open #site-header .topbar-left {
+  .site-title,
+  .site-title * {
+    color: transparent;
+  }
+  .site-title > a:first-child,
+  .site-title > a:first-child * {
+    color: $white;
+  }
+}
+html.menu-settled #site-header .topbar-left {
+  visibility: hidden;
+}
+.menu__home {
+  opacity: 0;
+}
+.menu.is-settled .menu__home {
+  opacity: 1;
 }
 
 // The sheet: under the folder (#topbar, z-index 1000), over everything else.
@@ -156,7 +184,9 @@ html.menu-open #lower-header {
   top: 0;
   z-index: 4;
   margin: 0 calc(var(--menu-gutter) * -1);
-  padding: var(--menu-gutter) var(--menu-gutter) calc(42px - var(--menu-gutter));
+  // The top is the header line's (#site-header .topbar-left, top: $grid-gutter-width) at
+  // every width, so the name sits on the header's own pixel
+  padding: $grid-gutter-width var(--menu-gutter) calc(42px - #{$grid-gutter-width});
   @include menu-paper;
 }
 .menu__line {
