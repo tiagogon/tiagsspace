@@ -651,9 +651,6 @@ $menu-more-fade: 3 * $font-size-content;   // the fade under "+N": its 3em at it
   gap: 4px;   // GAP in menu.js
   height: 100%;
 }
-.menu-strip.is-looped .menu-strip__track {
-  will-change: transform;
-}
 // "+N" at the strip's right end, the column's edge (Tiago, 5 Dec 2026): the pictures run under
 // it and fade into the paper over the first 3em, the number on the paper. Nothing is painted
 // over them: they fade out themselves (the view's mask above), so the sheet's own paper shows

@@ -173,11 +173,12 @@ export function createMenu(root, toggle) {
 			if (!W || !Ht) { return; }   // in a hidden row: fitted when it opens
 			const key = W + 'x' + Ht;
 			if (!force && st.dataset.fit === key) { return; }
-			todo.push([st, W, Ht, key]);
+			// a strip that has slid keeps every picture (below): only its round may change
+			todo.push([st, W, Ht, key, slides.has(st) ? period(st) : 0]);
 		});
-		todo.forEach(([st, W, Ht, key]) => {
-			if (st.classList.contains('is-looped')) { paintStrip(st); return; }   // a strip that has slid keeps every picture (below)
+		todo.forEach(([st, W, Ht, key, P]) => {
 			st.dataset.fit = key;
+			if (P) { setPeriod(st, P); return; }
 			const items = st.querySelectorAll('.menu-strip__i');
 			const total = +st.dataset.total || items.length;
 			// The pictures run to the column's edge, the last one cut there; "+N" stands at the right
@@ -210,57 +211,60 @@ export function createMenu(root, toggle) {
 	// pointing at another, the first stops where it is and the new one goes on from where it
 	// last stopped (Tiago, 5 Dec 2026). Mouse and pen only; none under reduced motion. The first
 	// time, the strip shows all its pictures and a copy of them follows (no video in the copy),
-	// so the loop has no seam: the track moves left by pos, and after one round (period) the
-	// copy stands exactly where the pictures began.
+	// so the loop has no seam: the track moves left, and after one round (period) the copy stands
+	// exactly where the pictures began. The motion is one Web Animation per strip, played while
+	// its row is pointed at and paused when it is left: the browser moves it on its own thread,
+	// and a paused animation keeps its place, so a row goes on from where it stopped (kept until
+	// the tab is drawn again).
 	const SLIDE_SPEED = 18;   // px a second
-	const slider = { st: null, raf: 0, t: 0 };
+	const slides = new WeakMap();   // a looped strip: its animation
+	let sliding = null;             // the strip moving now
 	function loopStrip(st) {
-		if (st.classList.contains('is-looped')) { return true; }
+		if (slides.has(st)) { return slides.get(st); }
 		const track = st.querySelector('.menu-strip__track');
 		const items = Array.from(track.children);
-		if (!items.length) { return false; }
+		if (!items.length) { return null; }
 		const more = st.querySelector('.menu-strip__more');
-		if (more.hidden) { return false; }   // everything already shows: nothing to slide to
+		if (more.hidden) { return null; }   // everything already shows: nothing to slide to
 		items.forEach((a) => { a.hidden = false; });
 		items.forEach((a) => {
 			const c = a.cloneNode(true);
 			c.querySelectorAll('video').forEach((v) => v.remove());
 			track.appendChild(c);
 		});
-		st.classList.add('is-looped');
-		st.dataset.pos = st.dataset.pos || '0';
-		paintStrip(st);
-		return true;
+		const P = period(st);
+		const anim = track.animate(slideFrames(P), { duration: Math.max(1, P / SLIDE_SPEED * 1000), iterations: Infinity, easing: 'linear' });
+		anim.pause();
+		slides.set(st, anim);
+		return anim;
 	}
 	function period(st) {
 		const track = st.querySelector('.menu-strip__track');
 		const half = track.children.length / 2;
 		return track.children[half].offsetLeft - track.children[0].offsetLeft;
 	}
-	function paintStrip(st) {
-		const P = period(st);
-		const pos = P ? (+st.dataset.pos || 0) % P : 0;
-		st.dataset.pos = pos;
-		st.querySelector('.menu-strip__track').style.transform = 'translateX(' + (-pos) + 'px)';
-	}
-	function slideStep(t) {
-		const st = slider.st;
-		if (!st || !st.isConnected || !state.open) { slider.st = null; slider.raf = 0; return; }
-		const dt = slider.t ? Math.min(t - slider.t, 100) : 0;
-		slider.t = t;
-		st.dataset.pos = (+st.dataset.pos || 0) + SLIDE_SPEED * dt / 1000;
-		paintStrip(st);
-		slider.raf = requestAnimationFrame(slideStep);
+	const slideFrames = (P) => [{ transform: 'translateX(0)' }, { transform: 'translateX(' + (-P) + 'px)' }];
+	// A new period (the strip refitted): the same speed, the pictures where they were
+	function setPeriod(st, P) {
+		const anim = slides.get(st);
+		if (!anim || !P) { return; }
+		const duration = P / SLIDE_SPEED * 1000;
+		const was = anim.effect.getTiming().duration;
+		if (was === duration) { return; }
+		const at = was > 1 ? (anim.currentTime % was) / was : 0;
+		anim.effect.setKeyframes(slideFrames(P));
+		anim.effect.updateTiming({ duration });
+		anim.currentTime = at * duration;
 	}
 	function slideOn(st) {
-		if (st === slider.st) { return; }
-		cancelAnimationFrame(slider.raf);
-		slider.st = null;
-		slider.raf = 0;
-		slider.t = 0;
-		if (!st || still() || !loopStrip(st)) { return; }
-		slider.st = st;
-		slider.raf = requestAnimationFrame(slideStep);
+		if (st === sliding) { return; }
+		if (sliding && slides.has(sliding)) { slides.get(sliding).pause(); }
+		sliding = null;
+		if (!st || still() || !state.open) { return; }
+		const anim = loopStrip(st);
+		if (!anim) { return; }
+		sliding = st;
+		anim.play();
 	}
 	panel.addEventListener('pointerover', (e) => {
 		if (e.pointerType !== 'mouse' && e.pointerType !== 'pen') { return; }
@@ -1112,6 +1116,7 @@ export function createMenu(root, toggle) {
 			else if (state.data) { focusStart(); }
 			else { const sel = tabs.find((b) => b.dataset.tab === first); if (sel) { sel.focus({ preventScroll: true }); } }
 		} else {
+			slideOn(null);
 			state.last = state.data && page ? snapshot() : null;   // to open again as it was
 			state.focusMarked = false;
 			select(START.tab);   // closed, the page's own tab is the one shown whole
