@@ -252,6 +252,7 @@
     var t = e.target;
     if (t && (t.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName))) return;
     if (document.querySelector('.pswp--open')) return; // a lightbox has the arrows
+    if (t && t.closest && t.closest('#site-menu')) return; // the menu's own (docked beside the page)
     var track = mostInView();
     if (!track) return;
     e.preventDefault();

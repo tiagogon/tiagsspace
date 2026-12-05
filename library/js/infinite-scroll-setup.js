@@ -49,6 +49,13 @@
 	var MAX_REBUILD_PAGES = 30;
 	var REVEAL_AFTER = 1500;
 
+	// The page's own width: the window's, less the menu's sheet while it is docked beside the
+	// page (library/js/menu/menu.js, html.menu-docked)
+	function pageWidth() {
+		var sheet = document.documentElement.classList.contains( 'menu-docked' ) && document.getElementById( 'site-menu' );
+		return window.innerWidth - ( sheet ? sheet.offsetWidth : 0 );
+	}
+
 	function threshold() {
 		return Math.max( 1600, Math.round( window.innerHeight * 2.5 ) );
 	}
@@ -150,7 +157,7 @@
 			if ( savedByClick ) {
 				return;
 			}
-			var hit = document.elementFromPoint( window.innerWidth / 2, 100 );
+			var hit = document.elementFromPoint( pageWidth() / 2, 100 );
 			var item = hit && hit.closest ? hit.closest( itemSelector ) : null;
 			save( item && container.contains( item ) && anchorOf( item ) ? item : null );
 		} );
@@ -330,6 +337,12 @@
 				frame = 0;
 				infScroll.options.scrollThreshold = threshold();
 			} );
+		} );
+		// The page narrowed or widened beside the menu (menu.js): it is taller or shorter now
+		window.addEventListener( 'tiagsspace:page-width', function () {
+			if ( infScroll.options.loadOnScroll && infScroll.getBottomDistance() <= infScroll.options.scrollThreshold ) {
+				infScroll.loadNextPage();
+			}
 		} );
 
 		$container.on( 'append.infiniteScroll', function ( event, body, path, items ) {

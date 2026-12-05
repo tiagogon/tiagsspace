@@ -25,6 +25,14 @@
  *    change is a window resize, which Masonry handles itself; reacting to it
  *    too would lay out twice. Items added later (Infinite Scroll) are observed
  *    after each layout.
+ *
+ * 4. The grid's own width changing while the window's does not (the menu docked
+ *    beside the page, library/js/menu/menu.js) relays out at once: a second
+ *    ResizeObserver on the grid element. A window resize is left to Masonry.
+ *
+ * 5. Every grid is kept in a list: tiagsspaceMasonry.layoutAll() lays them all out
+ *    at once, synchronously (the menu calls it right after narrowing the page, so
+ *    it can keep the visitor's place in the same frame).
  */
 ( function ( window, $ ) {
 	'use strict';
@@ -87,6 +95,30 @@
 		msnry.on( 'layoutComplete', observeItems );
 	}
 
+	var grids = [];
+
+	function watchWidth( msnry ) {
+		if ( ! ( 'ResizeObserver' in window ) ) {
+			return;
+		}
+		var winW = window.innerWidth;
+		var frame = 0;
+		new ResizeObserver( function ( entries ) {
+			if ( window.innerWidth !== winW ) { // a window resize: Masonry's own
+				winW = window.innerWidth;
+				return;
+			}
+			var w = entries[ 0 ].contentRect.width; // the content box, as Masonry's size.innerWidth
+			if ( frame || ! msnry.size || Math.abs( msnry.size.innerWidth - w ) < 0.5 ) {
+				return; // laid out at this width already (layoutAll())
+			}
+			frame = window.requestAnimationFrame( function () {
+				frame = 0;
+				layoutInstant( msnry );
+			} );
+		} ).observe( msnry.element );
+	}
+
 	window.tiagsspaceMasonry = function ( element, options ) {
 		var $grid = $( element );
 		if ( ! $grid.length ) {
@@ -97,6 +129,17 @@
 		snapColumns( msnry );
 		msnry.layout(); // the first layout is instant
 		watchHeights( msnry );
+		if ( grids.indexOf( msnry ) < 0 ) {
+			grids.push( msnry );
+			watchWidth( msnry );
+		}
 		return msnry;
+	};
+
+	window.tiagsspaceMasonry.layoutAll = function () {
+		grids = grids.filter( function ( m ) {
+			return m.element && m.element.isConnected;
+		} );
+		grids.forEach( layoutInstant );
 	};
 } )( window, window.jQuery );

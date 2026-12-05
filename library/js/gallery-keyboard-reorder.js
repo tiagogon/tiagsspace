@@ -318,6 +318,7 @@
         var tag = e.target.tagName;
         if ( tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || e.target.isContentEditable ) return;
         if ( e.metaKey || e.ctrlKey || e.altKey ) return;
+        if ( e.target.closest && e.target.closest( '#site-menu' ) ) return; // keys in the menu, docked beside the page
 
         var key = e.key;
 

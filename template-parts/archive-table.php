@@ -228,9 +228,13 @@ $total = $table_query->found_posts;
         var vh = window.innerHeight;
         var offsetX = 20;
         var offsetY = 10;
+        // The page's own width: less the menu's sheet while it is docked beside the page
+        // (library/js/menu/menu.js), so the preview never opens over the sheet
+        var sheet = document.documentElement.classList.contains('menu-docked') && document.getElementById('site-menu');
+        var pw = vw - (sheet ? sheet.offsetWidth : 0);
 
-        // Horizontal: cursor in left half → show right, cursor in right half → show left
-        if (e.clientX < vw / 2) {
+        // Horizontal: cursor in the page's left half → show right, right half → show left
+        if (e.clientX < pw / 2) {
             preview.style.left = (e.clientX + offsetX) + 'px';
             preview.style.right = 'auto';
         } else {

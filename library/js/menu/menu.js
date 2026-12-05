@@ -771,8 +771,8 @@ export function createMenu(root, toggle) {
 	}, true);
 
 	/* ---------- Opening and closing ---------- */
-	// Everything outside the menu is inert while it is open, except the plus (and the folder)
-	// that close it. The page stays in view beside the sheet (Tiago, 5 Dec 2026), but still.
+	// Covering (below xl), everything outside the menu is inert while it is open, except the plus
+	// (and the folder) that close it; the page stays in view beside it, but still.
 	let inerted = [];
 	function setInert(on) {
 		inerted.forEach((el) => { el.inert = false; });
@@ -801,24 +801,87 @@ export function createMenu(root, toggle) {
 		const dx = root.getBoundingClientRect().left - (html.clientWidth - root.offsetWidth);   // the sheet's slide, not yet in
 		root.classList.toggle('shows-name', !a || !a.width || Math.abs(a.top - b.top) > 1 || Math.abs(a.left - (b.left - dx)) > 1);
 	}
+	/* ---------- Docked: the page live beside the sheet (from 1200px) ---------- */
+	// From xl the sheet takes the right of the window and the page keeps working in what is
+	// left (Tiago, 5 Dec 2026): it scrolls, its links work, its grids narrow to the tablet
+	// columns (_region-menu.scss) and lay out again at once. Below xl the sheet covers the
+	// window and the page holds still and inert behind it, as before.
+	const XL = matchMedia('(min-width: 1200px)');
+	const docks = () => XL.matches;
+	const docked = () => html.classList.contains('menu-docked');
+	// The visitor's place on the page: a picture, an item or a paragraph at 30% of the window's
+	// height, looked for from the middle of the page's own width outwards (the middle may be a
+	// gap between thumbnails), and where it is, so it is put back after the page reflows. Never
+	// a whole article or section: their top does not move when the page narrows.
+	const ANCHOR = 'figure, .item, .masonry-item, img, video, picture, li, p, h1, h2, h3, blockquote';
+	function pageAnchor() {
+		const w = window.innerWidth - (docked() ? root.offsetWidth : 0);
+		const y = window.innerHeight * 0.3;
+		for (const f of [0.5, 0.4, 0.6, 0.3, 0.7, 0.2, 0.8, 0.1, 0.9]) {
+			const hit = document.elementFromPoint(w * f, y);
+			const el = hit && !root.contains(hit) && hit.closest(ANCHOR);
+			if (el) { return { el, top: el.getBoundingClientRect().top }; }
+		}
+		return null;
+	}
+	// Change the page's width (change()), lay its grids out at once, keep the visitor's place.
+	// at: the place taken before a view transition began (inside one, elementFromPoint() hits
+	// the transition's own layer and finds nothing on the page)
+	function reflow(change, at) {
+		const a = at === undefined ? pageAnchor() : at;
+		change();
+		if (window.tiagsspaceMasonry && window.tiagsspaceMasonry.layoutAll) { window.tiagsspaceMasonry.layoutAll(); }
+		if (a && a.el.isConnected) {
+			const d = a.el.getBoundingClientRect().top - a.top;
+			if (Math.abs(d) > 0.5) { window.scrollBy(0, d); }
+		}
+		window.dispatchEvent(new Event('tiagsspace:page-width'));
+	}
+	// Docked or covering, while open: the page live or held still and inert; the sheet a
+	// region beside the page or a dialog over it
+	function applyMode() {
+		const dock = state.open && docks();
+		html.classList.toggle('menu-docked', dock);
+		if (dock || !state.open) { root.removeAttribute('role'); } else { root.setAttribute('role', 'dialog'); }
+		const sbw = window.innerWidth - html.clientWidth;   // the scrollbar the page loses while locked
+		if (state.open && !dock && sbw > 0) { html.style.setProperty('--menu-sbw', sbw + 'px'); } else { html.style.removeProperty('--menu-sbw'); }
+		setInert(state.open && !dock);
+	}
+	XL.addEventListener('change', () => { if (state.open) { reflow(applyMode); } });
+
 	// tab: the tab to open on (the lines open on Links), else the page's own. by: the icon
-	// that opened it, which gets the focus back on closing
+	// that opened it, which gets the focus back on closing. Docking and undocking on a big
+	// screen run inside a view transition where the browser has them: the sheet slides as one
+	// piece and the page cross-fades from one width to the other (_region-menu.scss); else the
+	// sheet's own CSS slide, the page reflowing at once.
 	let opener = toggle || lines;
 	function setOpen(open, quiet, tab, by) {
 		if (open === state.open) { return; }
+		const moves = open ? docks() : docked();
+		if (moves && !quiet && document.startViewTransition && !still() && document.visibilityState === 'visible') {
+			const at = pageAnchor();
+			html.classList.add('menu-vt', open ? 'menu-vt-open' : 'menu-vt-close');
+			const vt = document.startViewTransition(() => applyOpen(open, quiet, tab, by, at));
+			vt.finished.finally(() => html.classList.remove('menu-vt', 'menu-vt-open', 'menu-vt-close'));
+			return;
+		}
+		applyOpen(open, quiet, tab, by);
+	}
+	function applyOpen(open, quiet, tab, by, at) {
+		if (open === state.open) { return; }
 		state.open = open;
 		if (open) { opener = by || toggle || lines; root.scrollTop = 0; nameShown(); }
-		const sbw = window.innerWidth - html.clientWidth;   // the scrollbar the page loses while locked
-		if (open && sbw > 0) { html.style.setProperty('--menu-sbw', sbw + 'px'); } else { html.style.removeProperty('--menu-sbw'); }
-		html.classList.toggle('menu-open', open);
-		root.classList.toggle('is-open', open);
+		reflow(() => {
+			html.classList.toggle('menu-open', open);
+			root.classList.toggle('is-open', open);
+			applyMode();
+		}, at);
 		[toggle, lines].forEach((b) => {
 			if (!b) { return; }
 			b.classList.toggle('is-open', open);
 			b.setAttribute('aria-expanded', open ? 'true' : 'false');
 		});
 		if (lines) { lines.setAttribute('aria-label', (words.lines || {})[open ? 'close' : 'open'] || ''); }
-		setInert(open);
 		root.inert = !open;
 		if (open) {
 			state.sort = null;
@@ -834,6 +897,16 @@ export function createMenu(root, toggle) {
 			if (!quiet) { opener.focus({ preventScroll: true }); }
 		}
 	}
+
+	// A link in the sheet to the page already shown, docked: no reload, the page goes to its top
+	root.addEventListener('click', (e) => {
+		const a = e.target.closest('a[href]');
+		if (!a || !docked() || e.defaultPrevented || e.button || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || a.target) { return; }
+		const to = new URL(a.href, location.href);
+		if (to.origin + to.pathname + to.search !== location.origin + location.pathname + location.search) { return; }
+		e.preventDefault();
+		window.scrollTo({ top: 0, behavior: still() ? 'auto' : 'smooth' });
+	});
 
 	// The data is asked for when the visitor is about to open the menu
 	const warm = () => { load().catch(() => {}); };
@@ -865,13 +938,14 @@ export function createMenu(root, toggle) {
 		lines.addEventListener('touchstart', warm, { passive: true });
 	}
 
-	// A press on the page beside the sheet closes it (Tiago, 5 Dec 2026). The page is inert, so
+	// Covering (below xl), a press on the page beside the sheet closes it (Tiago, 5 Dec 2026). Docked,
+	// the page is live and only the plus, Esc and M close it. The page is inert, so
 	// the press reaches the document itself; the plus and the folder close it on their own. The
 	// click that follows is swallowed, so it never lands on the page as the menu goes.
 	let closing = false;
 	const outside = (t) => !root.contains(t) && !(toggle && toggle.contains(t)) && !(lines && lines.contains(t));
 	document.addEventListener('pointerdown', (e) => {
-		closing = state.open && e.button === 0 && outside(e.target);
+		closing = state.open && !docked() && e.button === 0 && outside(e.target);
 	}, true);
 	document.addEventListener('click', (e) => {
 		if (!closing) { return; }
@@ -881,24 +955,26 @@ export function createMenu(root, toggle) {
 		setOpen(false);
 	}, true);
 
-	// M opens and closes the menu, Esc closes it. M is left alone in a field, with a modifier,
-	// in fullscreen and while a lightbox is open (PhotoSwipe, Hyper's Intense viewer).
+	// M opens and closes the menu, Esc closes it. Both are left alone while a lightbox is open
+	// (PhotoSwipe, Hyper's Intense viewer: its Esc is the lightbox's) or a film fills the window;
+	// M also in a field, with a modifier and in fullscreen.
 	const typing = (el) => el && (el.isContentEditable || /^(INPUT|SELECT|TEXTAREA)$/.test(el.tagName));
-	const lightboxOpen = () => !!document.querySelector('.pswp--open, body > figure[style*="z-index: 999999"]');
+	const lightboxOpen = () => !!document.querySelector('.pswp--open, body > figure[style*="z-index: 999999"], .media--film.sim-fs');
 	document.addEventListener('keydown', (e) => {
-		if (e.defaultPrevented) { return; }
+		if (e.defaultPrevented || lightboxOpen()) { return; }
 		if (e.key === 'Escape' && state.open) { e.preventDefault(); setOpen(false); return; }
 		if ((e.key === 'm' || e.key === 'M') && !e.metaKey && !e.ctrlKey && !e.altKey && !typing(e.target)
-			&& !document.fullscreenElement && !lightboxOpen()) {
+			&& !document.fullscreenElement) {
 			e.preventDefault();
 			if (!state.open) { warm(); }
 			setOpen(!state.open);
 		}
 	});
 
-	// Back to a page kept in the back/forward cache: the menu shows closed, without its fade
+	// Back to a page kept in the back/forward cache: covering, the menu shows closed, without its
+	// slide; docked it stays as it was left
 	window.addEventListener('pageshow', (e) => {
-		if (!e.persisted || !state.open) { return; }
+		if (!e.persisted || !state.open || docked()) { return; }
 		root.classList.add('is-instant');
 		setOpen(false, true);
 		requestAnimationFrame(() => requestAnimationFrame(() => root.classList.remove('is-instant')));
