@@ -51,7 +51,7 @@ return array(
     // The header word of a series archive, when it differs from
     // tiagsspace_series_ui_name( $type, 'archive' ).
     'archive_word' => array(
-        'films' => 'Film',
+        'films' => 'Movimento',   // Tiago, 5 Dec 2026: on trial for some days or weeks; SEO words stay "Films"
     ),
 
     // The word before a term on a taxonomy archive: "Tiags' Space / Place / Berlin".
