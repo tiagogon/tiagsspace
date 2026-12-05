@@ -35,7 +35,7 @@ export function createMenu(root, toggle) {
 	const lines = document.querySelector('#site-header .menu-lines');
 	const START = { tab: root.dataset.tab || 'series', key: root.dataset.key || '' };
 	const state = { open: false, tab: START.tab, sort: null, data: null, loading: null, focusMarked: false,
-		map: null, mapBusy: false, pointed: undefined, tapped: undefined, centerTimer: 0 };
+		map: null, mapBusy: false, pointed: undefined, tapped: undefined, centerTimer: 0, restoring: null };
 	let page = null;   // the page on screen (.menu__page in the panel): the tab's table, and the map
 
 	/* ---------- Motion: the stylesheet's values ---------- */
@@ -56,14 +56,31 @@ export function createMenu(root, toggle) {
 	const still = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 	/* ---------- Data ---------- */
+	// The data is kept for the tab's life in sessionStorage too, as the text it came as, after
+	// its address (which carries the data's version): the next page draws the menu at once,
+	// without waiting for the network (the menu kept open across pages, restore() below).
+	const CACHE = 'tiagsspace-menu-data';
+	const valid = (d) => d && d.version === DATA_VERSION && d.tabs;
+	function cached() {
+		try {
+			const raw = sessionStorage.getItem(CACHE) || '';
+			const cut = raw.indexOf('\n');
+			if (cut < 0 || raw.slice(0, cut) !== root.dataset.src) { return null; }
+			const d = JSON.parse(raw.slice(cut + 1));
+			return valid(d) ? d : null;
+		} catch (e) { return null; }
+	}
 	function load() {
+		if (!state.data) { state.data = cached(); }
 		if (state.data) { return Promise.resolve(state.data); }
 		if (!state.loading) {
 			state.loading = fetch(root.dataset.src, { headers: { Accept: 'application/json' } })
-				.then((r) => { if (!r.ok) { throw new Error('HTTP ' + r.status); } return r.json(); })
-				.then((d) => {
-					if (!d || d.version !== DATA_VERSION || !d.tabs) { throw new Error('menu data version'); }
+				.then((r) => { if (!r.ok) { throw new Error('HTTP ' + r.status); } return r.text(); })
+				.then((text) => {
+					const d = JSON.parse(text);
+					if (!valid(d)) { throw new Error('menu data version'); }
 					state.data = d;
+					try { sessionStorage.setItem(CACHE, root.dataset.src + '\n' + text); } catch (e) { /* full or off: the network next time */ }
 					return d;
 				})
 				.catch((e) => { state.loading = null; throw e; });
@@ -151,11 +168,14 @@ export function createMenu(root, toggle) {
 		clearTimeout(parkTimer);
 		parkTimer = setTimeout(() => { if (state.open) { watchVideos(); } }, 1500);
 	}
+	// Docked, the menu goes on to the next page open: its pictures stay as they are (Firefox then
+	// reloads on Back, and the menu opens again from the history entry, restore())
 	root.addEventListener('pointerdown', (e) => {
+		if (docked()) { return; }
 		if (e.button === 0 && !e.metaKey && !e.ctrlKey && !e.shiftKey && e.target.closest('a[href]:not([target])')) { park(); }
 	});
 	root.addEventListener('keydown', (e) => {
-		if (e.key === 'Enter' && e.target.closest('a[href]:not([target])')) { park(); }
+		if (e.key === 'Enter' && !docked() && e.target.closest('a[href]:not([target])')) { park(); }
 	});
 
 	/* ---------- The tables ---------- */
@@ -488,7 +508,9 @@ export function createMenu(root, toggle) {
 		void panel.offsetWidth;
 		panel.classList.add('is-ready');
 		settlePage(tab);
-		if (state.focusMarked) { state.focusMarked = false; focusStart(); }
+		if (state.restoring) { applyRestore(); }
+		else if (state.focusMarked) { state.focusMarked = false; focusStart(); }
+		saveSoon();
 	}
 
 	/* ---------- The slide ---------- */
@@ -705,6 +727,7 @@ export function createMenu(root, toggle) {
 			if (state.pointed) { placeFocus(state.pointed); }
 			const again = page.querySelector('[data-sort="' + k + '"]');
 			if (again) { again.focus(); }
+			saveSoon();
 			return;
 		}
 		const tw = e.target.closest('[data-open]');
@@ -726,6 +749,7 @@ export function createMenu(root, toggle) {
 				})(tw.dataset.open);
 				fold(parent, shut);
 			}
+			saveSoon();
 			return;
 		}
 		// A click anywhere on a row is a click on its name: its archive (Tiago, 3 Dec 2026), or in
@@ -847,7 +871,7 @@ export function createMenu(root, toggle) {
 		if (state.open && !dock && sbw > 0) { html.style.setProperty('--menu-sbw', sbw + 'px'); } else { html.style.removeProperty('--menu-sbw'); }
 		setInert(state.open && !dock);
 	}
-	XL.addEventListener('change', () => { if (state.open) { reflow(applyMode); } });
+	XL.addEventListener('change', () => { if (state.open) { reflow(applyMode); saveState(); } });
 
 	// tab: the tab to open on (the lines open on Links), else the page's own. by: the icon
 	// that opened it, which gets the focus back on closing. Docking and undocking on a big
@@ -884,11 +908,13 @@ export function createMenu(root, toggle) {
 		if (lines) { lines.setAttribute('aria-label', (words.lines || {})[open ? 'close' : 'open'] || ''); }
 		root.inert = !open;
 		if (open) {
-			state.sort = null;
-			state.focusMarked = !state.data;   // still loading: focus once the rows are in
+			const restoring = state.restoring;   // its own focus and scroll, applyRestore()
+			state.sort = restoring ? restoring.sort || null : null;
+			state.focusMarked = !state.data && !restoring;   // still loading: focus once the rows are in
 			const first = tab || START.tab;
 			show(first, false);
-			if (state.data) { focusStart(); }
+			if (restoring) { /* applyRestore() */ }
+			else if (state.data) { focusStart(); }
 			else { const sel = tabs.find((b) => b.dataset.tab === first); if (sel) { sel.focus({ preventScroll: true }); } }
 		} else {
 			state.focusMarked = false;
@@ -896,6 +922,7 @@ export function createMenu(root, toggle) {
 			videos().forEach((v) => v.pause());
 			if (!quiet) { opener.focus({ preventScroll: true }); }
 		}
+		saveState();
 	}
 
 	// A link in the sheet to the page already shown, docked: no reload, the page goes to its top
@@ -907,6 +934,87 @@ export function createMenu(root, toggle) {
 		e.preventDefault();
 		window.scrollTo({ top: 0, behavior: still() ? 'auto' : 'smooth' });
 	});
+
+	/* ---------- Across pages: the menu stays open (docked, from 1200px) ---------- */
+	// A click on one of the menu's links leaves a note for the next page (menu-restore.js reads
+	// it before the first paint): the tab, the menu's scroll, the "+" rows open, Place's sort,
+	// the row clicked and whether it was the keyboard. The row keeps its two lines until the
+	// page goes. The menu's state is also kept in this page's history entry
+	// (history.state.tgMenu, the address untouched), so Back or a reload finds it as it was
+	// left; closing by hand writes null. Covering (below xl) nothing is kept.
+	const NEXT = 'tiagsspace-menu-next';
+	function snapshot() {
+		return {
+			tab: state.tab,
+			scroll: Math.round(root.scrollTop),
+			sort: state.sort,
+			open: page ? Array.from(page.querySelectorAll('[data-open][aria-expanded="true"]')).map((b) => b.dataset.open) : []
+		};
+	}
+	let saveTimer = 0;
+	function saveState() {
+		clearTimeout(saveTimer);
+		try {
+			const st = history.state && typeof history.state === 'object' ? history.state : {};
+			const tgMenu = state.open && docked() ? snapshot() : null;
+			if (!tgMenu && !st.tgMenu) { return; }
+			history.replaceState(Object.assign({}, st, { tgMenu }), '');
+		} catch (e) { /* a browser that limits replaceState: the next change writes it */ }
+	}
+	// The menu's scroll and the rest settle a moment before they are written (well under
+	// Safari's limit on replaceState); leaving the page writes at once
+	function saveSoon() { if (state.open && docked()) { clearTimeout(saveTimer); saveTimer = setTimeout(saveState, 400); } }
+	root.addEventListener('scroll', saveSoon, { passive: true });
+	window.addEventListener('pagehide', () => { if (state.open) { saveState(); } });
+
+	root.addEventListener('click', (e) => {
+		const a = e.target.closest('a[href]');
+		if (!a || !docked() || e.defaultPrevented || e.button || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || a.target || a.hasAttribute('download')) { return; }
+		const to = new URL(a.href, location.href);
+		if (to.origin !== location.origin || !/^https?:$/.test(to.protocol)) { return; }
+		const tr = a.closest('tr');
+		try {
+			sessionStorage.setItem(NEXT, JSON.stringify(Object.assign(snapshot(), {
+				url: to.href.split('#')[0],
+				key: tr ? tr.dataset.key : null,
+				keys: root.dataset.input === 'keys',
+				t: Date.now()
+			})));
+		} catch (err) { /* no storage: the next page opens with the menu closed */ }
+		if (tr) { tr.classList.add('is-pending'); }
+		saveState();
+	});
+
+	// The next page: drawn open at once (html.menu-restoring, no slide, no rows coming in), on
+	// the same tab, with the same "+" rows open, sort and scroll. The rows come from the kept
+	// data when it is the same version, else from the network (then "..." first). The focus
+	// goes to the row clicked only when the keyboard clicked it; after a mouse click it stays on
+	// the page, where a screen reader starts reading.
+	function restore(m) {
+		if (!docks()) { html.classList.remove('menu-open', 'menu-docked', 'menu-restoring'); return; }
+		state.restoring = m;
+		setTimeout(() => html.classList.remove('menu-restoring'), 4000);   // the data never came: motion back
+		load().catch(() => {});
+		applyOpen(true, true, tabs.some((b) => b.dataset.tab === m.tab) ? m.tab : undefined, lines);
+	}
+	function applyRestore() {
+		const m = state.restoring;
+		state.restoring = null;
+		(m.open || []).forEach((key) => {
+			const btn = page.querySelector('[data-open="' + CSS.escape(key) + '"]');
+			if (!btn) { return; }
+			setTwist(btn, true);
+			childRows(key).forEach((r) => { r.hidden = false; });
+		});
+		fitStrips(true);
+		root.scrollTop = m.scroll || 0;
+		if (m.keys) {
+			const tr = m.key ? page.querySelector('tr[data-key="' + CSS.escape(m.key) + '"]') : null;
+			const target = (tr && tr.querySelector('.menu-table__name a')) || tabs.find((b) => b.dataset.tab === state.tab);
+			if (target) { target.focus({ preventScroll: true }); }
+		}
+		requestAnimationFrame(() => requestAnimationFrame(() => html.classList.remove('menu-restoring')));
+	}
 
 	// The data is asked for when the visitor is about to open the menu
 	const warm = () => { load().catch(() => {}); };
@@ -974,11 +1082,18 @@ export function createMenu(root, toggle) {
 	// Back to a page kept in the back/forward cache: covering, the menu shows closed, without its
 	// slide; docked it stays as it was left
 	window.addEventListener('pageshow', (e) => {
+		root.querySelectorAll('tr.is-pending').forEach((r) => r.classList.remove('is-pending'));
 		if (!e.persisted || !state.open || docked()) { return; }
 		root.classList.add('is-instant');
 		setOpen(false, true);
 		requestAnimationFrame(() => requestAnimationFrame(() => root.classList.remove('is-instant')));
 	});
+
+	if (window.tiagsspaceMenuRestore) {
+		const m = window.tiagsspaceMenuRestore;
+		delete window.tiagsspaceMenuRestore;
+		restore(m);
+	}
 
 	return { open: () => setOpen(true), close: () => setOpen(false), isOpen: () => state.open };
 }

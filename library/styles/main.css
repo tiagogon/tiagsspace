@@ -7081,6 +7081,29 @@ html.menu-open:not(.menu-docked) #lower-header {
   .menu.is-instant, .menu.is-instant * {
     transition: none !important; }
 
+html.menu-restoring .menu {
+  visibility: visible;
+  transform: none;
+  opacity: 1; }
+html.menu-restoring .menu,
+html.menu-restoring .menu *,
+html.menu-restoring #site-header .menu-lines * {
+  transition: none !important; }
+html.menu-restoring .menu-ways[hidden] {
+  display: flex; }
+html.menu-restoring #site-header .menu-lines[hidden] {
+  display: inline-flex; }
+html.menu-restoring #site-header .menu-lines .menu-lines__mark {
+  rotate: 45deg; }
+html.menu-restoring #site-header .menu-lines .menu-lines__l1 {
+  translate: 0 8px;
+  rotate: 45deg; }
+html.menu-restoring #site-header .menu-lines .menu-lines__l2 {
+  scale: 0 1; }
+html.menu-restoring #site-header .menu-lines .menu-lines__l3 {
+  translate: 0 -8px;
+  rotate: -45deg; }
+
 html.menu-docked body {
   padding-right: var(--menu-w); }
 
@@ -7673,6 +7696,10 @@ html.menu-vt-close::view-transition-group(tg-menu) {
   .menu-table tbody.has-focus tr.is-on {
     background-size: 100% 1px, 100% 1px; }
   .menu-table tbody.has-focus tr.is-on:first-child {
+    background-size: 0 1px, 100% 1px; }
+  .menu-table tbody tr.is-pending {
+    background-size: 100% 1px, 100% 1px; }
+  .menu-table tbody tr.is-pending:first-child {
     background-size: 0 1px, 100% 1px; }
   .menu-table tbody a:not([aria-current]):hover,
   .menu-table tbody a:not([aria-current]):focus-visible {

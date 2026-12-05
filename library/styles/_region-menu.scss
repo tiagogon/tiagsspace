@@ -158,6 +158,34 @@ html.menu-open:not(.menu-docked) #lower-header {
   }
 }
 
+// Open again on the next page (library/js/menu/menu-restore.js, before the first paint): drawn
+// open at once, the tabs and the cross already there, nothing sliding or coming in. menu.js
+// draws the rows and lifts the class two frames later.
+html.menu-restoring {
+  .menu {
+    visibility: visible;
+    transform: none;
+    opacity: 1;
+  }
+  .menu,
+  .menu *,
+  #site-header .menu-lines * {
+    transition: none !important;
+  }
+  .menu-ways[hidden] {
+    display: flex;
+  }
+  #site-header .menu-lines[hidden] {
+    display: inline-flex;
+  }
+  #site-header .menu-lines {
+    .menu-lines__mark { rotate: 45deg; }
+    .menu-lines__l1 { translate: 0 8px; rotate: 45deg; }
+    .menu-lines__l2 { scale: 0 1; }
+    .menu-lines__l3 { translate: 0 -8px; rotate: -45deg; }
+  }
+}
+
 // ---------- Docked (from xl): the page live beside the sheet ----------
 // The page keeps to what the sheet leaves (Tiago, 5 Dec 2026). Its columns become the tablet
 // ones (col-md-N, offset-md-N win over lg/xl), the layout the theme already has for a 560–960px
@@ -501,6 +529,13 @@ html.menu-vt-close::view-transition-group(tg-menu) {
     @include menu-lines(100%, 100%);
   }
   tbody.has-focus tr.is-on:first-child {
+    @include menu-lines(0, 100%);
+  }
+  // The row clicked, while the next page comes (docked, the menu stays open on it)
+  tbody tr.is-pending {
+    @include menu-lines(100%, 100%);
+  }
+  tbody tr.is-pending:first-child {
     @include menu-lines(0, 100%);
   }
   tbody a:not([aria-current]):hover,

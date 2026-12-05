@@ -34,6 +34,17 @@ add_action( 'wp_enqueue_scripts', function () {
 } );
 
 /**
+ * The menu open again before the first paint, after one of its links or on Back (from
+ * 1200px): printed inline at the top of <head>, no request. See library/js/menu/menu-restore.js.
+ */
+add_action( 'wp_head', function () {
+	$file = get_template_directory() . '/library/js/menu/menu-restore.js';
+	if ( is_readable( $file ) ) {
+		echo "<script>\n" . file_get_contents( $file ) . "</script>\n"; // phpcs:ignore WordPress.Security.EscapeOutput,WordPress.WP.AlternativeFunctions -- the theme's own file
+	}
+}, 1 );
+
+/**
  * A theme file's address with its version (the server keeps static files a year): the map's
  * script and its coast, fetched by menu.js the first time Place is shown.
  */
