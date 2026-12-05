@@ -215,9 +215,10 @@ export function createMenu(root, toggle) {
 			+ (r.parent ? ' data-parent="' + esc(r.parent) + '" hidden' : '')
 			+ (depth ? ' style="--menu-depth:' + depth + '"' : '') + '>';
 	}
-	function nameCell(tab, r, before) {
-		return '<td class="menu-table__name">' + (before || '')
-			+ '<a href="' + esc(r.url) + '" class="menu-to-archive"' + (isMarked(tab, r) ? ' aria-current="page"' : '') + '>' + esc(r.name) + '</a></td>';
+	// The "+" / "−" stands after the name (Tiago, 5 Dec 2026), so the rows it opens read as nested under it
+	function nameCell(tab, r, after) {
+		return '<td class="menu-table__name">'
+			+ '<a href="' + esc(r.url) + '" class="menu-to-archive"' + (isMarked(tab, r) ? ' aria-current="page"' : '') + '>' + esc(r.name) + '</a>' + (after || '') + '</td>';
 	}
 	const twist = (r, label) => '<button type="button" class="menu-tw" aria-expanded="false" data-open="' + esc(r.key) + '" aria-label="' + label + '"><span aria-hidden="true">+</span></button>';
 	// The pictures' column has no word on screen (Tiago, 4 Dec 2026): the strip says it; screen readers still get one
@@ -250,9 +251,9 @@ export function createMenu(root, toggle) {
 					+ cell('year', '') + '<td class="menu-table__name">' + link(r) + '</td>'
 					+ cell('im', strip(r)) + '</tr>';
 			}
-			const before = kids.has(r.key) ? twist(r, fmt(words.openMonths, r.name)) : '<span class="menu-tw" aria-hidden="true"></span>';
+			const after = kids.has(r.key) ? twist(r, fmt(words.openMonths, r.name)) : '';
 			return rowStart(r, 0, ' is-archive')
-				+ '<td class="menu-table__name menu-table__year">' + before + link(r) + '</td>' + cell('month', '')
+				+ '<td class="menu-table__name menu-table__year">' + link(r) + after + '</td>' + cell('month', '')
 				+ cell('im', strip(r)) + '</tr>';
 		}).join('');
 		return table('time', ['4.8em', '7em', ''], [[esc(H.year)], [esc(H.month)], [imagesHead]], body);
@@ -356,10 +357,12 @@ export function createMenu(root, toggle) {
 		btn.querySelector('span').textContent = open ? '−' : '+';
 	}
 	const childRows = (key) => Array.from(page.querySelectorAll('tr[data-parent="' + CSS.escape(key) + '"]'));
-	// The marked row may sit behind a "+" (a Log branch, a month, a kind): its parents open at once
+	// The marked row may sit behind a "+" (a Log branch, a month, a kind): its parents open at
+	// once. Its own rows open too (the Log's branches, a year's months): the page shown is that
+	// row's, and they are the next step in (Tiago, 5 Dec 2026)
 	function openToMarked(tab) {
 		if (tab !== START.tab || !START.key) { return; }
-		const chain = [];
+		const chain = [START.key];
 		let tr = page.querySelector('tr[data-key="' + CSS.escape(START.key) + '"]');
 		while (tr && tr.dataset.parent) {
 			chain.unshift(tr.dataset.parent);
@@ -989,7 +992,15 @@ export function createMenu(root, toggle) {
 		if (to.origin + to.pathname + to.search !== location.origin + location.pathname + location.search) { return; }
 		e.preventDefault();
 		window.scrollTo({ top: 0, behavior: still() ? 'auto' : 'smooth' });
+		openRowOf(a);
 	});
+	// A row with rows behind its "+" opens them when its link is followed (Tiago, 5 Dec 2026: the
+	// Log clicked shows its branches, to go further in); the next page finds them open
+	function openRowOf(a) {
+		const tr = a.closest('tr');
+		const tw = tr && tr.querySelector('[data-open][aria-expanded="false"]');
+		if (tw) { setTwist(tw, true); unfold(tr, childRows(tw.dataset.open)); saveSoon(); }
+	}
 
 	/* ---------- Across pages: the menu stays open (docked, from 1200px) ---------- */
 	// A click on one of the menu's links leaves a note for the next page (menu-restore.js reads
@@ -1029,6 +1040,7 @@ export function createMenu(root, toggle) {
 		const to = new URL(a.href, location.href);
 		if (to.origin !== location.origin || !/^https?:$/.test(to.protocol)) { return; }
 		const tr = a.closest('tr');
+		openRowOf(a);
 		try {
 			sessionStorage.setItem(NEXT, JSON.stringify(Object.assign(snapshot(), {
 				url: to.href.split('#')[0],

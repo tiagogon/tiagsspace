@@ -7744,10 +7744,10 @@ html.menu-vt-close::view-transition-group(tg-menu) {
   background-size: 100% 1px;
   transition: background-size calc(var(--menu-open) * 1.4) var(--menu-ease) calc(var(--i, 0) * var(--menu-stagger)); }
 
-.menu-tw {
+.menu .menu-tw {
   display: inline-block;
   width: 1em;
-  margin-left: -.15em;
+  margin-left: .2em;
   text-align: center; }
 
 .menu-strip {
@@ -7976,7 +7976,7 @@ html.menu-vt-close::view-transition-group(tg-menu) {
 
 @media (max-width: 575.98px) {
   .menu-table--time tr.menu-row--month td.menu-table__name {
-    padding-left: 1.95em; } }
+    padding-left: 1.1em; } }
 .first-block {
   padding-top: 83.2px; }
 

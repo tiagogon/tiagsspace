@@ -581,11 +581,12 @@ html.menu-vt-close::view-transition-group(tg-menu) {
   transition: background-size calc(var(--menu-open) * 1.4) var(--menu-ease) calc(var(--i, 0) * var(--menu-stagger));
 }
 
-// The "+" before a name; an empty one keeps Time's years in line
-.menu-tw {
+// The "+" / "−" after a name (Tiago, 5 Dec 2026; it stood before): the rows it opens indent
+// under the name, a nest. One step above `.menu button`'s margin: 0
+.menu .menu-tw {
   display: inline-block;
   width: 1em;
-  margin-left: -.15em;
+  margin-left: .2em;
   text-align: center;
 }
 
@@ -872,9 +873,9 @@ html.menu-vt-close::view-transition-group(tg-menu) {
 .menu-table td.menu-table__name {
   padding-left: calc(var(--menu-depth, 0) * 1.1em);
 }
-// Time on phones: one column, so a month indents under its year
+// Time on phones: one column, so a month indents under its year, as a row behind any "+"
 @include media-breakpoint-down(xs) {
   .menu-table--time tr.menu-row--month td.menu-table__name {
-    padding-left: 1.95em;
+    padding-left: 1.1em;
   }
 }
