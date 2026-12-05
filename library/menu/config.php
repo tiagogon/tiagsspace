@@ -164,7 +164,8 @@ function tiagsspace_menu_words() {
 			'to'     => 'To',
 			'images' => 'Images',
 		),
-		'months'    => array( 'January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December' ),
+		// Time's months, three capitals (Tiago, 5 Dec 2026)
+		'months'    => array( 'JAN', 'FEB', 'MAR', 'APR', 'MAY', 'JUN', 'JUL', 'AUG', 'SEP', 'OCT', 'NOV', 'DEC' ),
 		'open'      => 'Show %s’s branches',
 		'openKinds' => 'Show %s’s kinds',
 		'openMonths' => 'Show the months of %s',

@@ -14,7 +14,7 @@
  * .menu) and are read once here, so they are set in one place.
  */
 
-const DATA_VERSION = 5;   // library/menu/data.php, TIAGSSPACE_MENU_DATA_VERSION
+const DATA_VERSION = 6;   // library/menu/data.php, TIAGSSPACE_MENU_DATA_VERSION
 const GAP = 4;            // px between the pictures of a strip (.menu-strip's gap)
 
 const esc = (t) => String(t == null ? '' : t).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
