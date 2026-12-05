@@ -5,7 +5,7 @@
 // Tiago's design (28 Nov – 4 Dec 2026): change a look here and in menu.js directly.
 //
 // Type: the table's content at $font-size (30), its column heads at $font-size-content (22).
-// Colour: the page's ink and paper only (--tg-ink, --tg-paper-*, _foundations-themes.scss),
+// Colour: the page's ink and plain paper only (--tg-ink, --tg-paper, _foundations-themes.scss),
 // so light, dark and the pages that turn dark with the system follow by themselves.
 // Text is always the ink, never grey. One ink line only, under the column heads; the row
 // pointed at gets a line above and below it.
@@ -33,13 +33,12 @@
   }
 }
 
-// The sheet's paper is the lightbox's (Tiago, 4 Dec 2026): the page's gradient, light or
-// dark, over the whole window at 95%, so the page shows faintly through
-// (_component-lightbox.scss and its bgOpacity .95 in library/js/lightbox.js; change them
-// together). No shadow. What is held while the list scrolls (the menu's line, the column
+// The sheet's paper: pure white, pure black on a dark page (Tiago, 5 Dec 2026; before, the
+// page's gradient, as the lightbox), at the lightbox's 95%, so the page shows faintly through
+// below xl (its bgOpacity .95 in library/js/lightbox.js). No shadow. What is held while the list scrolls (the menu's line, the column
 // heads, the map) has no background of its own, so the paper is one everywhere (a second
 // 95% layer would make it more solid): menu.js cuts the rows where they pass under it
-// (clipRows()). Browsers without color-mix() get the top colour, opaque.
+// (clipRows()). Browsers without color-mix() get the paper opaque.
 $menu-paper-alpha: 95%;
 @mixin menu-underline {
   text-decoration: underline;
@@ -131,10 +130,9 @@ html.menu-open:not(.menu-docked) #lower-header {
   overflow-y: auto;
   overscroll-behavior: contain;
   color: var(--tg-ink);
-  background: var(--tg-paper-top);
-  background: linear-gradient(0deg,
-    color-mix(in srgb, var(--tg-paper-bottom) #{$menu-paper-alpha}, transparent),
-    color-mix(in srgb, var(--tg-paper-top) #{$menu-paper-alpha}, transparent));
+  // Pure white, pure black on a dark page (Tiago, 5 Dec 2026; was the page's gradient)
+  background: var(--tg-paper);
+  background: color-mix(in srgb, var(--tg-paper) #{$menu-paper-alpha}, transparent);
   visibility: hidden;
   transform: translateX(100%);
   transition: transform var(--menu-close) ease-in, visibility 0s linear var(--menu-close);
@@ -578,18 +576,12 @@ html.menu-vt-close::view-transition-group(tg-menu) {
   transition: background-size calc(var(--menu-open) * 1.4) var(--menu-ease) calc(var(--i, 0) * var(--menu-stagger));
 }
 
-// The "+" before a name; an empty one keeps Time's two words in line
+// The "+" before a name; an empty one keeps Time's years in line
 .menu-tw {
   display: inline-block;
   width: 1em;
   margin-left: -.15em;
   text-align: center;
-}
-
-// Time: a year's rows read as one, with room above each year but the first;
-// the months indent under Posted
-.menu-table--time tr.menu-row--year:not(:first-child) td {
-  padding-top: 28px;
 }
 
 // ---------- The strips: the latest sets' pictures, whole, at one height ----------
@@ -865,25 +857,9 @@ html.menu-vt-close::view-transition-group(tg-menu) {
   .menu-table--links td.menu-table__name {
     grid-column: 1 / -1;
   }
-  .menu-table--time {
-    td.menu-table__year {
-      grid-column: 1 / -1;
-      grid-row: 1;
-      margin-bottom: 4px;
-    }
-    td.menu-table__year:empty {
-      display: none;
-    }
-    td.menu-table__name,
-    td.menu-table__rgp {
-      grid-row: 2;
-    }
-    tr.menu-row--year:not(:first-child) {
-      padding-top: 28px;
-    }
-    tr.menu-row--year:not(:first-child) td {
-      padding-top: 0;
-    }
+  // Time: the year's or the month's name, then the strip; the empty column is left out
+  .menu-table--time td:empty {
+    display: none;
   }
 }
 
@@ -891,6 +867,9 @@ html.menu-vt-close::view-transition-group(tg-menu) {
 .menu-table td.menu-table__name {
   padding-left: calc(var(--menu-depth, 0) * 1.1em);
 }
-.menu-table--time tr.menu-row--month td.menu-table__name {
-  padding-left: 1.95em;
+// Time on phones: one column, so a month indents under its year
+@include media-breakpoint-down(xs) {
+  .menu-table--time tr.menu-row--month td.menu-table__name {
+    padding-left: 1.95em;
+  }
 }

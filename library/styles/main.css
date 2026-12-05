@@ -5152,11 +5152,13 @@ body {
 
 :where(body) {
   --tg-ink: #000;
+  --tg-paper: #fff;
   --tg-paper-bottom: #F2EFE3;
   --tg-paper-top: #E3E5F2; }
 
 :where(body.background-w-dark-color) {
   --tg-ink: #fff;
+  --tg-paper: #000;
   --tg-paper-bottom: #1d1a17;
   --tg-paper-top: #16161b; }
 
@@ -5164,6 +5166,7 @@ body {
   :where(body.white-darkmode),
   :where(body.tiagsssss-color) {
     --tg-ink: #fff;
+    --tg-paper: #000;
     --tg-paper-bottom: #1d1a17;
     --tg-paper-top: #16161b; } }
 html {
@@ -7061,8 +7064,8 @@ html.menu-open:not(.menu-docked) #lower-header {
   overflow-y: auto;
   overscroll-behavior: contain;
   color: var(--tg-ink);
-  background: var(--tg-paper-top);
-  background: linear-gradient(0deg, color-mix(in srgb, var(--tg-paper-bottom) 95%, transparent), color-mix(in srgb, var(--tg-paper-top) 95%, transparent));
+  background: var(--tg-paper);
+  background: color-mix(in srgb, var(--tg-paper) 95%, transparent);
   visibility: hidden;
   transform: translateX(100%);
   transition: transform var(--menu-close) ease-in, visibility 0s linear var(--menu-close); }
@@ -7740,9 +7743,6 @@ html.menu-vt-close::view-transition-group(tg-menu) {
   margin-left: -.15em;
   text-align: center; }
 
-.menu-table--time tr.menu-row--year:not(:first-child) td {
-  padding-top: 28px; }
-
 .menu-strip {
   display: flex;
   gap: 4px;
@@ -7962,25 +7962,14 @@ html.menu-vt-close::view-transition-group(tg-menu) {
   .menu-table--links td.menu-table__name {
     grid-column: 1 / -1; }
 
-  .menu-table--time td.menu-table__year {
-    grid-column: 1 / -1;
-    grid-row: 1;
-    margin-bottom: 4px; }
-  .menu-table--time td.menu-table__year:empty {
-    display: none; }
-  .menu-table--time td.menu-table__name,
-  .menu-table--time td.menu-table__rgp {
-    grid-row: 2; }
-  .menu-table--time tr.menu-row--year:not(:first-child) {
-    padding-top: 28px; }
-  .menu-table--time tr.menu-row--year:not(:first-child) td {
-    padding-top: 0; } }
+  .menu-table--time td:empty {
+    display: none; } }
 .menu-table td.menu-table__name {
   padding-left: calc(var(--menu-depth, 0) * 1.1em); }
 
-.menu-table--time tr.menu-row--month td.menu-table__name {
-  padding-left: 1.95em; }
-
+@media (max-width: 575.98px) {
+  .menu-table--time tr.menu-row--month td.menu-table__name {
+    padding-left: 1.95em; } }
 .first-block {
   padding-top: 83.2px; }
 

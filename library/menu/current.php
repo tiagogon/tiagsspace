@@ -35,8 +35,7 @@ function tiagsspace_menu_current() {
 		return array( 'tab' => 'medium', 'key' => (string) get_queried_object_id() );
 	}
 	if ( is_tax( $tax['time'] ) ) {
-		$term = get_queried_object();
-		return array( 'tab' => 'time', 'key' => ( $term && preg_match( '/^\d{4}$/', $term->name ) ) ? 'd' . $term->name : '' );
+		return array( 'tab' => 'time', 'key' => '' );   // the Dated rows are gone for now (rows.php): no row to mark
 	}
 	if ( is_date() ) {
 		$y = (int) get_query_var( 'year' );

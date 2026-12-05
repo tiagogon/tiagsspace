@@ -21,7 +21,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-const TIAGSSPACE_MENU_DATA_VERSION = 2;   // 2: the About tab (4 Dec 2026)
+const TIAGSSPACE_MENU_DATA_VERSION = 3;   // 2: the About tab (4 Dec 2026); 3: Time, Posted only (5 Dec 2026)
 const TIAGSSPACE_MENU_TRANSIENT    = 'tiagsspace_menu_data';
 
 /**
@@ -100,5 +100,6 @@ function tiagsspace_menu_data() {
  */
 function tiagsspace_menu_hash() {
 	$data = get_transient( TIAGSSPACE_MENU_TRANSIENT );
-	return ( is_array( $data ) && ! empty( $data['hash'] ) ) ? $data['hash'] : '';
+	// An older version's hash is a miss too: the address would bring back the old rows from a cache
+	return ( is_array( $data ) && ! empty( $data['hash'] ) && isset( $data['version'] ) && TIAGSSPACE_MENU_DATA_VERSION === $data['version'] ) ? $data['hash'] : '';
 }

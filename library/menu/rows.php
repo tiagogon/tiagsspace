@@ -237,68 +237,40 @@ function tiagsspace_menu_rows_branches( $sets, $log_open ) {
 // ----- Time -----
 
 /**
- * Two rows per year, newest year first (Tiago, 3 Dec 2026), each one count, one
- * strip, one link. Dated: the sets whose material carries the year (the `from`
- * term, /from/2022/; a set can carry several years). Posted: the sets that went up
- * that year (the year archive, /2022/). The year is written on the year's first
- * row only ("year"). A kind with no set has no row. Posted's months are its
- * children (parent = the Posted row's key), newest first, each to /2022/03/; the
- * material is dated by year alone, so months are Posted only.
+ * One row per year the sets were posted, newest first, to the year archive (/2022/);
+ * its months behind the year's "+" (parent = the year's key, collapsed by default),
+ * newest first, each to /2022/03/ (Tiago, 5 Dec 2026: the date of publication only
+ * for now; the Dated rows, the material's years at /from/2022/, are in git history,
+ * commit 457f90d).
  */
 function tiagsspace_menu_rows_time( $sets ) {
-	$words = tiagsspace_menu_words();
-	$tax   = tiagsspace_menu_config()['taxonomies']['time'];
-
-	$dated = $posted = array();
+	$words  = tiagsspace_menu_words();
+	$posted = array();
 	foreach ( $sets as $id => $s ) {
-		foreach ( $s['years'] as $y ) {
-			$dated[ $y ][] = $id;
-		}
 		$posted[ (int) substr( $s['date'], 0, 4 ) ][] = $id;
 	}
-	$years = array_unique( array_merge( array_keys( $dated ), array_keys( $posted ) ) );
-	rsort( $years );
+	krsort( $posted );
 
 	$rows = array();
-	foreach ( $years as $y ) {
-		$first = true;
-		$term  = isset( $dated[ $y ] ) ? get_term_by( 'name', (string) $y, $tax ) : false;
-		if ( $term ) {
-			$rows[] = array(
-				'key'  => 'd' . $y,
-				'year' => $y,
-				'kind' => 'dated',
-				'name' => $words['dated'],
-				'url'  => get_term_link( $term ),
-			) + tiagsspace_menu_row_sets( $dated[ $y ], $sets );
-			$first = false;
-		}
-		if ( ! empty( $posted[ $y ] ) ) {
-			$row = array(
-				'key'  => 'p' . $y,
-				'kind' => 'posted',
-				'name' => $words['posted'],
-				'url'  => get_year_link( $y ),
-			) + tiagsspace_menu_row_sets( $posted[ $y ], $sets );
-			if ( $first ) {
-				$row = array( 'year' => $y ) + $row;
-			}
-			$rows[] = $row;
+	foreach ( $posted as $y => $ids_y ) {
+		$rows[] = array(
+			'key'  => 'p' . $y,
+			'name' => (string) $y,
+			'url'  => get_year_link( $y ),
+		) + tiagsspace_menu_row_sets( $ids_y, $sets );
 
-			$months = array();
-			foreach ( $posted[ $y ] as $id ) {
-				$months[ (int) substr( $sets[ $id ]['date'], 5, 2 ) ][] = $id;
-			}
-			krsort( $months );
-			foreach ( $months as $m => $ids ) {
-				$rows[] = array(
-					'key'    => 'p' . $y . '-' . $m,
-					'parent' => 'p' . $y,
-					'kind'   => 'month',
-					'name'   => $words['months'][ $m - 1 ],
-					'url'    => get_month_link( $y, $m ),
-				) + tiagsspace_menu_row_sets( $ids, $sets );
-			}
+		$months = array();
+		foreach ( $ids_y as $id ) {
+			$months[ (int) substr( $sets[ $id ]['date'], 5, 2 ) ][] = $id;
+		}
+		krsort( $months );
+		foreach ( $months as $m => $ids ) {
+			$rows[] = array(
+				'key'    => 'p' . $y . '-' . $m,
+				'parent' => 'p' . $y,
+				'name'   => $words['months'][ $m - 1 ],
+				'url'    => get_month_link( $y, $m ),
+			) + tiagsspace_menu_row_sets( $ids, $sets );
 		}
 	}
 	return $rows;

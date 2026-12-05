@@ -14,6 +14,7 @@
 //   --tg-ink            text and lines: #000 on a light page, #fff on a dark one
 //   --tg-paper-bottom   the page gradient, bottom and top (the cursors' and the players'
 //   --tg-paper-top      insides, the icon sprite's gradient stops)
+//   --tg-paper          plain paper: #fff on a light page, #000 on a dark one (the menu)
 // Write `color: var(--tg-ink)` instead of black plus a dark-page override. Colours that
 // are not ink (the tag pills, the Log footer's inverted block, the lightbox, which follows
 // the system scheme only) keep their own rules where they are.
@@ -26,11 +27,13 @@
 
 :where(body) {
   --tg-ink: #{$dark};
+  --tg-paper: #{$white};
   --tg-paper-bottom: #{$tiagsssss-color-bottom};
   --tg-paper-top: #{$tiagsssss-color};
 }
 :where(body.background-w-dark-color) {
   --tg-ink: #{$white};
+  --tg-paper: #{$dark};
   --tg-paper-bottom: #{$tiagsssss-color-darkmode-bottom};
   --tg-paper-top: #{$tiagsssss-color-darkmode};
 }
@@ -38,6 +41,7 @@
   :where(body.white-darkmode),
   :where(body.tiagsssss-color) {
     --tg-ink: #{$white};
+    --tg-paper: #{$dark};
     --tg-paper-bottom: #{$tiagsssss-color-darkmode-bottom};
     --tg-paper-top: #{$tiagsssss-color-darkmode};
   }
