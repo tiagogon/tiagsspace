@@ -45,6 +45,28 @@ add_action( 'wp_head', function () {
 }, 1 );
 
 /**
+ * The menu's links are fetched ahead when pointed at for a moment (about 200ms) or pressed
+ * (speculation rules, "moderate"), so the next page is usually there at the click. Prefetch
+ * only, never prerender: a prerendered page would run menu-restore.js before the click leaves
+ * its note. Core's own rule (conservative, the rest of the site) is untouched; core prints
+ * none for logged-in users.
+ */
+add_action( 'wp_load_speculation_rules', function ( $rules ) {
+	$site = class_exists( 'WP_URL_Pattern_Prefixer' ) ? ( new WP_URL_Pattern_Prefixer() )->prefix_path_pattern( '/*' ) : '/*';
+	$rules->add_rule( 'prefetch', 'tiagsspace-menu', array(
+		'source'    => 'document',
+		'where'     => array(
+			'and' => array(
+				array( 'selector_matches' => '#site-menu a' ),
+				array( 'href_matches' => $site ),
+				array( 'not' => array( 'selector_matches' => '#site-menu a[target], #site-menu a[download]' ) ),
+			),
+		),
+		'eagerness' => 'moderate',
+	) );
+} );
+
+/**
  * A theme file's address with its version (the server keeps static files a year): the map's
  * script and its coast, fetched by menu.js the first time Place is shown.
  */

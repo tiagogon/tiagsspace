@@ -244,6 +244,18 @@ html.menu-vt-open::view-transition-old(tg-menu),
 html.menu-vt-close::view-transition-new(tg-menu) {
   display: none;   // the hidden sheet: only the one on screen moves
 }
+// From one page to the next by one of the menu's links (menu.js opts the page left in on the
+// click, menu-restore.js the page arriving): the sheet and the plus hold still, the old sheet
+// shown until the new one is drawn (so never an empty sheet), and the page cross-fades.
+html.menu-vt-page {
+  .menu { view-transition-name: tg-menu; }
+  #site-header #topbar-right { view-transition-name: tg-plus; }
+  &::view-transition-group(tg-menu) { animation: none; }
+  &::view-transition-old(tg-menu) { animation: none; mix-blend-mode: normal; }
+  &::view-transition-new(tg-menu) { display: none; }
+  &::view-transition-old(root),
+  &::view-transition-new(root) { animation-duration: .25s; }
+}
 html.menu-vt-close::view-transition-group(tg-menu) {
   animation-timing-function: ease-in;
   animation-duration: .35s;

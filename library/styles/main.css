@@ -7464,6 +7464,20 @@ html.menu-vt-open::view-transition-old(tg-menu),
 html.menu-vt-close::view-transition-new(tg-menu) {
   display: none; }
 
+html.menu-vt-page .menu {
+  view-transition-name: tg-menu; }
+html.menu-vt-page #site-header #topbar-right {
+  view-transition-name: tg-plus; }
+html.menu-vt-page::view-transition-group(tg-menu) {
+  animation: none; }
+html.menu-vt-page::view-transition-old(tg-menu) {
+  animation: none;
+  mix-blend-mode: normal; }
+html.menu-vt-page::view-transition-new(tg-menu) {
+  display: none; }
+html.menu-vt-page::view-transition-old(root), html.menu-vt-page::view-transition-new(root) {
+  animation-duration: .25s; }
+
 html.menu-vt-close::view-transition-group(tg-menu) {
   animation-timing-function: ease-in;
   animation-duration: .35s; }

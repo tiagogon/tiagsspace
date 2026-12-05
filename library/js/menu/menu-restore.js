@@ -30,12 +30,29 @@
 		if ( ! note && history.state && history.state.tgMenu ) {
 			note = history.state.tgMenu;
 			note.keys = false;   // Back or a reload: the focus stays on the page
+			note.t = 0;          // and no transition: the page left was not the menu's
 		}
 		if ( ! note ) {
 			return;
 		}
 		window.tiagsspaceMenuRestore = note;
-		document.documentElement.classList.add( 'menu-open', 'menu-docked', 'menu-restoring' );
+		var html = document.documentElement;
+		html.classList.add( 'menu-open', 'menu-docked', 'menu-restoring' );
+		// Arrived from one of the menu's links: the step from the last page is a view transition
+		// (where the browser has them between pages), the sheet held still and the page
+		// cross-fading (_region-menu.scss, html.menu-vt-page). The last page opted in on the
+		// click (menu.js); every other link of the site has no transition.
+		if ( note.t && 'onpagereveal' in window && ! window.matchMedia( '(prefers-reduced-motion: reduce)' ).matches ) {
+			var opt = document.createElement( 'style' );
+			opt.id = 'tg-page-vt';
+			opt.textContent = '@view-transition{navigation:auto}';
+			document.head.appendChild( opt );
+			html.classList.add( 'menu-vt-page' );
+			window.addEventListener( 'pagereveal', function ( e ) {
+				var done = function () { html.classList.remove( 'menu-vt-page' ); opt.remove(); };
+				if ( e.viewTransition ) { e.viewTransition.ready.catch( done ); e.viewTransition.finished.then( done, done ); } else { done(); }   // a transition skipped (a hidden tab) is no error
+			}, { once: true } );
+		}
 	} catch ( e ) {
 		// no storage, no history state: the menu opens closed, as on any page
 	}

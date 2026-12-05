@@ -983,7 +983,18 @@ export function createMenu(root, toggle) {
 		} catch (err) { /* no storage: the next page opens with the menu closed */ }
 		if (tr) { tr.classList.add('is-pending'); }
 		saveState();
+		pageTransition();
 	});
+	// This page opts in to a view transition to the next one (menu-restore.js opts the next
+	// page in): only for this click, so no other link of the site gets one
+	function pageTransition() {
+		if (still() || !('onpagereveal' in window) || document.getElementById('tg-page-vt')) { return; }
+		const opt = document.createElement('style');
+		opt.id = 'tg-page-vt';
+		opt.textContent = '@view-transition{navigation:auto}';
+		document.head.appendChild(opt);
+		html.classList.add('menu-vt-page');
+	}
 
 	// The next page: drawn open at once (html.menu-restoring, no slide, no rows coming in), on
 	// the same tab, with the same "+" rows open, sort and scroll. The rows come from the kept
@@ -1013,7 +1024,18 @@ export function createMenu(root, toggle) {
 			const target = (tr && tr.querySelector('.menu-table__name a')) || tabs.find((b) => b.dataset.tab === state.tab);
 			if (target) { target.focus({ preventScroll: true }); }
 		}
-		requestAnimationFrame(() => requestAnimationFrame(() => html.classList.remove('menu-restoring')));
+		// The pictures in view show as they come, without their fade (the sheet holds still from
+		// one page to the next); the motion comes back once they are in, or after 0.7s
+		let lifted = false;
+		const lift = () => { if (!lifted) { lifted = true; requestAnimationFrame(() => requestAnimationFrame(() => html.classList.remove('menu-restoring'))); } };
+		const bottom = root.getBoundingClientRect().bottom;
+		const wait = Array.from(page.querySelectorAll('.menu-strip__i:not([hidden]) img'))
+			.filter((i) => !i.complete && i.closest('tr:not([hidden])') && i.getBoundingClientRect().top < bottom);
+		let left = wait.length;
+		if (!left) { lift(); return; }
+		const one = () => { if (--left <= 0) { lift(); } };
+		wait.forEach((i) => { i.addEventListener('load', one, { once: true }); i.addEventListener('error', one, { once: true }); });
+		setTimeout(lift, 700);
 	}
 
 	// The data is asked for when the visitor is about to open the menu
@@ -1083,6 +1105,9 @@ export function createMenu(root, toggle) {
 	// slide; docked it stays as it was left
 	window.addEventListener('pageshow', (e) => {
 		root.querySelectorAll('tr.is-pending').forEach((r) => r.classList.remove('is-pending'));
+		const opt = document.getElementById('tg-page-vt');   // back from the next page: no transition left on
+		if (opt) { opt.remove(); }
+		html.classList.remove('menu-vt-page');
 		if (!e.persisted || !state.open || docked()) { return; }
 		root.classList.add('is-instant');
 		setOpen(false, true);
