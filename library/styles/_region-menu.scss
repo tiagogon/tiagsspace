@@ -372,7 +372,7 @@ html.menu-vt-close::view-transition-group(tg-menu) {
   --ways-w: #{map-get($cursor-sizes, folder) + 16px};   // the folder's box: its 8px padding each side
   --ways-icon: #{map-get($cursor-sizes, folder)};
   display: flex;
-  flex: none;
+  flex: 1 0 auto;   // the whole line: Links and About go to its end (below)
   margin-left: calc((var(--ways-w) - var(--ways-icon)) / -2);   // the first icon on the sheet's text edge
   &[hidden] {
     display: none;
@@ -388,6 +388,12 @@ html.menu-vt-close::view-transition-group(tg-menu) {
     --ways-icon: 32px;
     --ways-mark: 14px;
   }
+}
+// Two groups (Tiago, 5 Dec 2026): the ways into the archive (Series, Time, Place, Medium) at
+// the left, Links and About at the right, beside the cross. One tablist still: the slides,
+// the swipe and the arrow keys go through all six in that order.
+.menu .menu-ways__tab[data-tab="links"] {
+  margin-left: auto;
 }
 .menu .menu-ways__tab {
   position: relative;

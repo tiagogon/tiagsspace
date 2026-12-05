@@ -7562,7 +7562,7 @@ html.menu-vt-close::view-transition-group(tg-menu) {
   --ways-w: 58px;
   --ways-icon: 42px;
   display: flex;
-  flex: none;
+  flex: 1 0 auto;
   margin-left: calc((var(--ways-w) - var(--ways-icon)) / -2); }
   .menu-ways[hidden] {
     display: none; }
@@ -7574,6 +7574,9 @@ html.menu-vt-close::view-transition-group(tg-menu) {
       --ways-w: 36px;
       --ways-icon: 32px;
       --ways-mark: 14px; } }
+
+.menu .menu-ways__tab[data-tab="links"] {
+  margin-left: auto; }
 
 .menu .menu-ways__tab {
   position: relative;
