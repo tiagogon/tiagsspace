@@ -174,6 +174,9 @@ function tiagsspace_menu_words() {
 		'map'       => array(
 			'label'    => 'Map of places. Arrows move it, plus and minus zoom, 0 shows the whole map.',
 			'places'   => 'Places',
+			'name'     => 'Map',                     // phones: the line that opens and closes the map
+			'show'     => 'Show the map',
+			'hide'     => 'Hide the map',
 			'zoomIn'   => 'Zoom in',
 			'zoomOut'  => 'Zoom out',
 			'whole'    => 'Whole map',

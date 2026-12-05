@@ -14,7 +14,7 @@
  * .menu) and are read once here, so they are set in one place.
  */
 
-const DATA_VERSION = 4;   // library/menu/data.php, TIAGSSPACE_MENU_DATA_VERSION
+const DATA_VERSION = 5;   // library/menu/data.php, TIAGSSPACE_MENU_DATA_VERSION
 const GAP = 4;            // px between the pictures of a strip (.menu-strip's gap)
 
 const esc = (t) => String(t == null ? '' : t).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
@@ -54,6 +54,10 @@ export function createMenu(root, toggle) {
 		ease: css.getPropertyValue('--menu-ease').trim() || 'ease-out'
 	};
 	const still = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
+	// Phones: a plain list, one line per row, no pictures (Tiago, 5 Dec 2026: too much to look
+	// at and to load); the Place map waits behind its own line
+	const PHONE = matchMedia('(max-width: 575.98px)');
+	const phone = () => PHONE.matches;
 
 	/* ---------- Data ---------- */
 	// The data is kept for the tab's life in sessionStorage too, as the text it came as, after
@@ -92,6 +96,7 @@ export function createMenu(root, toggle) {
 	// Every picture leads to the row's page, never to a single set (Tiago, 3 Dec 2026).
 	// fitStrips() runs them to the column's edge; "+N" stands at the right over a fade.
 	function strip(r) {
+		if (phone()) { return ''; }   // nothing written, so nothing asked for
 		const sets = state.data.sets || {};
 		const items = (r.sets || []).map((id) => sets[id]).filter((s) => s && s.image);
 		const total = r.pictures || items.length;
@@ -274,8 +279,31 @@ export function createMenu(root, toggle) {
 			+ cell('im', strip(r)) + '</tr>').join('');
 		return table('place', ['12em', '3.6em', '3.6em', ''], [th(H.place, 'name'), th(H.from, 'from', 'yr'), th(H.to, 'to', 'yr'), [imagesHead]], body);
 	}
-	const tablePlace = (rows) => '<div class="menu-place">' + placeTable(rows)
-		+ '<figure class="menu-map menu-in" aria-label="' + esc((words.map || {}).places) + '"></figure></div>';
+	const mapFigure = () => '<figure class="menu-map menu-in" aria-label="' + esc((words.map || {}).places) + '"></figure>';
+	// Phones: the list fills the screen, the map comes when asked: its line ("Map +") held at
+	// the top opens it, held at the bottom as elsewhere; nothing is fetched or drawn before
+	const mapLine = () => '<p class="menu-mapline menu-in"><button type="button" class="menu-mapline__tw" data-map aria-expanded="false" aria-label="' + esc((words.map || {}).show) + '">'
+		+ esc((words.map || {}).name) + '<span class="menu-tw" aria-hidden="true">+</span></button></p>';
+	const tablePlace = (rows) => '<div class="menu-place">' + (phone() ? mapLine() + placeTable(rows) : placeTable(rows) + mapFigure()) + '</div>';
+	function phoneMap(on) {
+		const btn = page && page.querySelector('[data-map]');
+		if (!btn) { return; }   // from 576 up the map is always there: what phones chose is kept
+		state.phoneMap = on;
+		const W = words.map || {};
+		btn.setAttribute('aria-expanded', on ? 'true' : 'false');
+		btn.setAttribute('aria-label', on ? W.hide : W.show);
+		btn.querySelector('span').textContent = on ? '−' : '+';
+		const fig = page.querySelector('.menu-map');
+		if (on && !fig) {
+			page.querySelector('.menu-place').insertAdjacentHTML('beforeend', mapFigure());
+			drawMap();
+		} else if (!on && fig) {
+			dropMap();
+			fig.remove();
+			placeFocus(null);
+		}
+		holdWatch();
+	}
 
 	// Medium: the tree, alphabetical at each level; a kind behind its parent's "+"
 	function tableMedium(rows) {
@@ -389,6 +417,7 @@ export function createMenu(root, toggle) {
 			const p = page.querySelector('tr[data-key="' + CSS.escape(tr.dataset.parent) + '"]');
 			tr.hidden = !(open.has(tr.dataset.parent) && p && !p.hidden);
 		});
+		phoneMap(open.has('map'));
 	}
 
 	/* ---------- Place: the map (library/js/menu/menu-map.js, loaded the first time Place shows) ---------- */
@@ -459,10 +488,16 @@ export function createMenu(root, toggle) {
 	// so the rows are cut where they pass under it: each page's table bodies end at the bottom
 	// of what is held at the top (the menu's line, the page's column heads) and at the top of
 	// its map. Measured on every page in the panel, the one leaving in a slide included.
+	// What a page holds at the top under the menu's line: its column heads, or on a phone's
+	// Place (no heads) the map's line
+	function held(pg) {
+		const th = pg.querySelector('thead');
+		return th && th.offsetParent ? th : pg.querySelector('.menu-mapline') || th;
+	}
 	function clipRows() {
 		const band = head.getBoundingClientRect().bottom;
 		panel.querySelectorAll('.menu__page').forEach((pg) => {
-			const th = pg.querySelector('thead');
+			const th = held(pg);
 			const fig = pg.querySelector('.menu-map');
 			const top = th && th.offsetParent ? Math.max(band, th.getBoundingClientRect().bottom) : band;
 			const bottom = fig && fig.offsetParent ? fig.getBoundingClientRect().top : Infinity;
@@ -489,7 +524,7 @@ export function createMenu(root, toggle) {
 		return fig ? fig.offsetHeight : 0;
 	}
 	function heldHeight() {
-		const th = page && page.querySelector('thead');
+		const th = page && held(page);
 		if (th && th.offsetParent) { return Math.max(0, th.getBoundingClientRect().bottom - root.getBoundingClientRect().top); }
 		return head.offsetHeight;
 	}
@@ -525,7 +560,7 @@ export function createMenu(root, toggle) {
 		fitStrips(true);
 		watchVideos();
 		holdWatch();
-		if (tab === 'place') { drawMap(); }
+		if (tab === 'place') { if (phone()) { if (state.phoneMap) { phoneMap(true); } } else { drawMap(); } }
 	}
 	function show(tab, animate) {
 		const from = state.tab;
@@ -778,6 +813,12 @@ export function createMenu(root, toggle) {
 			saveSoon();
 			return;
 		}
+		const mt = e.target.closest('[data-map]');
+		if (mt) {
+			phoneMap(mt.getAttribute('aria-expanded') !== 'true');
+			saveSoon();
+			return;
+		}
 		const tw = e.target.closest('[data-open]');
 		if (tw) {
 			const open = tw.getAttribute('aria-expanded') !== 'true';
@@ -920,6 +961,11 @@ export function createMenu(root, toggle) {
 		setInert(state.open && !dock);
 	}
 	XL.addEventListener('change', () => { if (state.open) { reflow(applyMode); saveState(); } });
+	// Across 576px (a phone turned, a window narrowed) the tab is drawn again, with or without
+	// its pictures, as it was: tab, "+" rows, the map, the scroll
+	PHONE.addEventListener('change', () => {
+		if (state.open && state.data && page) { state.restoring = Object.assign(snapshot(), { keys: false }); show(state.tab, false); }
+	});
 
 	// tab: the tab to open on (the lines open on Links), else the page's own. by: the icon
 	// that opened it, which gets the focus back on closing. Docking and undocking on a big
@@ -1011,7 +1057,8 @@ export function createMenu(root, toggle) {
 			tab: state.tab,
 			scroll: Math.round(root.scrollTop),
 			sort: state.sort,
-			open: page ? Array.from(page.querySelectorAll('[data-open][aria-expanded="true"]')).map((b) => b.dataset.open) : []
+			open: page ? Array.from(page.querySelectorAll('[data-open][aria-expanded="true"]'), (b) => b.dataset.open)
+				.concat(state.phoneMap ? ['map'] : []) : []
 		};
 	}
 	let saveTimer = 0;
