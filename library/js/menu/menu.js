@@ -245,23 +245,14 @@ export function createMenu(root, toggle) {
 		return table('series', ['9em', '3.6em', '3.6em', ''], [[esc(H.series)], [esc(H.from), 'yr'], [esc(H.to), 'yr'], [imagesHead]], body);
 	}
 
-	// Time: a row per year posted, its months behind its "+" (Tiago, 5 Dec 2026). Each row has one
-	// name link (.menu-table__name): the year's in the first column, a month's in the second.
+	// Time: a row per year posted, its months behind its "+", nested under it in the same column
+	// (Tiago, 5 Dec 2026: no Month column)
 	function tableTime(rows) {
 		const kids = kidsOf(rows);
-		const link = (r) => '<a href="' + esc(r.url) + '" class="menu-to-archive"' + (isMarked('time', r) ? ' aria-current="page"' : '') + '>' + esc(r.name) + '</a>';
-		const body = rows.map((r) => {
-			if (r.parent) {
-				return rowStart(r, 0, ' is-archive menu-row--month')
-					+ cell('year', '') + '<td class="menu-table__name">' + link(r) + '</td>'
-					+ cell('im', strip(r)) + '</tr>';
-			}
-			const after = kids.has(r.key) ? twist(r, fmt(words.openMonths, r.name)) : '';
-			return rowStart(r, 0, ' is-archive')
-				+ '<td class="menu-table__name menu-table__year">' + link(r) + after + '</td>' + cell('month', '')
-				+ cell('im', strip(r)) + '</tr>';
-		}).join('');
-		return table('time', ['4.8em', '7em', ''], [[esc(H.year)], [esc(H.month)], [imagesHead]], body);
+		const body = rows.map((r) => rowStart(r, r.parent ? 1 : 0, ' is-archive')
+			+ nameCell('time', r, kids.has(r.key) ? twist(r, fmt(words.openMonths, r.name)) : '')
+			+ cell('im', strip(r)) + '</tr>').join('');
+		return table('time', ['6em', ''], [[esc(H.year)], [imagesHead]], body);
 	}
 
 	// Place: the table, most sets first (the heads re-sort by name and years), then the map (menu-map.js).

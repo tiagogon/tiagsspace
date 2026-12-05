@@ -158,7 +158,6 @@ function tiagsspace_menu_words() {
 		'heads'     => array(
 			'series' => 'Series',
 			'year'   => 'Year',
-			'month'  => 'Month',
 			'place'  => 'Place',
 			'medium' => 'Medium',
 			'from'   => 'From',

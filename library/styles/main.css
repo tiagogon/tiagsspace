@@ -7688,8 +7688,7 @@ html.menu-vt-close::view-transition-group(tg-menu) {
     vertical-align: middle;
     overflow: hidden;
     text-overflow: ellipsis; }
-  .menu-table .menu-table__yr,
-  .menu-table .menu-table__year,
+  .menu-table .menu-table__yr, .menu-table--time .menu-table__name,
   .menu-table .menu-table__rgp {
     font-variant-numeric: tabular-nums; }
   .menu-table td.menu-table__name {
@@ -7973,16 +7972,10 @@ html.menu-vt-close::view-transition-group(tg-menu) {
       margin-top: 8px; }
 
   .menu-table--links td.menu-table__name {
-    grid-column: 1 / -1; }
-
-  .menu-table--time td:empty {
-    display: none; } }
+    grid-column: 1 / -1; } }
 .menu-table td.menu-table__name {
   padding-left: calc(var(--menu-depth, 0) * 1.1em); }
 
-@media (max-width: 575.98px) {
-  .menu-table--time tr.menu-row--month td.menu-table__name {
-    padding-left: 1.1em; } }
 .first-block {
   padding-top: 83.2px; }
 

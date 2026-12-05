@@ -501,7 +501,7 @@ html.menu-vt-close::view-transition-group(tg-menu) {
     text-overflow: ellipsis;
   }
   .menu-table__yr,
-  .menu-table__year,
+  &--time .menu-table__name,
   .menu-table__rgp {
     font-variant-numeric: tabular-nums;
   }
@@ -871,19 +871,10 @@ html.menu-vt-close::view-transition-group(tg-menu) {
   .menu-table--links td.menu-table__name {
     grid-column: 1 / -1;
   }
-  // Time: the year's or the month's name, then the strip; the empty column is left out
-  .menu-table--time td:empty {
-    display: none;
-  }
 }
 
 // The indent of a row behind a "+" (after the phone block, which clears the cells' padding)
 .menu-table td.menu-table__name {
   padding-left: calc(var(--menu-depth, 0) * 1.1em);
 }
-// Time on phones: one column, so a month indents under its year, as a row behind any "+"
-@include media-breakpoint-down(xs) {
-  .menu-table--time tr.menu-row--month td.menu-table__name {
-    padding-left: 1.1em;
-  }
-}
+
