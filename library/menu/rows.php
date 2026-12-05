@@ -319,7 +319,7 @@ function tiagsspace_menu_rows_place( $sets ) {
 // ----- Medium -----
 
 /**
- * The medium tree, depth first: at each level the terms with most sets first. A
+ * The medium tree, depth first: at each level the terms in alphabetical order. A
  * term counts its own sets and its kinds' ("Photography" includes the iPhone
  * sets), as tiagsspace_archive_stats() does. A kind's parent is its parent term's
  * key; top-level terms have none and are shown, kinds open with their parent's "+".
@@ -364,7 +364,8 @@ function tiagsspace_menu_rows_medium( $sets ) {
 				$level[] = array( $t, $ids );
 			}
 		}
-		usort( $level, function ( $a, $b ) { return count( $b[1] ) - count( $a[1] ); } );
+		// Alphabetical at each level (Tiago, 5 Dec 2026; was most sets first)
+		usort( $level, function ( $a, $b ) { return strnatcasecmp( $a[0]->name, $b[0]->name ); } );
 		foreach ( $level as $pair ) {
 			list( $t, $ids ) = $pair;
 			list( $from, $to ) = tiagsspace_menu_dated_years( $ids, $sets );

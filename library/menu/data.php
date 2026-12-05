@@ -21,7 +21,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-const TIAGSSPACE_MENU_DATA_VERSION = 3;   // 2: the About tab (4 Dec 2026); 3: Time, Posted only (5 Dec 2026)
+const TIAGSSPACE_MENU_DATA_VERSION = 4;   // 2: the About tab (4 Dec 2026); 3: Time, Posted only; 4: Medium alphabetical (5 Dec 2026)
 const TIAGSSPACE_MENU_TRANSIENT    = 'tiagsspace_menu_data';
 
 /**

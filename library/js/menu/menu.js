@@ -14,7 +14,7 @@
  * .menu) and are read once here, so they are set in one place.
  */
 
-const DATA_VERSION = 3;   // library/menu/data.php, TIAGSSPACE_MENU_DATA_VERSION
+const DATA_VERSION = 4;   // library/menu/data.php, TIAGSSPACE_MENU_DATA_VERSION
 const GAP = 4;            // px between the pictures of a strip (.menu-strip's gap)
 
 const esc = (t) => String(t == null ? '' : t).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
@@ -286,7 +286,7 @@ export function createMenu(root, toggle) {
 	const tablePlace = (rows) => '<div class="menu-place">' + placeTable(rows)
 		+ '<figure class="menu-map menu-in" aria-label="' + esc((words.map || {}).places) + '"></figure></div>';
 
-	// Medium: the tree, most sets first at each level; a kind behind its parent's "+"
+	// Medium: the tree, alphabetical at each level; a kind behind its parent's "+"
 	function tableMedium(rows) {
 		const kids = kidsOf(rows), d = depths(rows);
 		const body = rows.map((r) => rowStart(r, d[r.key], ' is-archive')

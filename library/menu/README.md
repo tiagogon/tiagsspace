@@ -84,7 +84,7 @@ A row about sets:
   - the closed series, last ended first.
 - **Time** (Tiago, 5 Dec 2026: the date of publication only, for now): one row per year sets went up, newest first, to `/2022/`; columns Year · Month · pictures. The year's "+" shows its months (collapsed by default), newest first, each in the Month column, to `/2022/03/`. The Dated rows (the material's years, `/from/2022/`) were dropped; their code is in git history (last in commit 457f90d). A `/from/` page opens on Time with no row marked.
 - **Place**: most sets first. The column heads (name, From, To) re-sort in the browser. The map is held at the bottom of the window, the table scrolling above it.
-- **Medium**: the tree, most sets first at each level. A term counts its kinds' sets too ("Photography" includes the iPhone sets).
+- **Medium**: the tree, alphabetical at each level (Tiago, 5 Dec 2026; was most sets first). A term counts its kinds' sets too ("Photography" includes the iPhone sets).
 - **Links**: the Index page first (type Pages), then About, Email, the platforms and the lists.
 
 ## Cache
