@@ -105,7 +105,10 @@ function run(argv) {
     le16(0); le16(1); le16(icoSizes.length);
     let offset = 6 + 16 * icoSizes.length;
     icoSizes.forEach((s, i) => {
-        const len = icoImages[i].length;
+        // Number(): an NSData length comes through the bridge as an object, and `offset += len`
+        // then joined text ("54" + "2039"), so every entry after the first pointed past the end
+        // of the file. Firefox 161 decodes every size in an .ico and dropped the whole icon.
+        const len = Number(icoImages[i].length);
         header.push(s === 256 ? 0 : s, s === 256 ? 0 : s, 0, 0);
         le16(1); le16(32); le32(len); le32(offset);
         offset += len;
