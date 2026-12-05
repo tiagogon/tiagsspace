@@ -595,6 +595,7 @@ html.menu-vt-close::view-transition-group(tg-menu) {
 // Each box has its picture's ratio (--ar), so the fit is right before anything loads.
 
 .menu-strip {
+  position: relative;
   display: flex;
   gap: 4px;   // GAP in menu.js
   height: var(--menu-strip-h);
@@ -624,10 +625,17 @@ html.menu-vt-close::view-transition-group(tg-menu) {
 .menu-strip__i {
   aspect-ratio: var(--ar);
 }
+// "+N" at the strip's right end, the column's edge (Tiago, 5 Dec 2026): the pictures run under
+// it and fade into the paper over the first 3em, the number on plain paper
 .menu .menu-strip__more {
-  height: auto;
-  align-self: center;
-  padding-left: 8px;
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  display: flex;
+  align-items: center;
+  padding-left: 3em;
+  background: linear-gradient(to right, transparent, var(--tg-paper) 3em);
   font-size: $font-size-content;
   line-height: 1;
   white-space: nowrap;

@@ -7751,6 +7751,7 @@ html.menu-vt-close::view-transition-group(tg-menu) {
   text-align: center; }
 
 .menu-strip {
+  position: relative;
   display: flex;
   gap: 4px;
   height: var(--menu-strip-h);
@@ -7777,9 +7778,14 @@ html.menu-vt-close::view-transition-group(tg-menu) {
   aspect-ratio: var(--ar); }
 
 .menu .menu-strip__more {
-  height: auto;
-  align-self: center;
-  padding-left: 8px;
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  display: flex;
+  align-items: center;
+  padding-left: 3em;
+  background: linear-gradient(to right, transparent, var(--tg-paper) 3em);
   font-size: 22px;
   line-height: 1;
   white-space: nowrap;

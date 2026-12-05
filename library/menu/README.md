@@ -118,6 +118,8 @@ Copies are made by the cron rebuild (60 at a time) and by `wp tiagsspace menu th
 
 A set whose archive teaser is a video (`video_thumbnail`) also gets `teaser.src`, the smallest MP4 of its Videopack versions (`tiagsspace_video_mp4_sources()`).
 
+**Every strip ends at the column's right edge** (Tiago, 5 Dec 2026): the pictures run to it, the last one cut there, and "+N" stands at the right end over a fade into the paper (`.menu-strip__more`, a gradient to `--tg-paper` over 3em), so the strips read as one block. N counts the pictures not wholly clear of the label; a strip that shows everything has no "+N". `fitStrips()` in `menu.js` does the sums.
+
 ## Map
 
 Each place's dot comes from the ACF fields lat / lng on its term. A place without coordinates has no dot.

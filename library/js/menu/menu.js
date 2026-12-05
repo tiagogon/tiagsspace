@@ -90,7 +90,7 @@ export function createMenu(root, toggle) {
 
 	/* ---------- Strips: the latest sets' pictures, whole, at one height ---------- */
 	// Every picture leads to the row's page, never to a single set (Tiago, 3 Dec 2026).
-	// fitStrips() keeps those that fit and ends the strip with "+N".
+	// fitStrips() runs them to the column's edge; "+N" stands at the right over a fade.
 	function strip(r) {
 		const sets = state.data.sets || {};
 		const items = (r.sets || []).map((id) => sets[id]).filter((s) => s && s.image);
@@ -136,21 +136,26 @@ export function createMenu(root, toggle) {
 			st.dataset.fit = key;
 			const items = st.querySelectorAll('.menu-strip__i');
 			const total = +st.dataset.total || items.length;
+			// The pictures run to the column's edge, the last one cut there; "+N" stands at the right
+			// end over a fade into the paper (.menu-strip__more), so every strip ends in the same
+			// place (Tiago, 5 Dec 2026). N counts what is not wholly clear of the fade.
 			const more = st.querySelector('.menu-strip__more');
-			more.textContent = '+' + total;   // the widest it can be: its room is kept
+			more.textContent = '+' + total;   // the widest it can be
 			more.hidden = false;
-			const reserve = more.offsetWidth + GAP;
-			let x = 0, n = 0;
+			const clear = W - more.offsetWidth;
+			let x = 0, n = 0, whole = 0;
 			for (; n < items.length; n++) {
 				const [w, h] = items[n].style.getPropertyValue('--ar').split('/').map(Number);
-				const next = x + (n ? GAP : 0) + Ht * w / h;
-				if (next + (total - n - 1 > 0 ? reserve : 0) > W) { break; }
-				x = next;
+				const at = x + (n ? GAP : 0);
+				if (at >= W) { break; }
+				x = at + Ht * w / h;
+				if (x <= clear) { whole = n + 1; }
 			}
 			items.forEach((a, k) => { a.hidden = k >= n; });
-			const left = total - n;
+			const all = n === items.length && total <= items.length && x <= W;   // everything shows: no "+N"
+			const left = total - whole;
 			more.textContent = '+' + left;
-			more.hidden = left <= 0;
+			more.hidden = all || left <= 0;
 		});
 	}
 	let fitRaf = 0;
