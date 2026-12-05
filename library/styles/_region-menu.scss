@@ -33,10 +33,17 @@
   }
 }
 
-// The sheet's paper: pure white, pure black on a dark page, fully opaque (Tiago, 5 Dec 2026;
-// before, the page's gradient at the lightbox's 95%). No shadow. What is held while the list
-// scrolls (the menu's line, the column heads, the map) has no background of its own, so the
-// paper is one everywhere: menu.js cuts the rows where they pass under it (clipRows()).
+// The sheet's paper: the page's own gradient, fully opaque (Tiago, 5 Dec 2026). No shadow. What
+// is held while the list scrolls (the menu's line, the column heads, a phone's map line, the
+// map) paints the slice of that paper it stands on, so the paper reads as one and the rows
+// pass under it unseen: $y is where the slice starts, --menu-h the sheet's height (menu.js,
+// holdSet()). Nothing is cut or measured while scrolling.
+@mixin menu-paper($y) {
+  background-image: linear-gradient(0deg, var(--tg-paper-bottom), var(--tg-paper-top));
+  background-position: 0 $y;
+  background-size: 100% var(--menu-h, 100vh);
+  background-repeat: no-repeat;
+}
 @mixin menu-underline {
   text-decoration: underline;
   text-decoration-thickness: 1px;
@@ -339,6 +346,7 @@ html.menu-vt-close::view-transition-group(tg-menu) {
   top: 0;
   z-index: 4;
   margin: 0 calc(var(--menu-gutter) * -1);
+  @include menu-paper(0);   // held at the sheet's top
   // The top is the header line's (#site-header .topbar-left, top: $grid-gutter-width) less
   // half of what the icons (42px) are taller than its line box (36px), so the icons and the
   // name's copy are centred on the header's own line
@@ -487,6 +495,7 @@ html.menu-vt-close::view-transition-group(tg-menu) {
     position: sticky;
     top: var(--menu-band, 0px);
     z-index: 3;
+    @include menu-paper(var(--menu-band-up, 0));   // held under the menu's line
   }
   th {
     padding: 0 1em 10px 0;   // the heads read as a row: the rows' size and spacing (Tiago, 5 Dec 2026)
@@ -679,8 +688,8 @@ $menu-more-fade: 3 * $font-size-content;   // the fade under "+N": its 3em at it
 // ---------- Place: the map (library/js/menu/menu-map.js) ----------
 // Natural Earth's coast, one ink line, no land fill, no credit needed (public domain). Places
 // are ink dots by sets. The map comes after the table and is held at the bottom of the window
-// (Tiago, 4 Dec 2026): always in view, the table scrolling above it, on the sheet's own paper so
-// it reads as no box; at the end of the list it stays where it is, under the last row.
+// (Tiago, 4 Dec 2026): always in view, the table scrolling under it, on its slice of the sheet's
+// paper so it reads as no box; at the end of the list it stays where it is, under the last row.
 
 .menu {
   --menu-map-h: 45vh;
@@ -692,6 +701,7 @@ $menu-more-fade: 3 * $font-size-content;   // the fade under "+N": its 3em at it
   position: sticky;
   bottom: 0;
   z-index: 2;
+  @include menu-paper(100%);   // held at the sheet's bottom
   margin: 0 0 -40px;                    // over the sheet's 40px under the list: at the end it never lifts
   padding: 24px 0 var(--menu-gutter);   // the + − buttons off the window's edge
 }
@@ -896,12 +906,13 @@ $menu-more-fade: 3 * $font-size-content;   // the fade under "+N": its 3em at it
   }
 }
 
-// Phones, Place: the map's line, held at the top (menu.js clips the rows under it, as under
-// the column heads elsewhere); "Map +" brings the map, held at the bottom as on big screens
+// Phones, Place: the map's line, held at the top on its slice of the paper, as the column heads
+// elsewhere; "Map +" brings the map, held at the bottom as on big screens
 .menu-mapline {
   position: sticky;
   top: var(--menu-band, 0px);
   z-index: 3;
+  @include menu-paper(var(--menu-band-up, 0));
   margin: 0;
   padding: 6px 0;
   font-size: $font-size-content;
