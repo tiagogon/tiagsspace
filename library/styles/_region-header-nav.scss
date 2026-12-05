@@ -257,7 +257,7 @@ $menu-emoji-size: $font-size;
   // ink at the cursor's line. Opening (.is-open, menu.js) they meet in the middle, the middle
   // one shrinking away, then turn into a cross; closing, the cross turns back, then they part.
   .menu-lines {
-    --lines-dur: .35s;
+    --lines-dur: var(--menu-move, .7s);   // as long as the sheet's journey (_region-menu.scss)
     position: relative;
     z-index: 1; // over the tabs waiting behind it
     display: inline-flex;

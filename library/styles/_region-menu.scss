@@ -10,15 +10,23 @@
 // Text is always the ink, never grey. One ink line only, under the column heads; the row
 // pointed at gets a line above and below it.
 
-// Motion, read once by menu.js (it animates the "+" rows with the same values).
+// Motion, read once by menu.js. One movement (Tiago, 5 Dec 2026: slower, calmer, the sheet as
+// fast as the tabs): the sheet coming in and going out, docked or not, the pages sliding from tab
+// to tab and the plus turning (_region-header-nav.scss) all take --menu-move on --menu-move-ease,
+// a soft start and a long, quiet settle, the same both ways. On :root, so the view transition's
+// pseudo-elements and the header's plus read them too. Nothing inside the sheet comes in: rows,
+// column heads, lines and the map are there with it; only pictures fade, as on the page.
+:root {
+  --menu-move: .7s;
+  --menu-move-ease: cubic-bezier(.45, 0, .2, 1);
+}
+// The "+" rows opening and closing (menu.js, unfold() / fold())
 .menu {
   --menu-open: .6s;
   --menu-close: .35s;
-  --menu-slide: .5s;   // changing tab: the pages slide the whole width
   --menu-stagger: 50ms;
   --menu-rise: 4px;
   --menu-ease: ease-out;
-  --menu-ease-sheet: cubic-bezier(.2, .7, .2, 1);   // the sheet coming in: quick, then settling
   --menu-gutter: #{$grid-gutter-width-mobile};
   --menu-strip-h: 56px;
   @media (min-width: map-get($grid-breakpoints, lg)) {
@@ -144,19 +152,19 @@ html.menu-open:not(.menu-docked) #lower-header {
   background: linear-gradient(0deg, var(--tg-paper-bottom), var(--tg-paper-top));
   visibility: hidden;
   transform: translateX(100%);
-  transition: transform var(--menu-close) ease-in, visibility 0s linear var(--menu-close);
+  transition: transform var(--menu-move) var(--menu-move-ease), visibility 0s linear var(--menu-move);
   &.is-open {
     visibility: visible;
     transform: none;
-    transition: transform var(--menu-open) var(--menu-ease-sheet), visibility 0s;
+    transition: transform var(--menu-move) var(--menu-move-ease), visibility 0s;
   }
   @media (prefers-reduced-motion: reduce) {
     opacity: 0;
     transform: none;
-    transition: opacity var(--menu-close) var(--menu-ease), visibility 0s linear var(--menu-close);
+    transition: opacity var(--menu-move) var(--menu-move-ease), visibility 0s linear var(--menu-move);
     &.is-open {
       opacity: 1;
-      transition: opacity var(--menu-open) var(--menu-ease), visibility 0s;
+      transition: opacity var(--menu-move) var(--menu-move-ease), visibility 0s;
     }
   }
   &.is-instant,
@@ -246,8 +254,8 @@ html.menu-vt {
   }
   &::view-transition-group(tg-menu),
   &::view-transition-group(*.tg-glide) {
-    animation-duration: .45s;
-    animation-timing-function: cubic-bezier(.2, .7, .2, 1);
+    animation-duration: var(--menu-move);
+    animation-timing-function: var(--menu-move-ease);
   }
   &::view-transition-old(tg-menu),
   &::view-transition-new(tg-menu) {
@@ -270,10 +278,10 @@ html.menu-vt {
   }
   &::view-transition-old(*.tg-glide):only-child {
     opacity: 1;
-    animation: menu-vt-fade-out .45s both;
+    animation: menu-vt-fade-out var(--menu-move) both;
   }
   &::view-transition-new(*.tg-glide):only-child {
-    animation: menu-vt-fade-in .45s both;
+    animation: menu-vt-fade-in var(--menu-move) both;
   }
   // The pair cross-fades inside its group as usual; the group, as a whole, blends
   &::view-transition-group(tg-title),
@@ -308,37 +316,8 @@ html.menu-vt-page {
   &::view-transition-old(root),
   &::view-transition-new(root) { animation-duration: .25s; }
 }
-html.menu-vt-close::view-transition-group(tg-menu),
-html.menu-vt-close::view-transition-group(*.tg-glide) {
-  animation-timing-function: ease-in;
-  animation-duration: .35s;
-}
-html.menu-vt-close::view-transition-old(*.tg-glide):only-child,
-html.menu-vt-close::view-transition-new(*.tg-glide):only-child {
-  animation-duration: .35s;
-}
 @keyframes menu-vt-fade-out { to { opacity: 0; } }
 @keyframes menu-vt-fade-in { from { opacity: 0; } }
-
-// Each line comes in a little after the one before it (--i, set by menu.js)
-.menu-in {
-  opacity: 0;
-  transform: translateY(var(--menu-rise));
-  transition: opacity var(--menu-close) var(--menu-ease), transform var(--menu-close) var(--menu-ease);
-}
-.menu.is-open .menu-in {
-  opacity: 1;
-  transform: none;
-  transition:
-    opacity var(--menu-open) var(--menu-ease) calc(var(--i, 0) * var(--menu-stagger)),
-    transform var(--menu-open) var(--menu-ease) calc(var(--i, 0) * var(--menu-stagger));
-}
-// Rows written in after a tab change wait for the panel, then come in the same way
-.menu.is-open .menu__panel:not(.is-ready) .menu-in {
-  opacity: 0;
-  transform: translateY(var(--menu-rise));
-  transition: none;
-}
 
 // ---------- Words, links, buttons ----------
 
@@ -591,13 +570,12 @@ html.menu-vt-close::view-transition-new(*.tg-glide):only-child {
     pointer-events: none;
   }
 
-  // The line under the column heads draws in on opening
+  // The line under the column heads
   thead tr {
     background-image: linear-gradient(var(--tg-ink), var(--tg-ink));
     background-repeat: no-repeat;
     background-position: 0 100%;
-    background-size: 0 1px;
-    transition: background-size var(--menu-close) var(--menu-ease);
+    background-size: 100% 1px;
   }
 
   // The row pointed at gets a line above and below it; no text is underlined on hover.
@@ -637,10 +615,6 @@ html.menu-vt-close::view-transition-new(*.tg-glide):only-child {
     @include menu-lines(0, 100%);
   }
 }
-.menu.is-open .menu__panel.is-ready .menu-table thead tr {
-  background-size: 100% 1px;
-  transition: background-size calc(var(--menu-open) * 1.4) var(--menu-ease) calc(var(--i, 0) * var(--menu-stagger));
-}
 
 // The "+" / "−" after a name (Tiago, 5 Dec 2026; it stood before): the rows it opens indent
 // under the name, a nest. One step above `.menu button`'s margin: 0
@@ -674,11 +648,16 @@ $menu-more-fade: 3 * $font-size-content;   // the fade under "+N": its 3em at it
     display: block;
     width: 100%;
     height: 100%;
+    // As every picture on the page (_component-image-fade.scss): hidden until loaded and
+    // decoded, then fading in, all at once; one already in the cache is simply there
+    // (is-instant, menu.js)
     opacity: 0;
-    transition: opacity var(--menu-open) var(--menu-ease);
+    @include transition(opacity $image-fade-duration $image-fade-easing);
     &.is-loaded {
       opacity: 1;
-      transition-delay: calc(var(--k, 0) * 40ms);
+    }
+    &.is-instant {
+      transition: none;
     }
   }
 }
@@ -872,45 +851,6 @@ $menu-more-fade: 3 * $font-size-content;   // the fade under "+N": its 3em at it
     opacity: 1;
   }
 }
-// Motion: the coast draws in from the left, then the dots fade in. A strip of the map's own
-// paper lies over the coast and slides off to the right (5 Dec 2026; before, a clip-path on the
-// line, which repainted the whole coast every frame: frames of 200 ms on a slower CPU). The
-// coast is painted once and the graphics card moves the strip; the paper is vertical, so the
-// sideways move shows no seam. Its slice: the map's (menu-paper(100%) on .menu-map), whose
-// bottom is the gutter below this box.
-.menu-map__draw::after {
-  content: '';
-  position: absolute;
-  inset: 0;
-  z-index: 1;
-  pointer-events: none;
-  @include menu-paper(calc(100% + var(--menu-gutter)));
-  transform: translateX(0);
-  transition: transform var(--menu-close) var(--menu-ease);
-}
-.menu-map__dots {
-  opacity: 0;
-  transition: opacity var(--menu-close) var(--menu-ease);
-}
-.menu.is-open .menu__panel.is-ready {
-  .menu-map__draw::after {
-    transform: translateX(100%);
-    transition: transform calc(var(--menu-open) * 2.2) var(--menu-ease) calc(var(--menu-stagger) * 2);
-  }
-  .menu-map__dots {
-    opacity: 1;
-    transition: opacity var(--menu-open) var(--menu-ease) calc(var(--menu-open) * 1.2);
-  }
-}
-@media (prefers-reduced-motion: reduce) {
-  .menu .menu-map__draw::after,
-  .menu .menu-map__dots,
-  .menu.is-open .menu__panel.is-ready .menu-map__draw::after,
-  .menu.is-open .menu__panel.is-ready .menu-map__dots {
-    transition: none;
-  }
-}
-
 // Links and About: the names alone, at the right of the page (Tiago, 4 Dec 2026)
 .menu-table--links td.menu-table__name {
   padding-right: 0;

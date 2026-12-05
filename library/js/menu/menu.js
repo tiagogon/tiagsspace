@@ -48,7 +48,8 @@ export function createMenu(root, toggle) {
 	const M = {
 		open: time('--menu-open', 600),
 		close: time('--menu-close', 350),
-		slide: time('--menu-slide', 500),
+		move: time('--menu-move', 700),   // the sheet and the pages from tab to tab: one movement
+		moveEase: css.getPropertyValue('--menu-move-ease').trim() || 'cubic-bezier(.45, 0, .2, 1)',
 		stagger: time('--menu-stagger', 50),
 		rise: parseFloat(css.getPropertyValue('--menu-rise')) || 0,
 		ease: css.getPropertyValue('--menu-ease').trim() || 'ease-out'
@@ -106,10 +107,10 @@ export function createMenu(root, toggle) {
 		const sets = state.data.sets || {};
 		const items = (r.sets || []).map((id) => sets[id]).filter((s) => s && s.image);
 		const total = r.pictures || items.length;
-		return '<div class="menu-strip" data-total="' + total + '" aria-hidden="true"><div class="menu-strip__view"><div class="menu-strip__track">' + items.map((s, k) => {
+		return '<div class="menu-strip" data-total="' + total + '" aria-hidden="true"><div class="menu-strip__view"><div class="menu-strip__track">' + items.map((s) => {
 			const w = s.image.w || 480, h = s.image.h || 360;
 			return '<a href="' + esc(r.url) + '" class="menu-strip__i menu-to-archive" tabindex="-1" style="--ar:' + w + '/' + h + '">'
-				+ '<img src="' + esc(s.image.src) + '" alt="" width="' + w + '" height="' + h + '" style="--k:' + k + '" loading="lazy" decoding="async" fetchpriority="low">'
+				+ '<img src="' + esc(s.image.src) + '" alt="" width="' + w + '" height="' + h + '" loading="lazy" decoding="async" fetchpriority="low">'
 				+ (s.teaser && !saveData() ? '<video class="menu-strip__vid" muted loop playsinline disablepictureinpicture preload="none" data-src="' + esc(s.teaser.src) + '"></video>' : '')
 				+ '</a>';
 		}).join('') + '</div></div><a href="' + esc(r.url) + '" class="menu-strip__more menu-to-archive" tabindex="-1" hidden></a></div>';
@@ -289,10 +290,19 @@ export function createMenu(root, toggle) {
 	}).observe(panel);
 	if (document.fonts) { document.fonts.ready.then(() => { label = null; fitStrips(true); }); }
 
-	// The pictures fade in once loaded (a capture listener: load does not bubble)
+	// The pictures fade in once loaded, as every picture on the page (a capture listener: load
+	// does not bubble). One already in the browser's cache, there with the page or within a
+	// moment of it, is simply there (is-instant): no fade over and over on each opening.
+	let pageShownAt = 0;
 	['load', 'error'].forEach((t) => root.addEventListener(t, (e) => {
-		if (e.target.tagName === 'IMG') { e.target.classList.add('is-loaded'); }
+		if (e.target.tagName !== 'IMG') { return; }
+		if (performance.now() - pageShownAt < 80) { e.target.classList.add('is-instant'); }
+		e.target.classList.add('is-loaded');
 	}, true));
+	function picturesThere(el) {
+		pageShownAt = performance.now();
+		el.querySelectorAll('.menu-strip img').forEach((i) => { if (i.complete && i.naturalWidth) { i.classList.add('is-loaded', 'is-instant'); } });
+	}
 
 	/* ---------- Moving pictures: only while the menu is open and they are in view ---------- */
 	const vidIO = new IntersectionObserver((entries) => entries.forEach((e) => {
@@ -343,7 +353,7 @@ export function createMenu(root, toggle) {
 	const cell = (cls, inner) => '<td class="menu-table__' + cls + '">' + inner + '</td>';
 	const isMarked = (tab, r) => tab === START.tab && String(r.key) === START.key;
 	function rowStart(r, depth, cls) {
-		return '<tr class="menu-row menu-in' + (cls || '') + '" data-key="' + esc(r.key) + '"'
+		return '<tr class="menu-row' + (cls || '') + '" data-key="' + esc(r.key) + '"'
 			+ (r.parent ? ' data-parent="' + esc(r.parent) + '" hidden' : '')
 			+ (depth ? ' style="--menu-depth:' + depth + '"' : '') + '>';
 	}
@@ -360,7 +370,7 @@ export function createMenu(root, toggle) {
 	function table(mod, cols, heads, body) {
 		return '<table class="menu-table menu-table--' + mod + '">'
 			+ '<colgroup>' + cols.map((w) => '<col' + (w ? ' style="width:' + w + '"' : '') + '>').join('') + '</colgroup>'
-			+ '<thead><tr class="menu-in">' + heads.map((h) => '<th scope="col"' + (h[1] ? ' class="menu-table__' + h[1] + '"' : '') + (h[2] || '') + '>' + h[0] + '</th>').join('') + '</tr></thead>'
+			+ '<thead><tr>' + heads.map((h) => '<th scope="col"' + (h[1] ? ' class="menu-table__' + h[1] + '"' : '') + (h[2] || '') + '>' + h[0] + '</th>').join('') + '</tr></thead>'
 			+ '<tbody>' + body + '</tbody></table>';
 	}
 
@@ -403,10 +413,10 @@ export function createMenu(root, toggle) {
 			+ cell('im', strip(r)) + '</tr>').join('');
 		return table('place', ['12em', '6em', ''], [th(H.place, 'name'), [yearsHead, 'yr'], [imagesHead]], body);
 	}
-	const mapFigure = () => '<figure class="menu-map menu-in" aria-label="' + esc((words.map || {}).places) + '"></figure>';
+	const mapFigure = () => '<figure class="menu-map" aria-label="' + esc((words.map || {}).places) + '"></figure>';
 	// Phones: the list fills the screen, the map comes when asked: its line ("Map +") held at
 	// the top opens it, held at the bottom as elsewhere; nothing is fetched or drawn before
-	const mapLine = () => '<p class="menu-mapline menu-in"><button type="button" class="menu-mapline__tw" data-map-tw aria-expanded="false" aria-label="' + esc((words.map || {}).show) + '">'
+	const mapLine = () => '<p class="menu-mapline"><button type="button" class="menu-mapline__tw" data-map-tw aria-expanded="false" aria-label="' + esc((words.map || {}).show) + '">'
 		+ esc((words.map || {}).name) + '<span class="menu-tw" aria-hidden="true">+</span></button></p>';
 	const tablePlace = (rows) => '<div class="menu-place">' + (phone() ? mapLine() + placeTable(rows) : placeTable(rows) + mapFigure()) + '</div>';
 	function phoneMap(on) {
@@ -446,7 +456,7 @@ export function createMenu(root, toggle) {
 			// Outside the site: a new tab (the whole row too, through its name's link)
 			const out = r.external ? ' target="_blank" rel="noopener"' : '';
 			const away = r.external || /^mailto:/.test(r.url) ? ' is-external' : '';
-			return '<tr class="menu-row menu-in is-link' + away + '" data-key="link-' + k + '">'
+			return '<tr class="menu-row is-link' + away + '" data-key="link-' + k + '">'
 				+ '<td class="menu-table__name"><a href="' + esc(r.url) + '"' + out + '>' + esc(r.name) + '</a></td></tr>';
 		}).join('');
 		return '<table class="menu-table menu-table--links"><tbody>' + body + '</tbody></table>';
@@ -638,23 +648,18 @@ export function createMenu(root, toggle) {
 	// The panel holds one page (.menu__page). Changing tab, the old page leaves sideways exactly
 	// as it looked and the new one comes in from the other side, in the tabs' order (Tiago,
 	// 4 Dec 2026); the menu's line never moves. On a touch screen a finger can pull them (below).
-	// Only the first rows come in one after another (and fade out on closing): the rest are below
-	// any window, and each row with a transition of its own would be a layer of its own
-	const RISE_ROWS = 30;
+	// Nothing comes in: the rows, the column heads and their line are there with the sheet
+	// (Tiago, 5 Dec 2026); only the pictures fade, once loaded
 	function makePage(inner) {
 		const el = document.createElement('div');
 		el.className = 'menu__page';
 		el.innerHTML = inner;
-		// rows behind a "+" keep it (not drawn while hidden; some open with the menu)
-		let k = 0;
-		el.querySelectorAll('tbody tr.menu-in:not([hidden])').forEach((tr) => { if (k++ >= RISE_ROWS) { tr.classList.remove('menu-in'); } });
 		return el;
 	}
 	function status(kind) {
 		endSlide();
 		stopVideos();
 		dropMap();
-		panel.classList.add('is-ready');
 		page = makePage(kind === 'loading'
 			? '<p class="menu__status" role="status">' + esc(words.loading) + '</p>'
 			: '<p class="menu__status" role="alert">' + esc(words.failed) + ' <button type="button" class="menu__retry">' + esc(words.retry) + '</button></p>');
@@ -685,21 +690,18 @@ export function createMenu(root, toggle) {
 			const s = beginSlide(tab, tabIndex(tab) > tabIndex(from) ? 1 : -1);
 			dropMap();
 			settlePage(tab);
-			run(s, s.w, M.slide, () => commit(s));
+			run(s, s.w, M.move, () => commit(s));
 			return;
 		}
-		// Opening (and under reduced motion): the rows come in one after another
+		// Opening (and under reduced motion): the page as it is, at once
 		endSlide();
-		panel.classList.remove('is-ready');
 		stopVideos();
 		dropMap();
 		page = makePage(TABLES[tab](state.data.tabs[tab] || []));
 		panel.replaceChildren(page);
+		picturesThere(page);
 		openDefaults(tab);
 		openToMarked(tab);
-		page.querySelectorAll('.menu-in').forEach((el, k) => el.style.setProperty('--i', 2 + Math.min(k, 12)));
-		void panel.offsetWidth;
-		panel.classList.add('is-ready');
 		settlePage(tab);
 		if (state.restoring) { applyRestore(); }
 		else if (state.focusMarked) { state.focusMarked = false; focusStart(); }
@@ -710,7 +712,7 @@ export function createMenu(root, toggle) {
 	// beginSlide() freezes the page on screen where it is (its scroll kept, its held column heads
 	// and map pinned where they are held) and puts the new page beside it, at its own top (or with
 	// the marked row in the middle). place() moves both; run() animates the rest of the way.
-	// The new page arrives whole: the rows' stagger and the lines' draw-in are for opening.
+	// The new page arrives whole, on the sheet's own movement (M.move, M.moveEase).
 	let slide = null;
 	function beginSlide(tab, dir) {
 		endSlide();
@@ -723,6 +725,7 @@ export function createMenu(root, toggle) {
 		old.inert = true;
 		old.classList.add('is-out');
 		panel.appendChild(fresh);
+		picturesThere(fresh);
 		page = fresh;
 		openDefaults(tab);
 		openToMarked(tab);
@@ -744,7 +747,7 @@ export function createMenu(root, toggle) {
 		s.fresh.style.transform = 'translateX(' + (s.dir * (s.w - x)) + 'px)';
 	}
 	function run(s, to, ms, done) {
-		const move = (el, a, b) => el.animate([{ transform: 'translateX(' + a + 'px)' }, { transform: 'translateX(' + b + 'px)' }], { duration: ms, easing: M.ease });
+		const move = (el, a, b) => el.animate([{ transform: 'translateX(' + a + 'px)' }, { transform: 'translateX(' + b + 'px)' }], { duration: ms, easing: M.moveEase });
 		s.anims = [move(s.old, -s.dir * s.x, -s.dir * to), move(s.fresh, s.dir * (s.w - s.x), s.dir * (s.w - to))];
 		place(s, to);   // where they end: the animations play over it
 		s.done = done;
@@ -829,7 +832,7 @@ export function createMenu(root, toggle) {
 		if (g.s) {
 			if (go) {
 				select(g.next);
-				run(g.s, g.s.w, Math.max(150, M.slide * (1 - g.s.x / g.s.w)), () => { commit(g.s); dropMap(); settlePage(g.s.tab); });
+				run(g.s, g.s.w, Math.max(150, M.move * (1 - g.s.x / g.s.w)), () => { commit(g.s); dropMap(); settlePage(g.s.tab); });
 			} else {
 				run(g.s, 0, 250, () => slideBack(g.s));
 			}
@@ -1152,7 +1155,11 @@ export function createMenu(root, toggle) {
 	function applyOpen(open, quiet, tab, by, at) {
 		if (open === state.open) { return; }
 		state.open = open;
-		if (open) { opener = by || toggle || lines; root.scrollTop = 0; nameShown(); }
+		if (open) {
+			opener = by || toggle || lines; root.scrollTop = 0; nameShown();
+			// The coast, so the map is drawn whole when Place is chosen (phones: behind its own line)
+			if (!phone() && !saveData()) { loadMap().catch(() => {}); }
+		}
 		reflow(() => {
 			html.classList.toggle('menu-open', open);
 			root.classList.toggle('is-open', open);
@@ -1309,8 +1316,14 @@ export function createMenu(root, toggle) {
 		setTimeout(lift, 700);
 	}
 
-	// The data is asked for when the visitor is about to open the menu
+	// The data is asked for once the page is idle, so the first opening finds every row already
+	// there (one request per tab, then sessionStorage); when saving data, only when the visitor is
+	// about to open the menu
 	const warm = () => { load().catch(() => {}); };
+	if (!saveData()) {
+		const idle = () => (window.requestIdleCallback ? requestIdleCallback(warm, { timeout: 2000 }) : setTimeout(warm, 1));
+		if (document.readyState === 'complete') { idle(); } else { addEventListener('load', idle, { once: true }); }
+	}
 	// The folder, when there is one (config.php 'folder'): a link to the Index page, now the
 	// menu's button (a modified click still opens the page)
 	if (toggle) {
