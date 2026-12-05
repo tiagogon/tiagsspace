@@ -1059,11 +1059,17 @@ export function createMenu(root, toggle) {
 	// the transition's own layer and finds nothing on the page)
 	function reflow(change, at) {
 		const a = at === undefined ? pageAnchor() : at;
+		// A page at its top stays at its top (Tiago, 5 Dec 2026): kept in place, the picture at
+		// 30% of the window moves down when the page widens again, and the first row went under
+		// the header line
+		const top = window.scrollY <= 1;
 		change();
 		// What decides where the anchor lands and what is seen around it now, the rest of the
 		// page's pictures in the next frames (library/js/masonry-grid.js)
 		if (window.tiagsspaceMasonry && window.tiagsspaceMasonry.layoutAll) { window.tiagsspaceMasonry.layoutAll(a ? { near: a.el, margin: window.innerHeight * 1.5 } : undefined); }
-		if (a && a.el.isConnected) {
+		if (top) {
+			if (window.scrollY) { window.scrollTo(0, 0); }
+		} else if (a && a.el.isConnected) {
 			const d = a.el.getBoundingClientRect().top - a.top;
 			if (Math.abs(d) > 0.5) { window.scrollBy(0, d); }
 		}
@@ -1086,20 +1092,59 @@ export function createMenu(root, toggle) {
 		if (state.open && state.data && page) { state.restoring = Object.assign(snapshot(), { keys: false }); show(state.tab, false); }
 	});
 
+	// The pictures on screen glide from their old box to their new one while the page narrows
+	// or widens (Tiago, 5 Dec 2026): each gets a name of its own for the length of the
+	// transition, so the browser moves it instead of cross-fading the page under it. Text and
+	// year separators stay in the page's cross-fade; a horizontal strip's pictures too (named,
+	// they would escape the strip's clip). At most GLIDE_MAX, so a big window never captures
+	// hundreds of layers.
+	const GLIDE = '.masonry-item:not(.year-separator), .thumbnail.item:not(.hgallery__item)';
+	const GLIDE_MAX = 80;
+	let gliding = null;   // the pictures named for the transition running now
+	function nameInView(named) {
+		const w = window.innerWidth, h = window.innerHeight;
+		for (const el of document.querySelectorAll(GLIDE)) {
+			if (named.length >= GLIDE_MAX) { return; }
+			if (el.style.viewTransitionName || root.contains(el)) { continue; }
+			const r = el.getBoundingClientRect();
+			if (!r.width || !r.height || r.bottom <= 0 || r.top >= h || r.right <= 0 || r.left >= w) { continue; }
+			el.style.viewTransitionName = 'tg-g' + named.length;
+			el.style.viewTransitionClass = 'tg-glide';
+			named.push(el);
+		}
+	}
+	function unname(named) {
+		named.forEach((el) => { el.style.viewTransitionName = ''; el.style.viewTransitionClass = ''; });
+	}
+
 	// tab: the tab to open on (the lines open on Links), else the page's own. by: the icon
 	// that opened it, which gets the focus back on closing. Docking and undocking on a big
 	// screen run inside a view transition where the browser has them: the sheet slides as one
-	// piece and the page cross-fades from one width to the other (_region-menu.scss); else the
-	// sheet's own CSS slide, the page reflowing at once.
+	// piece, the pictures on screen glide to their new places and the rest of the page
+	// cross-fades from one width to the other (_region-menu.scss); else the sheet's own CSS
+	// slide, the page reflowing at once.
 	let opener = toggle || lines;
 	function setOpen(open, quiet, tab, by) {
 		if (open === state.open) { return; }
 		const moves = open ? docks() : docked();
 		if (moves && !quiet && document.startViewTransition && !still() && document.visibilityState === 'visible') {
 			const at = pageAnchor();
+			// A click while the last one still runs: that one is skipped, and its end must not
+			// take this one's classes and names away
+			if (gliding) { unname(gliding); html.classList.remove('menu-vt-open', 'menu-vt-close'); }
+			const named = gliding = [];
+			nameInView(named);   // where they were
 			html.classList.add('menu-vt', open ? 'menu-vt-open' : 'menu-vt-close');
-			const vt = document.startViewTransition(() => applyOpen(open, quiet, tab, by, at));
-			vt.finished.finally(() => html.classList.remove('menu-vt', 'menu-vt-open', 'menu-vt-close'));
+			const vt = document.startViewTransition(() => {
+				applyOpen(open, quiet, tab, by, at);
+				nameInView(named);   // and those the new width brings on screen
+			});
+			vt.finished.finally(() => {
+				if (gliding !== named) { return; }
+				gliding = null;
+				html.classList.remove('menu-vt', 'menu-vt-open', 'menu-vt-close');
+				unname(named);
+			});
 			return;
 		}
 		applyOpen(open, quiet, tab, by);

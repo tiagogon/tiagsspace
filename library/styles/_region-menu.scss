@@ -224,9 +224,12 @@ $menu-docked-page-lg: 1792px;   // 992 for the page + the sheet's 800
 
 // Docking and undocking inside a view transition (menu.js, where the browser has them): the
 // sheet is one piece that slides from where it was to where it goes (its group's move), the
-// page cross-fades between its two widths, and the plus stays above the sheet. Only while it
-// runs (html.menu-vt), so no other transition picks these names up. The header line is not
-// named: it blends with the page (mix-blend-mode), which a snapshot of its own would lose.
+// pictures on screen glide with it from their old box to their new one (named tg-g<n>, class
+// tg-glide, by menu.js for the length of the transition), the rest of the page cross-fades
+// between its two widths, and the plus stays above the sheet. Only while it runs
+// (html.menu-vt), so no other transition picks these names up. The header line and the lower
+// bar are named so the gliding pictures pass under them, as on the page; their groups blend
+// (difference) with what is under them in the transition, as the live blocks do.
 html.menu-vt {
   .menu {
     view-transition-name: tg-menu;
@@ -235,7 +238,14 @@ html.menu-vt {
   #site-header #topbar-right {
     view-transition-name: tg-plus;
   }
-  &::view-transition-group(tg-menu) {
+  #site-header .topbar-left {
+    view-transition-name: tg-title;
+  }
+  #lower-header {
+    view-transition-name: tg-lower;
+  }
+  &::view-transition-group(tg-menu),
+  &::view-transition-group(*.tg-glide) {
     animation-duration: .45s;
     animation-timing-function: cubic-bezier(.2, .7, .2, 1);
   }
@@ -243,6 +253,39 @@ html.menu-vt {
   &::view-transition-new(tg-menu) {
     animation: none;
     mix-blend-mode: normal;
+  }
+  // One picture before and after, only bigger or smaller: no fade between the two, the new
+  // one fills the box (a ratio a rounding pixel off never shows a seam). A picture only on
+  // one side (it leaves or comes on screen) fades. (Chrome refuses :not(:only-child) here,
+  // so the pair is the rule and :only-child the exception.)
+  &::view-transition-old(*.tg-glide),
+  &::view-transition-new(*.tg-glide) {
+    height: 100%;
+    object-fit: cover;
+    animation: none;
+    mix-blend-mode: normal;
+  }
+  &::view-transition-old(*.tg-glide) {
+    opacity: 0;
+  }
+  &::view-transition-old(*.tg-glide):only-child {
+    opacity: 1;
+    animation: menu-vt-fade-out .45s both;
+  }
+  &::view-transition-new(*.tg-glide):only-child {
+    animation: menu-vt-fade-in .45s both;
+  }
+  // The pair cross-fades inside its group as usual; the group, as a whole, blends
+  &::view-transition-group(tg-title),
+  &::view-transition-group(tg-lower) {
+    animation: none;
+    mix-blend-mode: difference;
+  }
+  &::view-transition-old(tg-title),
+  &::view-transition-new(tg-title),
+  &::view-transition-old(tg-lower),
+  &::view-transition-new(tg-lower) {
+    animation-duration: .25s;
   }
   &::view-transition-old(root),
   &::view-transition-new(root) {
@@ -265,10 +308,17 @@ html.menu-vt-page {
   &::view-transition-old(root),
   &::view-transition-new(root) { animation-duration: .25s; }
 }
-html.menu-vt-close::view-transition-group(tg-menu) {
+html.menu-vt-close::view-transition-group(tg-menu),
+html.menu-vt-close::view-transition-group(*.tg-glide) {
   animation-timing-function: ease-in;
   animation-duration: .35s;
 }
+html.menu-vt-close::view-transition-old(*.tg-glide):only-child,
+html.menu-vt-close::view-transition-new(*.tg-glide):only-child {
+  animation-duration: .35s;
+}
+@keyframes menu-vt-fade-out { to { opacity: 0; } }
+@keyframes menu-vt-fade-in { from { opacity: 0; } }
 
 // Each line comes in a little after the one before it (--i, set by menu.js)
 .menu-in {

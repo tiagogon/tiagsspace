@@ -7451,12 +7451,33 @@ html.menu-vt .menu {
   transition: none !important; }
 html.menu-vt #site-header #topbar-right {
   view-transition-name: tg-plus; }
-html.menu-vt::view-transition-group(tg-menu) {
+html.menu-vt #site-header .topbar-left {
+  view-transition-name: tg-title; }
+html.menu-vt #lower-header {
+  view-transition-name: tg-lower; }
+html.menu-vt::view-transition-group(tg-menu), html.menu-vt::view-transition-group(*.tg-glide) {
   animation-duration: .45s;
   animation-timing-function: cubic-bezier(0.2, 0.7, 0.2, 1); }
 html.menu-vt::view-transition-old(tg-menu), html.menu-vt::view-transition-new(tg-menu) {
   animation: none;
   mix-blend-mode: normal; }
+html.menu-vt::view-transition-old(*.tg-glide), html.menu-vt::view-transition-new(*.tg-glide) {
+  height: 100%;
+  object-fit: cover;
+  animation: none;
+  mix-blend-mode: normal; }
+html.menu-vt::view-transition-old(*.tg-glide) {
+  opacity: 0; }
+html.menu-vt::view-transition-old(*.tg-glide):only-child {
+  opacity: 1;
+  animation: menu-vt-fade-out .45s both; }
+html.menu-vt::view-transition-new(*.tg-glide):only-child {
+  animation: menu-vt-fade-in .45s both; }
+html.menu-vt::view-transition-group(tg-title), html.menu-vt::view-transition-group(tg-lower) {
+  animation: none;
+  mix-blend-mode: difference; }
+html.menu-vt::view-transition-old(tg-title), html.menu-vt::view-transition-new(tg-title), html.menu-vt::view-transition-old(tg-lower), html.menu-vt::view-transition-new(tg-lower) {
+  animation-duration: .25s; }
 html.menu-vt::view-transition-old(root), html.menu-vt::view-transition-new(root) {
   animation-duration: .25s; }
 
@@ -7478,10 +7499,21 @@ html.menu-vt-page::view-transition-new(tg-menu) {
 html.menu-vt-page::view-transition-old(root), html.menu-vt-page::view-transition-new(root) {
   animation-duration: .25s; }
 
-html.menu-vt-close::view-transition-group(tg-menu) {
+html.menu-vt-close::view-transition-group(tg-menu),
+html.menu-vt-close::view-transition-group(*.tg-glide) {
   animation-timing-function: ease-in;
   animation-duration: .35s; }
 
+html.menu-vt-close::view-transition-old(*.tg-glide):only-child,
+html.menu-vt-close::view-transition-new(*.tg-glide):only-child {
+  animation-duration: .35s; }
+
+@keyframes menu-vt-fade-out {
+  to {
+    opacity: 0; } }
+@keyframes menu-vt-fade-in {
+  from {
+    opacity: 0; } }
 .menu-in {
   opacity: 0;
   transform: translateY(var(--menu-rise));
