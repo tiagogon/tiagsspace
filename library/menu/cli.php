@@ -4,7 +4,7 @@
  *
  *   wp tiagsspace menu dump [--tab=<tab>] [--format=json]   what each tab will show (no cache)
  *   wp tiagsspace menu rebuild                               throw the cache away and build it now
- *   wp tiagsspace menu thumbs [--force] [--limit=<n>]        make the strips' small pictures
+ *   wp tiagsspace menu thumbs [--force] [--limit=<n>]        make the strips' small pictures, still and moving
  *   wp tiagsspace menu places-geo <file> [--dry-run]         lat / lng on the places, from a JSON file
  *
  * `dump` is the guard for any change here: run it before and after, and diff.
@@ -39,11 +39,12 @@ WP_CLI::add_command( 'tiagsspace menu', function ( $args, $assoc ) {
 		$force = (bool) \WP_CLI\Utils\get_flag_value( $assoc, 'force', false );
 		$limit = (int) \WP_CLI\Utils\get_flag_value( $assoc, 'limit', 0 );
 		$r = tiagsspace_menu_thumbs_make_missing( $limit, $force );
-		foreach ( $r['failed'] as $id => $why ) {
+		$v = tiagsspace_menu_loops_make_missing( $limit, $force );
+		foreach ( $r['failed'] + $v['failed'] as $id => $why ) {
 			WP_CLI::warning( "#$id: $why" );
 		}
 		tiagsspace_menu_flush();
-		WP_CLI::success( sprintf( 'Made %d, %d left, %d failed.', $r['made'], $r['left'], count( $r['failed'] ) ) );
+		WP_CLI::success( sprintf( 'Pictures: made %d, %d left, %d failed. Moving pictures: made %d, %d left, %d failed.', $r['made'], $r['left'], count( $r['failed'] ), $v['made'], $v['left'], count( $v['failed'] ) ) );
 		return;
 	}
 

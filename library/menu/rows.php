@@ -427,7 +427,15 @@ function tiagsspace_menu_picture( $attachment_id ) {
  * @return array{src:string}|null
  */
 function tiagsspace_menu_teaser( $video_id ) {
-	if ( ! $video_id || ! function_exists( 'tiagsspace_video_mp4_sources' ) ) {
+	if ( ! $video_id ) {
+		return null;
+	}
+	// The menu's own small copy (thumbs.php), else Videopack's smallest version
+	$small = tiagsspace_menu_loop_url( $video_id );
+	if ( $small ) {
+		return array( 'src' => $small );
+	}
+	if ( ! function_exists( 'tiagsspace_video_mp4_sources' ) ) {
 		return null;
 	}
 	$best = null;

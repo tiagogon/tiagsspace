@@ -34,15 +34,16 @@ function tiagsspace_menu_flush() {
 }
 
 /**
- * The cron rebuild: the data, then the small pictures still missing (a few at a
+ * The cron rebuild: the small pictures still missing, still and moving (a few at a
  * time; if some are left, the data is built again in the next run so it picks
  * them up).
  */
 add_action( TIAGSSPACE_MENU_REBUILD_HOOK, function () {
 	$thumbs = tiagsspace_menu_thumbs_make_missing( 60 );
+	$loops  = tiagsspace_menu_loops_make_missing( 3 );
 	delete_transient( TIAGSSPACE_MENU_TRANSIENT );
 	tiagsspace_menu_data();
-	if ( $thumbs['left'] > 0 ) {
+	if ( $thumbs['left'] > 0 || $loops['left'] > 0 ) {
 		wp_schedule_single_event( time() + 60, TIAGSSPACE_MENU_REBUILD_HOOK );
 	}
 } );

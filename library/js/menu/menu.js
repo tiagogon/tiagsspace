@@ -14,7 +14,7 @@
  * .menu) and are read once here, so they are set in one place.
  */
 
-const DATA_VERSION = 6;   // library/menu/data.php, TIAGSSPACE_MENU_DATA_VERSION
+const DATA_VERSION = 7;   // library/menu/data.php, TIAGSSPACE_MENU_DATA_VERSION
 const GAP = 4;            // px between the pictures of a strip (.menu-strip's gap)
 
 const esc = (t) => String(t == null ? '' : t).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
@@ -58,6 +58,10 @@ export function createMenu(root, toggle) {
 	// at and to load); the Place map waits behind its own line
 	const PHONE = matchMedia('(max-width: 575.98px)');
 	const HOVER = matchMedia('(hover: hover)'), NO_HOVER = matchMedia('(hover: none)');
+	// The device asks to save data (Data Saver, Low Data Mode): the strips keep their still
+	// pictures, no moving picture is written or fetched (Tiago, 5 Dec 2026)
+	const LEAN = matchMedia('(prefers-reduced-data: reduce)');
+	const saveData = () => !!(navigator.connection && navigator.connection.saveData) || LEAN.matches;
 	const phone = () => PHONE.matches;
 
 	/* ---------- Data ---------- */
@@ -106,7 +110,7 @@ export function createMenu(root, toggle) {
 			const w = s.image.w || 480, h = s.image.h || 360;
 			return '<a href="' + esc(r.url) + '" class="menu-strip__i menu-to-archive" tabindex="-1" style="--ar:' + w + '/' + h + '">'
 				+ '<img src="' + esc(s.image.src) + '" alt="" width="' + w + '" height="' + h + '" style="--k:' + k + '" loading="lazy" decoding="async" fetchpriority="low">'
-				+ (s.teaser ? '<video class="menu-strip__vid" muted loop playsinline disablepictureinpicture preload="none" data-src="' + esc(s.teaser.src) + '"></video>' : '')
+				+ (s.teaser && !saveData() ? '<video class="menu-strip__vid" muted loop playsinline disablepictureinpicture preload="none" data-src="' + esc(s.teaser.src) + '"></video>' : '')
 				+ '</a>';
 		}).join('') + '</div></div><a href="' + esc(r.url) + '" class="menu-strip__more menu-to-archive" tabindex="-1" hidden></a></div>';
 	}

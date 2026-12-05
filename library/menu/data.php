@@ -21,7 +21,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-const TIAGSSPACE_MENU_DATA_VERSION = 6;   // 2: the About tab (4 Dec 2026); 3: Time, Posted only; 4: Medium alphabetical; 5: the map's line on phones; 6: months in three capitals (5 Dec 2026)
+const TIAGSSPACE_MENU_DATA_VERSION = 7;   // 2: the About tab (4 Dec 2026); 3: Time, Posted only; 4: Medium alphabetical; 5: the map's line on phones; 6: months in three capitals; 7: the menu's own small moving pictures (5 Dec 2026)
 const TIAGSSPACE_MENU_TRANSIENT    = 'tiagsspace_menu_data';
 
 /**
