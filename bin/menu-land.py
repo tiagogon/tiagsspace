@@ -4,7 +4,7 @@
 Usage (stdlib only, no GDAL / pyshp / Pillow):
 
     python3 -I bin/menu-land.py <ne_10m_land.geojson> [<ne_10m_minor_islands.geojson>] \
-        [--out library/menu/land.json] [--levels 0.7,0.2]
+        [--out library/menu/land.json] [--levels 0.7,0.2] [--all-levels]
 
 Source: Natural Earth 1:10m physical vectors, "Land" and "Minor islands", as GeoJSON from
 github.com/nvkelso/natural-earth-vector (geojson/ne_10m_land.geojson,
@@ -25,13 +25,16 @@ What it does:
 - simplifies each piece with Douglas-Peucker at each level (tolerance in viewBox units: the
   box is 1000 wide, so 1 unit is about 6.6 km); a closed ring smaller than the tolerance is
   dropped, a larger one keeps at least a triangle;
-- writes one SVG path per level, relative coordinates at 0.1 unit, rounded from the absolute
-  positions so nothing drifts. Lines only, no fill.
+- writes the finest level only, one SVG path, relative coordinates at 0.1 unit, rounded from
+  the absolute positions so nothing drifts. Lines only, no fill. The coarser levels are still
+  worked out, because the finest takes its box and its tolerance's cap from them;
+  --all-levels writes every level (to compare them).
 
-The map draws the first (coarser) level and switches to the second from 3x zoom. 0.2 (Dec 2026):
-at 12x one unit is 6 to 10 screen px, so 0.2 strays 1 to 2 px from the source, under the line's
-width; 0.1 (the source's own detail) cost 90 KB more for nothing visible. Output: about 390 KB,
-130 KB gzipped.
+The map draws the finest level at every zoom ("Fine", Tiago, 3 Dec 2026; it once drew the
+coarser one and switched from 3x). 0.2 (Dec 2026): at 12x one unit is 6 to 10 screen px, so 0.2
+strays 1 to 2 px from the source, under the line's width; 0.1 (the source's own detail) cost
+90 KB more for nothing visible. Output: about 195 KB, 65 KB gzipped (with both levels, which
+the map never drew, 390 KB until 5 Dec 2026).
 """
 import json
 import math
@@ -251,10 +254,12 @@ def rings_of(geojson_path):
 
 
 def main(argv):
-    out_path, levels, inputs = 'library/menu/land.json', [0.7, 0.2], []
+    out_path, levels, inputs, every = 'library/menu/land.json', [0.7, 0.2], [], False
     it = iter(argv)
     for a in it:
-        if a == '--out':
+        if a == '--all-levels':
+            every = True
+        elif a == '--out':
             out_path = next(it)
         elif a == '--levels':
             levels = [float(x) for x in next(it).split(',')]
@@ -291,6 +296,9 @@ def main(argv):
         line[key] = path(simp)
         print('level %s: %d pieces, %d points, %.0f KB' % (
             key, len(simp), sum(len(p) for _, p in simp), len(line[key]) / 1024), file=sys.stderr)
+    if not every:
+        finest = '%g' % min(levels)
+        line = {finest: line[finest]}
 
     out = {
         'source': SOURCE,
