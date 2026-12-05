@@ -5,9 +5,10 @@
  * The server decides every row (library/menu/rows.php); this script only draws them.
  * The frame is printed by library/menu/render.php: #site-menu (data-src: the REST
  * route, data-tab / data-key: the tab that opens first and the row marked,
- * data-words: every word). The folder in the header is a link to the Index page,
- * turned here into the menu's button; beside it, the tabs (a drawn icon each, .menu-ways),
- * which slide out from behind it.
+ * data-words: every word). The plus at the top right of the header (and the folder, when
+ * there is one: a link to the Index page) is turned here into the menu's button. The sheet
+ * comes in from the right (half the window from lg, the whole of it below), its tabs in a
+ * row at its top left (.menu-ways, an icon each); the page stays in view beside it.
  *
  * Motion values live in the stylesheet (_region-menu.scss, custom properties on
  * .menu) and are read once here, so they are set in one place.
@@ -26,9 +27,9 @@ export function createMenu(root, toggle) {
 	const H = words.heads || {};
 	const panel = root.querySelector('.menu__panel');
 	const head = root.querySelector('.menu__head');
-	// The tabs: two rows in the header, beside the folder and beside the lines at the right,
-	// one order across both (Series … Medium, Links, About): the slides and swipes follow it
-	const tablists = Array.from(document.querySelectorAll('#site-header .menu-ways'));
+	// The tabs: one row at the top of the sheet (Series … Medium, Links, About): the slides
+	// and swipes follow its order
+	const tablists = Array.from(root.querySelectorAll('.menu-ways'));
 	const tabs = tablists.flatMap((l) => Array.from(l.querySelectorAll('[role="tab"]')));
 	// The second way in: the lines at the top right (it opens on Links)
 	const lines = document.querySelector('#site-header .menu-lines');
@@ -736,16 +737,8 @@ export function createMenu(root, toggle) {
 		}
 	});
 
-	/* ---------- The tabs: an icon each, beside the folder and beside the lines ---------- */
-	// They wait behind the folder (Series … Medium) and behind the lines (Links, About), out
-	// of reach, and slide out (.is-out, _region-header-nav.scss) when the menu opens: the left
-	// row to the right over the site's name, which fades, the right row to the left; closing,
-	// they slide back (Tiago, 4 Dec 2026: only after a click, not on hover). A click on one
-	// slides the menu to that tab.
-	function waysOut(on) {
-		tablists.forEach((l) => l.classList.toggle('is-out', on));
-		html.classList.toggle('menu-ways-out', on);
-	}
+	/* ---------- The tabs: an icon each, in a row at the top of the sheet ---------- */
+	// A click on one slides the menu to that tab; the arrows move along the row.
 	tablists.forEach((tablist) => {
 		tablist.addEventListener('click', (e) => {
 			const b = e.target.closest('[role="tab"]');
@@ -778,8 +771,8 @@ export function createMenu(root, toggle) {
 	}, true);
 
 	/* ---------- Opening and closing ---------- */
-	// Everything outside the menu is inert while it is open, except the folder that closes it
-	// and the tabs beside it
+	// Everything outside the menu is inert while it is open, except the plus (and the folder)
+	// that close it. The page stays in view beside the sheet (Tiago, 5 Dec 2026), but still.
 	let inerted = [];
 	function setInert(on) {
 		inerted.forEach((el) => { el.inert = false; });
@@ -796,27 +789,17 @@ export function createMenu(root, toggle) {
 			inerted.push(el);
 		});
 	}
-	// The site's name never moves (Tiago, 4 Dec 2026). While the sheet fades, the header's
-	// own name is the name (only what follows it fades, _region-menu.scss); once the sheet is
-	// opaque the menu's name takes over in one frame (.is-settled). Closing, the header's name
-	// takes over at once. Where the header's name is not on the menu's pixel (a phone single
-	// scrolled down: that header scrolls away) there is nothing to hold: the menu's name
-	// comes in with the sheet.
+	// Below lg the sheet takes the whole window and its tabs follow the header's own site name,
+	// whose width an unseen copy holds (.menu__home). Where the header's name is not on that
+	// pixel (a phone single scrolled down: that header scrolls away) the copy shows instead.
 	const home = root.querySelector('.menu__home');
-	let settleTimer = 0;
-	function onSettled(e) { if (e.target === root && e.propertyName === 'opacity') { settle(true); } }
-	function settle(on) {
-		clearTimeout(settleTimer);
-		root.removeEventListener('transitionend', onSettled);
-		root.classList.toggle('is-settled', on);
-		html.classList.toggle('menu-settled', on);
-	}
-	function nameLinedUp() {
+	function nameShown() {
 		const name = document.querySelector('#site-header .topbar-left .site-title > a:first-child');
-		if (!name || !home) { return false; }
+		if (!home || !home.offsetParent) { return; }
 		const box = (el) => { const r = document.createRange(); r.selectNodeContents(el); return r.getBoundingClientRect(); };   // the words, not the boxes
-		const a = box(name), b = box(home);
-		return a.width > 0 && Math.abs(a.top - b.top) <= 1 && Math.abs(a.left - b.left) <= 1 && Math.abs(a.width - b.width) <= 1;
+		const a = name ? box(name) : null, b = box(home);
+		const dx = root.getBoundingClientRect().left - (html.clientWidth - root.offsetWidth);   // the sheet's slide, not yet in
+		root.classList.toggle('shows-name', !a || !a.width || Math.abs(a.top - b.top) > 1 || Math.abs(a.left - (b.left - dx)) > 1);
 	}
 	// tab: the tab to open on (the lines open on Links), else the page's own. by: the icon
 	// that opened it, which gets the focus back on closing
@@ -824,19 +807,7 @@ export function createMenu(root, toggle) {
 	function setOpen(open, quiet, tab, by) {
 		if (open === state.open) { return; }
 		state.open = open;
-		if (open) { opener = by || toggle || lines; }
-		waysOut(open);
-		if (open) {
-			root.scrollTop = 0;
-			if (nameLinedUp()) {
-				root.addEventListener('transitionend', onSettled);
-				settleTimer = setTimeout(() => settle(true), M.open + 100);
-			} else {
-				settle(true);
-			}
-		} else {
-			settle(false);
-		}
+		if (open) { opener = by || toggle || lines; root.scrollTop = 0; nameShown(); }
 		const sbw = window.innerWidth - html.clientWidth;   // the scrollbar the page loses while locked
 		if (open && sbw > 0) { html.style.setProperty('--menu-sbw', sbw + 'px'); } else { html.style.removeProperty('--menu-sbw'); }
 		html.classList.toggle('menu-open', open);
@@ -893,6 +864,22 @@ export function createMenu(root, toggle) {
 		lines.addEventListener('focus', warm);
 		lines.addEventListener('touchstart', warm, { passive: true });
 	}
+
+	// A press on the page beside the sheet closes it (Tiago, 5 Dec 2026). The page is inert, so
+	// the press reaches the document itself; the plus and the folder close it on their own. The
+	// click that follows is swallowed, so it never lands on the page as the menu goes.
+	let closing = false;
+	const outside = (t) => !root.contains(t) && !(toggle && toggle.contains(t)) && !(lines && lines.contains(t));
+	document.addEventListener('pointerdown', (e) => {
+		closing = state.open && e.button === 0 && outside(e.target);
+	}, true);
+	document.addEventListener('click', (e) => {
+		if (!closing) { return; }
+		closing = false;
+		e.preventDefault();
+		e.stopPropagation();
+		setOpen(false);
+	}, true);
 
 	// M opens and closes the menu, Esc closes it. M is left alone in a field, with a modifier,
 	// in fullscreen and while a lightbox is open (PhotoSwipe, Hyper's Intense viewer).

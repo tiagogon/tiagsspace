@@ -49,9 +49,10 @@ function tiagsspace_menu_config() {
 		// How long the built data may live without being rebuilt (the safety net when a
 		// change is missed by every hook; see cache.php).
 		'ttl'       => 12 * HOUR_IN_SECONDS,
-		// The folder before the site's name, with Series … Medium sliding out beside it (true),
-		// or no folder: the plus (the lines) at the top right is the only way in, opens on the
-		// page's own tab, and all six tabs slide out to its left (false; Tiago, 4 Dec 2026).
+		// The folder before the site's name, a second way into the sheet (true; the plus then
+		// opens on Links), or no folder: the plus (the lines) at the top right is the only way
+		// in and opens on the page's own tab (false; Tiago, 4 Dec 2026). The tabs are in the
+		// sheet either way (Tiago, 5 Dec 2026).
 		'folder'    => false,
 		// The tabs' icons and the folder before the site's name: 'marks' (on trial, Tiago,
 		// 4 Dec 2026: set P4 "Faces and voices" of library/images/graphics.html, illustrations
@@ -151,9 +152,6 @@ function tiagsspace_menu_words() {
 			'links'  => 'Links',
 			'about'  => 'About',
 		),
-		// The tabs shown at the top right, beside the menu's lines (the rest beside the folder;
-		// all of them when there is no folder)
-		'right'     => $folder ? array( 'links', 'about' ) : array( 'series', 'time', 'place', 'medium', 'links', 'about' ),
 		// The lines at the top right (beside the folder they open on Links; alone, on the
 		// page's own tab)
 		'lines'     => array( 'open' => $folder ? 'Open the menu on Links' : 'Open the menu', 'close' => 'Close the menu' ),

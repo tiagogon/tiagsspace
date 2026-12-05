@@ -45,15 +45,11 @@
 							<?php tiagsspace_menu_folder_render(); ?>
 							<span class="sr-only"><?php echo esc_html( tiagsspace_menu_words()['menu'] ); ?></span>
 						</a>
-						<?php tiagsspace_menu_ways_render( 'left' ); // Series, Time, Place, Medium: an icon each, slid out from behind the folder ?>
 				</div>
 				<?php endif; // without the folder (config.php 'folder'), the plus at the right is the only way in ?>
 
 				<div id="topbar-right">
-						<?php
-						tiagsspace_menu_lines_render(); // the plus (or lines) that turns into a cross while the menu is open
-						tiagsspace_menu_ways_render( 'right' ); // the tabs of config.php 'right' (all six without the folder): slid out from behind it
-						?>
+						<?php tiagsspace_menu_lines_render(); // the plus (or lines) that turns into a cross while the menu is open; the tabs are in the sheet (render.php) ?>
 				</div>
 
 			</div> <!-- row -->

@@ -23,12 +23,29 @@
 // Site header (fixed top bar)
 // --------------------------------------------------
 
-// Horizontal offset of the fixed text blocks: the same values as `.side-padding`
-// (_region-archive-grid.scss), so the text sits exactly where the padded bar put it.
 // How far the site's name sits from the line's edge while the folder stands before it
 // (body.menu-folder, library/menu/config.php 'folder'): the folder, and a gap
 $header-title-shift: map-get($cursor-sizes, folder) + 12px;
 
+// The emojis (folder and tabs) at the size of the site's name, the h1 (Tiago, 4 Dec 2026),
+// centred in their box. Drawn by the visitor's own emoji font. Shared with the sheet's tabs
+// (_region-menu.scss), so set here, outside #site-header.
+$menu-emoji-size: $font-size;
+// The illustrations ('marks', library/menu/icons.php): each file a mask over the page's ink,
+// drawn at the emojis' size in the middle of its box. The folder may be a word in Lora 600,
+// as wide and as high in its square as the picture's TSH (.42 of the square, a little above
+// the middle).
+@mixin menu-mark($box) {
+  display: block;
+  width: $box;
+  height: $box;
+  background: var(--tg-ink);
+  -webkit-mask: var(--mark) center / #{$menu-emoji-size} #{$menu-emoji-size} no-repeat;
+  mask: var(--mark) center / #{$menu-emoji-size} #{$menu-emoji-size} no-repeat;
+}
+
+// Horizontal offset of the fixed text blocks: the same values as `.side-padding`
+// (_region-archive-grid.scss), so the text sits exactly where the padded bar put it.
 @mixin header-side-offset($side) {
   #{$side}: $grid-gutter-width-mobile;
   @media (min-width: map-get($grid-breakpoints, lg)) {
@@ -193,9 +210,6 @@ $header-title-shift: map-get($cursor-sizes, folder) + 12px;
   .menu-toggle.is-open .menu-folder__front {
     transform: translate(1.5px, 7px) scale(.88, 1);
   }
-  // The emojis (folder and tabs) at the size of the site's name, the h1 (Tiago, 4 Dec 2026),
-  // centred in the folder's box. Drawn by the visitor's own emoji font.
-  $menu-emoji-size: $font-size;
   .menu-folder-emoji {
     display: grid;
     place-items: center;
@@ -218,18 +232,6 @@ $header-title-shift: map-get($cursor-sizes, folder) + 12px;
   .menu-toggle.is-open .menu-folder-emoji__open {
     opacity: 1;
   }
-  // The illustrations ('marks', library/menu/icons.php): each file a mask over the page's ink,
-  // drawn at the emojis' size in the middle of its box. The folder may be a word in Lora 600,
-  // as wide and as high in its square as the picture's TSH (.42 of the square, a little above
-  // the middle).
-  @mixin menu-mark($box) {
-    display: block;
-    width: $box;
-    height: $box;
-    background: var(--tg-ink);
-    -webkit-mask: var(--mark) center / #{$menu-emoji-size} #{$menu-emoji-size} no-repeat;
-    mask: var(--mark) center / #{$menu-emoji-size} #{$menu-emoji-size} no-repeat;
-  }
   .menu-folder-mark {
     @include menu-mark(map-get($cursor-sizes, folder));
   }
@@ -248,99 +250,6 @@ $header-title-shift: map-get($cursor-sizes, folder) + 12px;
       line-height: 1;
       letter-spacing: .01em;
       white-space: nowrap;
-    }
-  }
-
-  // The menu's tabs, an emoji each (or a drawing; library/menu/icons.php, in
-  // tiagsspace_menu_ways_render()), the folder's size. They wait behind the folder, each in a
-  // box as wide as the folder's, out of reach, and slide out to its right, over the site's
-  // name, which fades (html.menu-ways-out), when the menu opens (.is-out, library/js/menu/menu.js;
-  // not on hover, Tiago, 4 Dec 2026): the nearest first, and back the farthest first. Nothing
-  // fades (Tiago, 4 Dec 2026: faded emojis do not look nice): the chosen tab has a short ink
-  // line under it.
-  #topbar .menu-toggle {
-    z-index: 1; // over the tabs waiting behind it
-  }
-  $folder-box: map-get($cursor-sizes, folder) + 16px; // the folder's box: its 8px padding each side
-  .menu-ways {
-    --ways-slide: .35s;
-    --ways-step: 40ms;
-    --ways-w: #{$folder-box};
-    --ways-icon: #{map-get($cursor-sizes, folder)};
-    position: absolute;
-    top: 0;
-    left: -8px; // under the folder's box (its margin-left -8px)
-    width: $folder-box;
-    height: $font-size * 1.2;
-    &[hidden] {
-      display: none;
-    }
-    @media (prefers-reduced-motion: reduce) {
-      --ways-slide: 0s;
-      --ways-step: 0ms;
-    }
-  }
-  .menu-ways__tab {
-    position: absolute;
-    top: 0;
-    left: 0;
-    bottom: 0;
-    width: var(--ways-w);
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    margin: 0;
-    padding: 0;
-    border: 0;
-    background: none;
-    line-height: 0;
-    opacity: 0;
-    visibility: hidden; // out of reach of Tab while behind the folder
-    pointer-events: none;
-    transform: translateX(0);
-    // --n: how far from the folder (1 = the nearest), --count: how many (render.php)
-    $back: calc((var(--count) - var(--n)) * var(--ways-step));
-    transition:
-      transform var(--ways-slide) ease-out $back,
-      opacity var(--ways-slide) ease-out $back,
-      visibility 0s linear calc(var(--ways-slide) + #{$back});
-    &:focus {
-      outline: none;
-    }
-  }
-  // The page's title steps aside while the menu is open (Tiago, 4 Dec 2026: it should not
-  // show over the menu), the site's name too
-  .topbar-left {
-    html.menu-ways-out & {
-      opacity: 0;
-      pointer-events: none;
-    }
-  }
-  .menu-ways.is-out .menu-ways__tab {
-    opacity: 1;
-    visibility: visible;
-    pointer-events: auto;
-    transform: translateX(calc((var(--n) - 1) * var(--ways-w) + #{$folder-box})); // right of the folder's box
-    transition-delay: calc((var(--n) - 1) * var(--ways-step));
-  }
-  // Links and About wait behind the lines at the right and come out to their left
-  .menu-ways[data-side="right"] {
-    left: auto;
-    right: -8px; // under the lines' box (its margin-right -8px)
-    .menu-ways__tab {
-      left: auto;
-      right: 0;
-    }
-    &.is-out .menu-ways__tab {
-      transform: translateX(calc(((var(--n) - 1) * var(--ways-w) + #{$folder-box}) * -1)); // left of the lines' box
-    }
-  }
-  // On phones the two rows share the line: smaller and closer together
-  @include media-breakpoint-down(xs) {
-    .menu-ways {
-      --ways-w: 40px;
-      --ways-icon: 34px;
-      --ways-mark: 14px;
     }
   }
 
@@ -416,58 +325,6 @@ $header-title-shift: map-get($cursor-sizes, folder) + 12px;
     rotate: 45deg;
   }
   .menu-lines[data-input="keys"]:focus-visible {
-    outline: 1px solid var(--tg-ink);
-    outline-offset: -4px;
-  }
-  .menu-ways__icon {
-    display: block;
-  }
-  .menu-emoji {
-    display: grid;
-    place-items: center;
-    width: var(--ways-icon);
-    height: var(--ways-icon);
-    font-size: $menu-emoji-size;
-    line-height: 1;
-  }
-  .menu-mark {
-    @include menu-mark(var(--ways-icon));
-  }
-  .menu-icon {
-    display: block;
-    width: var(--ways-icon);
-    height: var(--ways-icon);
-    overflow: visible;
-  }
-  .menu-icon__l {
-    fill: none;
-    stroke: var(--tg-ink);
-    stroke-width: $cursor-line;
-    vector-effect: non-scaling-stroke; // the cursor's line at any size
-    stroke-linejoin: round;
-    stroke-linecap: round;
-  }
-  .menu-icon__i {
-    fill: var(--tg-ink);
-  }
-  // The chosen tab: a short line in the ink under its icon (the cursor's line)
-  .menu-ways__tab::after {
-    content: "";
-    position: absolute;
-    left: 50%;
-    top: calc(50% + var(--ways-icon) / 2);
-    width: var(--ways-mark, 18px);
-    height: $cursor-line;
-    margin-left: calc(var(--ways-mark, 18px) / -2);
-    background: var(--tg-ink);
-    opacity: 0;
-    transition: opacity .15s ease-out;
-  }
-  .menu-ways__tab[aria-selected="true"]::after {
-    opacity: 1;
-  }
-  // A ring for the keyboard only, as in the menu (data-input, menu.js)
-  .menu-ways[data-input="keys"] .menu-ways__tab:focus-visible {
     outline: 1px solid var(--tg-ink);
     outline-offset: -4px;
   }
