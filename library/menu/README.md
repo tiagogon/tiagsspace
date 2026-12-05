@@ -158,6 +158,8 @@ wp tiagsspace menu places-geo <file> [--dry-run]
 - **Swipe** on touch screens: one finger moved sideways (10px, more sideways than down) pulls the next or previous tab in; let go past a quarter of the width or with a flick and it changes, else it springs back. Past the first and last tab the page only gives a little. Not on the map (one finger scrolls, two move it). The panel is `touch-action: pan-y`.
 - **Focus rings are for the keyboard.** `data-input` on `.menu` is `pointer` after any press and `keys` after any key; rings show only for `keys`, so a click anywhere leaves none (Bootstrap's `button:focus` ring is removed too). Opening with M lands on the marked row with its ring.
 - The marked row may sit behind a "+" (a Log branch, a month, a kind): its parents open by themselves.
+- **Opened again on the same page, it is as it was left** (Tiago, 5 Dec 2026): the same tab, scroll, open and closed "+" rows and sort (`state.last`, taken on closing; the plus or M with no other tab asked). A new page starts fresh, except after one of the menu's links (next section).
+- **Medium's first level is open by default** (Tiago, 5 Dec 2026; `openDefaults()`): the kinds under each medium show, deeper ones stay behind their "+". A restore sets the exact rows saved (`setOpenRows()`), closed ones included.
 - The data is fetched when the pointer reaches the folder, it gets focus or a finger touches it, and on M. Until it arrives the panel shows "...". A failed load shows one line and "Try again".
 - The moving pictures play only while the menu is open and they are in view. Following a link below `xl`, they let go of their downloads, so Firefox can keep the page for Back. Back to a kept page shows the menu closed below `xl`, as it was left from `xl`.
 

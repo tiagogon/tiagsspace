@@ -35,7 +35,7 @@ export function createMenu(root, toggle) {
 	const lines = document.querySelector('#site-header .menu-lines');
 	const START = { tab: root.dataset.tab || 'series', key: root.dataset.key || '' };
 	const state = { open: false, tab: START.tab, sort: null, data: null, loading: null, focusMarked: false,
-		map: null, mapBusy: false, pointed: undefined, tapped: undefined, centerTimer: 0, restoring: null };
+		map: null, mapBusy: false, pointed: undefined, tapped: undefined, centerTimer: 0, restoring: null, last: null };
 	let page = null;   // the page on screen (.menu__page in the panel): the tab's table, and the map
 
 	/* ---------- Motion: the stylesheet's values ---------- */
@@ -345,6 +345,26 @@ export function createMenu(root, toggle) {
 		});
 	}
 
+	// Medium opens with its first level open (Tiago, 5 Dec 2026): every kind of a top medium
+	// shows; deeper kinds stay behind their "+"
+	function openDefaults(tab) {
+		if (tab !== 'medium') { return; }
+		page.querySelectorAll('tbody tr:not([data-parent]) [data-open]').forEach((btn) => {
+			setTwist(btn, true);
+			childRows(btn.dataset.open).forEach((r) => { r.hidden = false; });
+		});
+	}
+	// The "+" rows exactly as they were left: those listed open, every other one shut (a row
+	// shows only when its parent is open and showing; parents come first in the table)
+	function setOpenRows(keys) {
+		const open = new Set(keys);
+		page.querySelectorAll('[data-open]').forEach((b) => setTwist(b, open.has(b.dataset.open)));
+		page.querySelectorAll('tbody tr[data-parent]').forEach((tr) => {
+			const p = page.querySelector('tr[data-key="' + CSS.escape(tr.dataset.parent) + '"]');
+			tr.hidden = !(open.has(tr.dataset.parent) && p && !p.hidden);
+		});
+	}
+
 	/* ---------- Place: the map (library/js/menu/menu-map.js, loaded the first time Place shows) ---------- */
 	let mapReq = null;
 	function loadMap() {
@@ -503,6 +523,7 @@ export function createMenu(root, toggle) {
 		dropMap();
 		page = makePage(TABLES[tab](state.data.tabs[tab] || []));
 		panel.replaceChildren(page);
+		openDefaults(tab);
 		openToMarked(tab);
 		page.querySelectorAll('.menu-in').forEach((el, k) => el.style.setProperty('--i', 2 + Math.min(k, 12)));
 		void panel.offsetWidth;
@@ -531,6 +552,7 @@ export function createMenu(root, toggle) {
 		old.classList.add('is-out');
 		panel.appendChild(fresh);
 		page = fresh;
+		openDefaults(tab);
 		openToMarked(tab);
 		root.scrollTop = tab === START.tab ? markedScroll() : 0;
 		old.style.top = (root.scrollTop - was) + 'px';
@@ -908,15 +930,22 @@ export function createMenu(root, toggle) {
 		if (lines) { lines.setAttribute('aria-label', (words.lines || {})[open ? 'close' : 'open'] || ''); }
 		root.inert = !open;
 		if (open) {
+			// Opened again on the same page: as it was left (Tiago, 5 Dec 2026), the same tab,
+			// scroll, "+" rows and sort; the focus on the tab. A tab asked for by name (the lines
+			// beside the folder open on Links) opens fresh unless it is that one.
+			if (!state.restoring && state.last && (!tab || tab === state.last.tab)) {
+				state.restoring = Object.assign({}, state.last, { keys: true, key: null });
+			}
 			const restoring = state.restoring;   // its own focus and scroll, applyRestore()
 			state.sort = restoring ? restoring.sort || null : null;
 			state.focusMarked = !state.data && !restoring;   // still loading: focus once the rows are in
-			const first = tab || START.tab;
+			const first = tab || (restoring && restoring.tab) || START.tab;
 			show(first, false);
 			if (restoring) { /* applyRestore() */ }
 			else if (state.data) { focusStart(); }
 			else { const sel = tabs.find((b) => b.dataset.tab === first); if (sel) { sel.focus({ preventScroll: true }); } }
 		} else {
+			state.last = state.data && page ? snapshot() : null;   // to open again as it was
 			state.focusMarked = false;
 			select(START.tab);   // closed, the page's own tab is the one shown whole
 			videos().forEach((v) => v.pause());
@@ -1011,12 +1040,7 @@ export function createMenu(root, toggle) {
 	function applyRestore() {
 		const m = state.restoring;
 		state.restoring = null;
-		(m.open || []).forEach((key) => {
-			const btn = page.querySelector('[data-open="' + CSS.escape(key) + '"]');
-			if (!btn) { return; }
-			setTwist(btn, true);
-			childRows(key).forEach((r) => { r.hidden = false; });
-		});
+		if (m.open) { setOpenRows(m.open); }
 		fitStrips(true);
 		root.scrollTop = m.scroll || 0;
 		if (m.keys) {
