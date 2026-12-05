@@ -321,7 +321,7 @@ $menu-emoji-size: $font-size;
   .menu-lines__mark {
     @include menu-mark(map-get($cursor-sizes, folder));
     rotate: var(--turn-rest, 0deg);
-    transition: rotate var(--lines-dur) cubic-bezier(.45, 0, .2, 1);
+    transition: rotate var(--lines-dur) var(--menu-move-ease);   // the sheet's own curve (_region-menu.scss, on :root)
   }
   .menu-lines.is-open .menu-lines__mark {
     rotate: var(--turn-open, 45deg);

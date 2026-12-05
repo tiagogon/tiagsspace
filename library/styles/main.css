@@ -6935,7 +6935,7 @@ div.pswp__img--placeholder,
     -webkit-mask: var(--mark) center / 30px 30px no-repeat;
     mask: var(--mark) center / 30px 30px no-repeat;
     rotate: var(--turn-rest, 0deg);
-    transition: rotate var(--lines-dur) cubic-bezier(0.45, 0, 0.2, 1); }
+    transition: rotate var(--lines-dur) var(--menu-move-ease); }
   #site-header .menu-lines.is-open .menu-lines__mark {
     rotate: var(--turn-open, 45deg); }
   #site-header .menu-lines[data-input="keys"]:focus-visible {
@@ -7472,16 +7472,19 @@ html.menu-vt::view-transition-old(*.tg-glide) {
   opacity: 0; }
 html.menu-vt::view-transition-old(*.tg-glide):only-child {
   opacity: 1;
-  animation: menu-vt-fade-out var(--menu-move) both; }
+  animation: menu-vt-fade-out var(--menu-move) var(--menu-move-ease) both; }
 html.menu-vt::view-transition-new(*.tg-glide):only-child {
-  animation: menu-vt-fade-in var(--menu-move) both; }
+  animation: menu-vt-fade-in var(--menu-move) var(--menu-move-ease) both; }
 html.menu-vt::view-transition-group(tg-title), html.menu-vt::view-transition-group(tg-lower) {
   animation: none;
   mix-blend-mode: difference; }
-html.menu-vt::view-transition-old(tg-title), html.menu-vt::view-transition-new(tg-title), html.menu-vt::view-transition-old(tg-lower), html.menu-vt::view-transition-new(tg-lower) {
-  animation-duration: .25s; }
-html.menu-vt::view-transition-old(root), html.menu-vt::view-transition-new(root) {
-  animation-duration: .25s; }
+html.menu-vt::view-transition-group(tg-plus), html.menu-vt::view-transition-new(tg-plus) {
+  animation: none; }
+html.menu-vt::view-transition-old(tg-plus) {
+  display: none; }
+html.menu-vt::view-transition-group(root), html.menu-vt::view-transition-old(tg-title), html.menu-vt::view-transition-new(tg-title), html.menu-vt::view-transition-old(tg-lower), html.menu-vt::view-transition-new(tg-lower), html.menu-vt::view-transition-old(root), html.menu-vt::view-transition-new(root) {
+  animation-duration: var(--menu-move);
+  animation-timing-function: var(--menu-move-ease); }
 
 html.menu-vt-open::view-transition-old(tg-menu),
 html.menu-vt-close::view-transition-new(tg-menu) {

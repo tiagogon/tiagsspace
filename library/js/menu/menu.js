@@ -1150,6 +1150,7 @@ export function createMenu(root, toggle) {
 				applyOpen(open, quiet, tab, by, at);
 				nameInView(named);   // and those the new width brings on screen
 			});
+			vt.ready.then(syncToTransition, () => {});
 			vt.finished.finally(() => {
 				if (gliding !== named) { return; }
 				gliding = null;
@@ -1159,6 +1160,21 @@ export function createMenu(root, toggle) {
 			return;
 		}
 		applyOpen(open, quiet, tab, by);
+	}
+	// One movement: the plus turning is a CSS transition of its own, started when its class
+	// changed inside the update callback, a moment before the view transition's animations.
+	// It is set to start on the transition's own frame, so the sheet, the pictures, the page's
+	// fade and the plus share one start, one length and one curve (--menu-move,
+	// --menu-move-ease). A browser that exposes none of this keeps the CSS timing, a frame off.
+	function syncToTransition() {
+		const sheet = document.getAnimations().find((a) => a.effect && a.effect.pseudoElement === '::view-transition-group(tg-menu)');
+		if (!sheet) { return; }
+		// the sheet's place in its movement, read the same way as the plus's: both on the
+		// document timeline, so equal currentTime is an equal start
+		const at = sheet.currentTime === null ? 0 : sheet.currentTime;
+		[lines, toggle].forEach((b) => {
+			if (b && b.getAnimations) { b.getAnimations({ subtree: true }).forEach((a) => { a.currentTime = at; }); }
+		});
 	}
 	function applyOpen(open, quiet, tab, by, at) {
 		if (open === state.open) { return; }

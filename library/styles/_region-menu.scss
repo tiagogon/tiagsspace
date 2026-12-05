@@ -234,7 +234,7 @@ $menu-docked-page-lg: 1792px;   // 992 for the page + the sheet's 800
 // sheet is one piece that slides from where it was to where it goes (its group's move), the
 // pictures on screen glide with it from their old box to their new one (named tg-g<n>, class
 // tg-glide, by menu.js for the length of the transition), the rest of the page cross-fades
-// between its two widths, and the plus stays above the sheet. Only while it runs
+// between its two widths on the same clock, and the plus stays above the sheet. Only while it runs
 // (html.menu-vt), so no other transition picks these names up. The header line and the lower
 // bar are named so the gliding pictures pass under them, as on the page; their groups blend
 // (difference) with what is under them in the transition, as the live blocks do.
@@ -278,10 +278,10 @@ html.menu-vt {
   }
   &::view-transition-old(*.tg-glide):only-child {
     opacity: 1;
-    animation: menu-vt-fade-out var(--menu-move) both;
+    animation: menu-vt-fade-out var(--menu-move) var(--menu-move-ease) both;
   }
   &::view-transition-new(*.tg-glide):only-child {
-    animation: menu-vt-fade-in var(--menu-move) both;
+    animation: menu-vt-fade-in var(--menu-move) var(--menu-move-ease) both;
   }
   // The pair cross-fades inside its group as usual; the group, as a whole, blends
   &::view-transition-group(tg-title),
@@ -289,15 +289,28 @@ html.menu-vt {
     animation: none;
     mix-blend-mode: difference;
   }
+  // The plus: only the live one shows (its own turn, set to the sheet's start by menu.js,
+  // syncToTransition()); a cross-fade of two snapshots on the browser's default 0.25s would
+  // lay a second, unturned plus over it
+  &::view-transition-group(tg-plus),
+  &::view-transition-new(tg-plus) {
+    animation: none;
+  }
+  &::view-transition-old(tg-plus) {
+    display: none;
+  }
+  // Everything else cross-fades on the same clock as the sheet, so it finishes with it: one
+  // start, one length, one curve for every part of the movement (text reflows, so it fades
+  // rather than travels)
+  &::view-transition-group(root),
   &::view-transition-old(tg-title),
   &::view-transition-new(tg-title),
   &::view-transition-old(tg-lower),
-  &::view-transition-new(tg-lower) {
-    animation-duration: .25s;
-  }
+  &::view-transition-new(tg-lower),
   &::view-transition-old(root),
   &::view-transition-new(root) {
-    animation-duration: .25s;
+    animation-duration: var(--menu-move);
+    animation-timing-function: var(--menu-move-ease);
   }
 }
 html.menu-vt-open::view-transition-old(tg-menu),
