@@ -1054,7 +1054,9 @@ export function createMenu(root, toggle) {
 	function reflow(change, at) {
 		const a = at === undefined ? pageAnchor() : at;
 		change();
-		if (window.tiagsspaceMasonry && window.tiagsspaceMasonry.layoutAll) { window.tiagsspaceMasonry.layoutAll(); }
+		// What decides where the anchor lands and what is seen around it now, the rest of the
+		// page's pictures in the next frames (library/js/masonry-grid.js)
+		if (window.tiagsspaceMasonry && window.tiagsspaceMasonry.layoutAll) { window.tiagsspaceMasonry.layoutAll(a ? { near: a.el, margin: window.innerHeight * 1.5 } : undefined); }
 		if (a && a.el.isConnected) {
 			const d = a.el.getBoundingClientRect().top - a.top;
 			if (Math.abs(d) > 0.5) { window.scrollBy(0, d); }

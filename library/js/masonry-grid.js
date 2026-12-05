@@ -33,6 +33,13 @@
  * 5. Every grid is kept in a list: tiagsspaceMasonry.layoutAll() lays them all out
  *    at once, synchronously (the menu calls it right after narrowing the page, so
  *    it can keep the visitor's place in the same frame).
+ *    layoutAll( { near: el, margin: px } ) places at once only what decides where
+ *    `el` lands and what is seen around it: every item above it (their heights
+ *    move it) and the items down to `margin` below it. The rest is placed in the
+ *    next frames, out of sight, in chunks; each grid's height waits for its last
+ *    item, so the page never gets shorter under the visitor. A layout() in between
+ *    drops what was waiting (it starts over); layoutItems() (appended(), Infinite
+ *    Scroll) places it first, so new items go below it.
  */
 ( function ( window, $ ) {
 	'use strict';
@@ -97,6 +104,122 @@
 
 	var grids = [];
 
+	/* ---------- Placing in parts (layoutAll( { near, margin } )) ---------- */
+	var CHUNK = 200; // items per frame for what waits
+	var waiting = []; // { msnry, items, next } (items null: the whole grid)
+	var waitFrame = 0;
+
+	// Place items[ from … ] where Masonry's column heights stand, until stop( i ) says to
+	// stop before item i. Masonry's own layoutItems(), minus the container's height.
+	function place( msnry, items, from, stop ) {
+		var queue = [];
+		var i = from;
+		for ( ; i < items.length && ! ( stop && stop( i ) ); i++ ) {
+			var p = msnry._getItemLayoutPosition( items[ i ] );
+			p.item = items[ i ];
+			p.isInstant = true;
+			queue.push( p );
+			if ( stop && stop.seen ) {
+				stop.seen( items[ i ], p );
+			}
+		}
+		msnry._processLayoutQueue( queue );
+		return i;
+	}
+
+	function cancel( msnry ) {
+		waiting = waiting.filter( function ( w ) {
+			return w.msnry !== msnry;
+		} );
+	}
+
+	// Finish one waiting grid now, or by up to `chunk` items
+	function finish( w, chunk ) {
+		if ( ! w.items ) {
+			layoutInstant( w.msnry );
+			return true;
+		}
+		var start = w.next;
+		w.next = place( w.msnry, w.items, w.next, chunk ? function ( i ) {
+			return i - start >= chunk;
+		} : null );
+		if ( w.next < w.items.length ) {
+			return false;
+		}
+		w.msnry._postLayout();
+		return true;
+	}
+
+	function flush( msnry ) {
+		var mine = waiting.filter( function ( w ) {
+			return w.msnry === msnry;
+		} );
+		cancel( msnry );
+		mine.forEach( function ( w ) {
+			finish( w );
+		} );
+	}
+
+	function waitLater() {
+		if ( waitFrame ) {
+			return;
+		}
+		waitFrame = window.requestAnimationFrame( function () {
+			waitFrame = 0;
+			var budget = CHUNK;
+			while ( waiting.length && budget > 0 ) {
+				var w = waiting.shift(); // out first: a whole grid's layout() cancels its own entries
+				var before = w.items ? w.next : 0;
+				if ( ! finish( w, budget ) ) {
+					waiting.unshift( w );
+				}
+				budget -= w.items ? w.next - before : CHUNK;
+			}
+			if ( waiting.length ) {
+				waitLater();
+			}
+		} );
+	}
+
+	// The item of a grid holding `el` (a grid's items are its children)
+	function itemOf( msnry, el ) {
+		while ( el && el.parentNode !== msnry.element ) {
+			el = el.parentNode;
+		}
+		return el ? msnry.getItem( el ) : null;
+	}
+
+	// One grid, placed in part: its items up to `margin` below `near` now, the rest later.
+	// near inside the grid: down to its item and on. near above the grid: what starts within
+	// margin of it. Returns nothing; queues the rest.
+	function layoutPart( msnry, near, margin ) {
+		cancel( msnry );
+		msnry._resetLayout();
+		msnry._manageStamps();
+		var items = msnry._getItemsForLayout( msnry.items );
+		msnry._emitCompleteOnItems( 'layout', items );
+		var target = itemOf( msnry, near );
+		var limit = null; // in px from the grid's top: every column past it, stop
+		var stop = function () {
+			return limit !== null && Math.min.apply( Math, msnry.colYs ) > limit;
+		};
+		if ( target ) {
+			stop.seen = function ( item, p ) {
+				if ( item === target ) {
+					limit = p.y + target.size.outerHeight + margin;
+				}
+			};
+		} else {
+			limit = near.getBoundingClientRect().bottom + margin - msnry.element.getBoundingClientRect().top;
+		}
+		var next = place( msnry, items, 0, stop );
+		if ( next >= items.length ) {
+			msnry._postLayout();
+			return;
+		}
+		waiting.push( { msnry: msnry, items: items, next: next } );
+	}
+
 	function watchWidth( msnry ) {
 		if ( ! ( 'ResizeObserver' in window ) ) {
 			return;
@@ -132,14 +255,50 @@
 		if ( grids.indexOf( msnry ) < 0 ) {
 			grids.push( msnry );
 			watchWidth( msnry );
+			// What waits is dropped by a new layout and placed first by layoutItems()
+			var layout = msnry.layout;
+			msnry.layout = function () {
+				cancel( this );
+				return layout.apply( this, arguments );
+			};
+			var layoutItems = msnry.layoutItems;
+			msnry.layoutItems = function () {
+				flush( this );
+				return layoutItems.apply( this, arguments );
+			};
 		}
 		return msnry;
 	};
 
-	window.tiagsspaceMasonry.layoutAll = function () {
+	window.tiagsspaceMasonry.layoutAll = function ( opts ) {
 		grids = grids.filter( function ( m ) {
 			return m.element && m.element.isConnected;
 		} );
-		grids.forEach( layoutInstant );
+		var near = opts && opts.near && opts.near.isConnected ? opts.near : null;
+		if ( ! near ) {
+			grids.forEach( layoutInstant );
+			return;
+		}
+		var margin = opts.margin || window.innerHeight;
+		// In page order: a grid's place depends on the grids above it
+		grids.sort( function ( a, b ) {
+			return a.element.compareDocumentPosition( b.element ) & 4 ? -1 : 1; // 4: b follows a
+		} );
+		grids.forEach( function ( m ) {
+			var where = m.element.compareDocumentPosition( near );
+			if ( where & 16 ) { // near inside this grid
+				layoutPart( m, near, margin );
+			} else if ( where & 4 ) { // near below this grid: its height moves near
+				layoutInstant( m );
+			} else if ( near.getBoundingClientRect().bottom + margin > m.element.getBoundingClientRect().top ) {
+				layoutPart( m, near, margin ); // starts within sight of near
+			} else {
+				cancel( m );
+				waiting.push( { msnry: m, items: null } ); // out of sight: later
+			}
+		} );
+		if ( waiting.length ) {
+			waitLater();
+		}
 	};
 } )( window, window.jQuery );
