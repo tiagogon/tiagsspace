@@ -7060,6 +7060,7 @@ html.menu-open:not(.menu-docked) #lower-header {
   overflow-x: hidden;
   overflow-y: auto;
   overscroll-behavior: contain;
+  contain: layout paint style;
   color: var(--tg-ink);
   background: linear-gradient(0deg, var(--tg-paper-bottom), var(--tg-paper-top));
   visibility: hidden;

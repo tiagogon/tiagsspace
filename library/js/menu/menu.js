@@ -57,6 +57,7 @@ export function createMenu(root, toggle) {
 	// Phones: a plain list, one line per row, no pictures (Tiago, 5 Dec 2026: too much to look
 	// at and to load); the Place map waits behind its own line
 	const PHONE = matchMedia('(max-width: 575.98px)');
+	const HOVER = matchMedia('(hover: hover)'), NO_HOVER = matchMedia('(hover: none)');
 	const phone = () => PHONE.matches;
 
 	/* ---------- Data ---------- */
@@ -104,7 +105,7 @@ export function createMenu(root, toggle) {
 		return '<div class="menu-strip" data-total="' + total + '" aria-hidden="true"><div class="menu-strip__view"><div class="menu-strip__track">' + items.map((s, k) => {
 			const w = s.image.w || 480, h = s.image.h || 360;
 			return '<a href="' + esc(r.url) + '" class="menu-strip__i menu-to-archive" tabindex="-1" style="--ar:' + w + '/' + h + '">'
-				+ '<img src="' + esc(s.image.src) + '" alt="" width="' + w + '" height="' + h + '" style="--k:' + k + '" loading="lazy" decoding="async">'
+				+ '<img src="' + esc(s.image.src) + '" alt="" width="' + w + '" height="' + h + '" style="--k:' + k + '" loading="lazy" decoding="async" fetchpriority="low">'
 				+ (s.teaser ? '<video class="menu-strip__vid" muted loop playsinline disablepictureinpicture preload="none" data-src="' + esc(s.teaser.src) + '"></video>' : '')
 				+ '</a>';
 		}).join('') + '</div></div><a href="' + esc(r.url) + '" class="menu-strip__more menu-to-archive" tabindex="-1" hidden></a></div>';
@@ -631,10 +632,16 @@ export function createMenu(root, toggle) {
 	// The panel holds one page (.menu__page). Changing tab, the old page leaves sideways exactly
 	// as it looked and the new one comes in from the other side, in the tabs' order (Tiago,
 	// 4 Dec 2026); the menu's line never moves. On a touch screen a finger can pull them (below).
+	// Only the first rows come in one after another (and fade out on closing): the rest are below
+	// any window, and each row with a transition of its own would be a layer of its own
+	const RISE_ROWS = 30;
 	function makePage(inner) {
 		const el = document.createElement('div');
 		el.className = 'menu__page';
 		el.innerHTML = inner;
+		// rows behind a "+" keep it (not drawn while hidden; some open with the menu)
+		let k = 0;
+		el.querySelectorAll('tbody tr.menu-in:not([hidden])').forEach((tr) => { if (k++ >= RISE_ROWS) { tr.classList.remove('menu-in'); } });
 		return el;
 	}
 	function status(kind) {
@@ -857,7 +864,7 @@ export function createMenu(root, toggle) {
 		state.pointed = key;
 		placeFocus(key);
 		clearTimeout(state.centerTimer);
-		if (dot && matchMedia('(hover: hover)').matches) {
+		if (dot && HOVER.matches) {
 			state.centerTimer = setTimeout(() => centerRow(dot.dataset.key), 180);
 		}
 	});
@@ -886,7 +893,7 @@ export function createMenu(root, toggle) {
 		// A touch screen has no pointing: the first tap on a dot shows its name and brings its row
 		// above the map, a second one opens it
 		const dot = e.target.closest('.menu-map__dot');
-		if (dot && matchMedia('(hover: none)').matches && state.tapped !== dot.dataset.key) {
+		if (dot && NO_HOVER.matches && state.tapped !== dot.dataset.key) {
 			e.preventDefault();
 			state.tapped = dot.dataset.key;
 			placeFocus(dot.dataset.key);
@@ -975,7 +982,12 @@ export function createMenu(root, toggle) {
 	// used, "pointer" from any press (the folder's too), "keys" from any key; the stylesheet shows
 	// rings only for "keys". Opening with M, focus lands on the marked row with its ring.
 	// The tabs beside the folder follow the same rule.
-	const input = (how) => { root.dataset.input = how; tablists.concat(lines || []).forEach((l) => { l.dataset.input = how; }); };
+	// Written only when it changes: these run on every press and key anywhere on the page
+	const input = (how) => {
+		if (root.dataset.input === how) { return; }
+		root.dataset.input = how;
+		tablists.concat(lines || []).forEach((l) => { l.dataset.input = how; });
+	};
 	input('pointer');
 	document.addEventListener('pointerdown', () => input('pointer'), true);
 	document.addEventListener('keydown', (e) => {

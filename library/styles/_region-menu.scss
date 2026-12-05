@@ -134,6 +134,10 @@ html.menu-open:not(.menu-docked) #lower-header {
   overflow-x: hidden;
   overflow-y: auto;
   overscroll-behavior: contain;
+  // Its own layout and paint: rows opening and strips fitted in the sheet never make the browser
+  // lay out the live page beside it again (docked), nor the page's grids the sheet. It already
+  // clips what it holds and has nothing fixed inside.
+  contain: layout paint style;
   color: var(--tg-ink);
   // The page's own gradient, light or dark as the page (Tiago, 5 Dec 2026; before, plain white /
   // black), held to the window: the sheet does not scroll, its rows do
