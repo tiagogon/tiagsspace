@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
-"""Build the menu map's coastline (library/menu/land.json) from Natural Earth.
+"""Build the menu map's coastline (library/places/land.json) from Natural Earth.
 
 Usage (stdlib only, no GDAL / pyshp / Pillow):
 
     python3 -I bin/menu-land.py <ne_10m_land.geojson> [<ne_10m_minor_islands.geojson>] \
-        [--out library/menu/land.json] [--levels 0.7,0.2] [--all-levels]
+        [--out library/places/land.json] [--levels 0.7,0.2] [--all-levels]
 
 Source: Natural Earth 1:10m physical vectors, "Land" and "Minor islands", as GeoJSON from
 github.com/nvkelso/natural-earth-vector (geojson/ne_10m_land.geojson,
@@ -254,7 +254,7 @@ def rings_of(geojson_path):
 
 
 def main(argv):
-    out_path, levels, inputs, every = 'library/menu/land.json', [0.7, 0.2], [], False
+    out_path, levels, inputs, every = 'library/places/land.json', [0.7, 0.2], [], False
     it = iter(argv)
     for a in it:
         if a == '--all-levels':

@@ -550,9 +550,11 @@ add_action( 'acf/include_fields', function() {
 	) );
 
 	// =========================================================================
-	// 5b. Place on the map (places terms): where the menu's Place map puts its dot
-	// (library/menu/). No coordinates, no dot. Filled once per environment with
-	// `wp tiagsspace menu places-geo library/menu/places-geo.json`.
+	// 5b. Place on the map (places terms): the place's confirmed spot, read through
+	// tiagsspace_place_geo() (library/places/; the menu's Place map is the first
+	// reader). A new place is looked up in the background and confirmed in the admin;
+	// the 74 places of Nov 2026 come from `wp tiagsspace places import`. Saving the
+	// place's edit page confirms what is in these fields (library/places/geo.php).
 	// =========================================================================
 	acf_add_local_field_group( array(
 		'key' => 'group_675b0a1e4c201',
@@ -563,7 +565,7 @@ add_action( 'acf/include_fields', function() {
 				'label' => 'Latitude',
 				'name' => 'lat',
 				'type' => 'number',
-				'instructions' => 'Decimal degrees, north positive (Berlin: 52.52). Empty: no dot on the menu’s map.',
+				'instructions' => 'Decimal degrees, north positive (Berlin: 52.52). Empty: looked up in the background, and the suggestion waits for you below.',
 				'min' => -90,
 				'max' => 90,
 				'step' => 'any',
@@ -579,6 +581,24 @@ add_action( 'acf/include_fields', function() {
 				'max' => 180,
 				'step' => 'any',
 				'wrapper' => array( 'width' => '50' ),
+			),
+			array(
+				'key' => 'field_675b0a1e4c204',
+				'label' => 'Kind',
+				'name' => 'geo_kind',
+				'type' => 'select',
+				'instructions' => 'No dot: the place stays off the map (not a place on the ground, or too vague). It is never looked up again.',
+				'choices' => array(
+					'point'   => 'Point (a town, a building)',
+					'region'  => 'Region (a coast, an island, a province)',
+					'country' => 'Country',
+					'none'    => 'No dot',
+				),
+				'default_value' => 'point',
+				'return_format' => 'value',
+				'allow_null' => 0,
+				'multiple' => 0,
+				'ui' => 0,
 			),
 		),
 		'location' => array(

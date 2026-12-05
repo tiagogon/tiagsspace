@@ -1,7 +1,7 @@
 /**
  * The menu's map, on the Place tab (library/menu/README.md → Map). Loaded by menu.js the
- * first time Place is shown, with the coast (library/menu/land.json, Natural Earth, public
- * domain, built by bin/menu-land.py). No library, no tiles, no outside request.
+ * first time Place is shown, with the coast (library/places/land.json, Natural Earth, public
+ * domain, built by bin/menu-land.py) and its projection (library/js/places/projection.js). No library, no tiles, no outside request.
  *
  * The coast is one stroked line, no land fill. Places are ink dots sized by their sets;
  * each has an invisible 12px pointing area, and where areas overlap the dot nearest the
@@ -23,23 +23,11 @@ const fmt = (s, ...a) => String(s || '').replace(/%(?:(\d)\$)?s/g, (m, n) => esc
 // Dot radii in screen px, by sets (the smallest is Lausanne's size)
 const dotR = (n) => (n >= 21 ? 8 : n >= 4 ? 5.5 : 4);
 
-// Lambert azimuthal equal-area, as bin/menu-land.py projects the coast
-function projector(land) {
-	const P = land.projection, rad = Math.PI / 180, p0 = P.lat0 * rad;
-	return (lat, lng) => {
-		const l = (lng - P.lon0) * rad, p = lat * rad;
-		const k = Math.sqrt(2 / (1 + Math.sin(p0) * Math.sin(p) + Math.cos(p0) * Math.cos(p) * Math.cos(l)));
-		const X = P.R * k * Math.cos(p) * Math.sin(l);
-		const Y = -P.R * k * (Math.cos(p0) * Math.sin(p) - Math.sin(p0) * Math.cos(p) * Math.cos(l));
-		return [(X - land.origin[0]) * land.scale, (Y - land.origin[1]) * land.scale];
-	};
-}
-
 /**
  * Draw the map into `fig` (an empty .menu-map).
  *
  * @param {HTMLElement} fig
- * @param {object} o  land (land.json), rows (the Place rows), words (words.map), marked (the
+ * @param {object} o  land (land.json), projector (projection.js's), rows (the Place rows), words (words.map), marked (the
  *                    page's place key), still() (reduced motion), onBusy(on) (a drag or a
  *                    pinch is under way: the menu leaves pointing alone)
  * @return {{ nearest(x, y): Element|null, focus(key): void, destroy(): void }}
@@ -49,7 +37,7 @@ export function createMap(fig, o) {
 	const land = o.land;
 	// The finest level ("Fine", Tiago, 3 Dec 2026): the smallest tolerance in the file
 	const level = Object.keys(land.line).sort((a, b) => a - b)[0];
-	const project = projector(land);
+	const project = o.projector(land);
 	const vb = land.viewBox;
 
 	const dots = o.rows.filter((r) => r.lat != null && r.lng != null)

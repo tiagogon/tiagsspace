@@ -14,7 +14,9 @@
  *   current.php  the tab that opens first and the row marked, per page
  *   rest.php     GET /wp-json/tiagsspace/v1/menu
  *   render.php   the frame (header-menu.php), the folder's address, the script
- *   cli.php      wp tiagsspace menu dump | rebuild | thumbs | places-geo
+ *   cli.php      wp tiagsspace menu dump | rebuild | thumbs
+ *
+ * Where places are (the Place map's dots and coast) is library/places/.
  *
  * Read README.md before changing it.
  */
@@ -33,18 +35,3 @@ require_once __DIR__ . '/rest.php';
 require_once __DIR__ . '/icons.php';
 require_once __DIR__ . '/render.php';
 require_once __DIR__ . '/cli.php';
-
-/**
- * Store a place's coordinates (the ACF fields lat / lng, library/acf-fields.php).
- * Through ACF when it is there, so the term screen shows them as its own.
- */
-function tiagsspace_menu_set_place_geo( $term_id, $lat, $lng ) {
-	$values = array( 'field_675b0a1e4c202' => round( (float) $lat, 5 ), 'field_675b0a1e4c203' => round( (float) $lng, 5 ) );
-	foreach ( $values as $key => $value ) {
-		if ( function_exists( 'update_field' ) ) {
-			update_field( $key, $value, 'term_' . (int) $term_id );
-		} else {
-			update_term_meta( $term_id, 'field_675b0a1e4c202' === $key ? 'lat' : 'lng', $value );
-		}
-	}
-}

@@ -26,16 +26,13 @@ One register with six ways in, **Series · Time · Place · Medium · Links · A
 | `thumbs.php` | The strips' small pictures (see **Pictures**). |
 | `current.php` | `tiagsspace_menu_current()`: the tab that opens first and the row marked, for this page. |
 | `rest.php` | `GET /wp-json/tiagsspace/v1/menu`. |
-| `cli.php` | `wp tiagsspace menu dump \| rebuild \| thumbs \| places-geo`. |
+| `cli.php` | `wp tiagsspace menu dump \| rebuild \| thumbs`. |
 | `icons.php` | The tabs' icons (`tiagsspace_menu_icon( $key )`) and the folder (`tiagsspace_menu_folder_render()`): the illustrations of `config.php` `'marks'` (`tiagsspace_menu_mark()`: a span with the file as `--mark`, versioned), the emojis of `'emoji'`, or one line drawing each on the 36-unit grid (`'drawn'`); styled in `_region-header-nav.scss` (`.menu-mark`, `.menu-folder-mark`, `.menu-folder-word`, `.menu-emoji`, `.menu-folder-emoji`, `.menu-icon`). |
 | `render.php` | The frame, printed by `template-parts/header-menu.php`: a dialog with the menu's line (the six tabs) and an empty panel, the REST address, the tab and row of this page, and the words. Also the folder's address (the Index page), the script's enqueue, `menu-restore.js` printed inline at the top of `<head>`, and the speculation rule that prefetches the menu's links. |
 | `../js/menu/menu.js` | The script (an ES module): loads the data once the page is idle (on hover / focus / touch of the plus when saving data), draws the tables and strips, the "+" rows, opening and closing, the keys, docking beside the page, the note for the next page and the state in the history entry. Motion values are read from the stylesheet. |
 | `../js/menu/menu-restore.js` | Inline at the top of `<head>`: opens the menu again before the first paint after one of its links, on Back and on a reload (see **Docked, and across pages**). |
 | `../styles/_region-menu.scss` | The looks. Motion values are custom properties: the one movement (`--menu-move`, `--menu-move-ease`) on `:root`, the "+" rows' on `.menu`. |
-| `land.json` | The coast (see **Map**). |
-| `places-geo.json` | Each place's coordinates, read once per environment by `wp tiagsspace menu places-geo` (see **Map**). |
-
-The ACF group "Place on the map" (lat / lng on `places` terms) is in `library/acf-fields.php` (5b), with the theme's other groups.
+Where places are (each place's spot, the coast, its projection) is not the menu's: it is `library/places/` (see **Map**).
 
 ## The data
 
@@ -126,19 +123,11 @@ A set whose archive teaser is a video (`video_thumbnail`) also gets `teaser.src`
 
 ## Map
 
-Each place's dot comes from the ACF fields lat / lng on its term. A place without coordinates has no dot.
+Each place's dot is its confirmed spot, `tiagsspace_place_geo()` from **`library/places/`** (read its README): a new place is looked up in the background and confirmed in the admin; a place with no confirmed spot, or marked No dot, has no dot. The menu only reads it (`rows.php`) and clears its cache when `lat`, `lng` or `geo_kind` change (`cache.php`).
 
-Fill them once per environment:
+The coast is `library/places/land.json`, built by `bin/menu-land.py` from **Natural Earth** 1:10m land and minor islands (public domain, so no credit line anywhere). Its projection and framing (Lambert azimuthal equal-area, lat 50 / lon 22, viewBox 1000 × 787.4) are fixed in the script, and the dots are projected with the same numbers (`menu-map.js` reads them from the file). One line level, the finest (0.2), drawn at every zoom: the script still works out the coarser 0.7, from which the finest takes its box and its tolerance's cap, but writes only the finest (`--all-levels` writes both, to compare). About 195 KB, 62 KB gzipped; until 5 Dec 2026 the file carried both, 390 KB, though the map never drew the coarse one.
 
-```
-wp tiagsspace menu places-geo library/menu/places-geo.json
-```
-
-The file's places are matched **by name**: its ids are production's. Coordinates come from Nominatim, with four fixed by hand. Screen, SWANA and Moita da Vide are left without coordinates.
-
-The coast is `land.json`, built by `bin/menu-land.py` from **Natural Earth** 1:10m land and minor islands (public domain, so no credit line anywhere). Its projection and framing (Lambert azimuthal equal-area, lat 50 / lon 22, viewBox 1000 × 787.4) are fixed in the script, and the dots are projected with the same numbers (`menu-map.js` reads them from the file). One line level, the finest (0.2), drawn at every zoom: the script still works out the coarser 0.7, from which the finest takes its box and its tolerance's cap, but writes only the finest (`--all-levels` writes both, to compare). About 195 KB, 62 KB gzipped; until 5 Dec 2026 the file carried both, 390 KB, though the map never drew the coarse one.
-
-The map is `library/js/menu/menu-map.js` (`createMap( figure, { land, rows, words, marked, still, onBusy } )`), imported by `menu.js` the first time Place is shown, together with `land.json` (both URLs printed versioned on the frame: `data-map`, `data-land`). It draws the coast and the dots, and does zoom and drag. The coast and the dots are there at once, with no draw-in (Tiago, 5 Dec 2026; before, a strip of paper slid off the coast and the dots faded in). Both files are asked for as soon as the menu opens (not on phones, nor when saving data), so the map is ready when Place is chosen. Zoom and drag: pointer, ⌘ / Ctrl + wheel, pinch, two fingers on touch, double click or tap, + − Whole map, the keys on the focused map. Pointing and row lines stay in `menu.js`. The map comes after the table and is held at the bottom of the window (`position: sticky; bottom: 0`, on its slice of the paper, so the rows pass under it; Tiago, 4 Dec 2026): always in view, the table scrolling above it, and at the end of the list it stays where it is (its `-40px` bottom margin covers the sheet's padding). A dot pointed at for 180ms shows its name, gives its row its lines and brings the row to the middle of the space between the column heads and the map (`centerRow()`); on a touch screen the first tap on a dot does that, a second opens it. A slide freezes the leaving page's map where it was held, like its column heads.
+The map is `library/js/menu/menu-map.js` (`createMap( figure, { land, projector, rows, words, marked, still, onBusy } )`), imported by `menu.js` the first time Place is shown, together with `land.json` and the projection, `library/js/places/projection.js` (shared with the place's edit page; the three URLs printed versioned on the frame: `data-map`, `data-land`, `data-projection`). It draws the coast and the dots, and does zoom and drag. The coast and the dots are there at once, with no draw-in (Tiago, 5 Dec 2026; before, a strip of paper slid off the coast and the dots faded in). Both files are asked for as soon as the menu opens (not on phones, nor when saving data), so the map is ready when Place is chosen. Zoom and drag: pointer, ⌘ / Ctrl + wheel, pinch, two fingers on touch, double click or tap, + − Whole map, the keys on the focused map. Pointing and row lines stay in `menu.js`. The map comes after the table and is held at the bottom of the window (`position: sticky; bottom: 0`, on its slice of the paper, so the rows pass under it; Tiago, 4 Dec 2026): always in view, the table scrolling above it, and at the end of the list it stays where it is (its `-40px` bottom margin covers the sheet's padding). A dot pointed at for 180ms shows its name, gives its row its lines and brings the row to the middle of the space between the column heads and the map (`centerRow()`); on a touch screen the first tap on a dot does that, a second opens it. A slide freezes the leaving page's map where it was held, like its column heads.
 
 ## Commands
 
@@ -146,8 +135,9 @@ The map is `library/js/menu/menu-map.js` (`createMap( figure, { land, rows, word
 wp tiagsspace menu dump [--tab=series|time|place|medium|links] [--format=json]
 wp tiagsspace menu rebuild
 wp tiagsspace menu thumbs [--force] [--limit=<n>]
-wp tiagsspace menu places-geo <file> [--dry-run]
 ```
+
+The places' spots have their own commands, `wp tiagsspace places import | status | lookup` (`library/places/README.md`).
 
 **Before and after any change here, run `dump` and diff the two.** On production, run `thumbs` detached (`nohup … &`, with a log). The first run makes about 530 files.
 

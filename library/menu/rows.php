@@ -280,8 +280,8 @@ function tiagsspace_menu_rows_time( $sets ) {
 
 /**
  * One row per place with sets, most sets first (the script can re-sort by any
- * column head). From / To: the material's years. lat / lng (ACF fields on the
- * term, library/acf-fields.php) put the place on the map; without them, no dot.
+ * column head). From / To: the material's years. lat / lng: the place's confirmed
+ * spot (tiagsspace_place_geo(), library/places/); without one, no dot.
  */
 function tiagsspace_menu_rows_place( $sets ) {
 	$tax   = tiagsspace_menu_config()['taxonomies']['place'];
@@ -304,11 +304,10 @@ function tiagsspace_menu_rows_place( $sets ) {
 			'from' => $from,
 			'to'   => $to,
 		) + tiagsspace_menu_row_sets( $ids, $sets );
-		$lat = get_term_meta( $tid, 'lat', true );
-		$lng = get_term_meta( $tid, 'lng', true );
-		if ( is_numeric( $lat ) && is_numeric( $lng ) ) {
-			$row['lat'] = round( (float) $lat, 5 );
-			$row['lng'] = round( (float) $lng, 5 );
+		$geo = tiagsspace_place_geo( $tid );
+		if ( $geo ) {
+			$row['lat'] = $geo['lat'];
+			$row['lng'] = $geo['lng'];
 		}
 		$rows[] = $row;
 	}

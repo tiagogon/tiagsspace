@@ -1,0 +1,132 @@
+/**
+ * Places in the admin: the notice (places waiting for an answer) and the box on a
+ * place's edit page (library/places/admin.php, library/js/places/geo-admin.js).
+ *
+ * Plain CSS outside the Koala pipeline (as admin-media.css), enqueued only where the
+ * notice prints or on a place's edit page. No colour literals outside the token
+ * blocks: the dark admin skin (dark-mode-for-wp-dashboard) sets body.dark-mode, or
+ * dark-mode-auto + the OS scheme before its script runs, and its --dm-* tokens.
+ */
+
+:root {
+	--tgp-ink:   #1d2327;
+	--tgp-muted: #646970;
+	--tgp-line:  #c3c4c7;
+	--tgp-paper: #f6f7f7;
+}
+
+body.wp-admin.dark-mode {
+	--tgp-ink:   var(--dm-text-primary, #e5e7eb);
+	--tgp-muted: var(--dm-text-secondary, #a0aab6);
+	--tgp-line:  var(--dm-border, #3b4252);
+	--tgp-paper: var(--dm-bg-input, #1e232c);
+}
+
+@media (prefers-color-scheme: dark) {
+	body.wp-admin.dark-mode-auto {
+		--tgp-ink:   var(--dm-text-primary, #e5e7eb);
+		--tgp-muted: var(--dm-text-secondary, #a0aab6);
+		--tgp-line:  var(--dm-border, #3b4252);
+		--tgp-paper: var(--dm-bg-input, #1e232c);
+	}
+}
+
+/* ── The notice ─────────────────────────────────────────────────────── */
+
+.tg-places-notice__list {
+	margin: 0 0 .25em;
+}
+.tg-places-notice__row {
+	margin: 0;
+	padding: 4px 0;
+	border-top: 1px solid var(--tgp-line);
+}
+.tg-places-notice__row:first-child {
+	border-top: 0;
+}
+.tg-places-notice__form {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 4px 8px;
+}
+.tg-places-notice__name {
+	font-weight: 600;
+}
+.tg-places-notice__arrow,
+.tg-places-notice__kind,
+body.wp-admin.dark-mode .notice span.tg-places-notice__kind,
+body.wp-admin.dark-mode .notice span.tg-places-notice__arrow {
+	color: var(--tgp-muted);
+}
+.tg-places-notice__label--none {
+	font-style: italic;
+}
+.tg-places-notice__actions {
+	display: inline-flex;
+	gap: 6px;
+	margin-left: auto;
+}
+.tg-places-notice__later p {
+	margin: .25em 0 .5em;
+}
+
+/* ── The place's edit page ──────────────────────────────────────────── */
+
+.tg-places-geo__map {
+	margin: 8px 0;
+	max-width: 420px;
+}
+.tg-places-geo__draw {
+	aspect-ratio: 1000 / 787.4;
+	background: var(--tgp-paper);
+	border: 1px solid var(--tgp-line);
+}
+.tg-places-geo__draw svg {
+	display: block;
+	width: 100%;
+	height: 100%;
+}
+.tg-places-geo__coast {
+	fill: none;
+	stroke: var(--tgp-ink);
+	stroke-width: 1;
+	vector-effect: non-scaling-stroke;
+	stroke-linejoin: round;
+}
+.tg-places-geo__dot {
+	fill: var(--tgp-ink);
+}
+.tg-places-geo__ring {
+	fill: none;
+	stroke: var(--tgp-ink);
+	stroke-width: 2;
+	vector-effect: non-scaling-stroke;
+}
+.tg-places-geo__map figcaption {
+	margin-top: 4px;
+}
+.tg-places-geo__search {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 6px;
+	margin: 0;
+}
+.tg-places-geo__found:empty {
+	display: none;
+}
+.tg-places-geo__results {
+	margin: 0;
+}
+.tg-places-geo__results li {
+	margin: 0 0 4px;
+}
+.tg-places-geo__results .button-link {
+	text-align: left;
+}
+.tg-places-geo__results .button-link[aria-current] {
+	font-weight: 600;
+}
+.tg-places-geo__results .button-link[aria-current]::before {
+	content: "✓ ";
+}

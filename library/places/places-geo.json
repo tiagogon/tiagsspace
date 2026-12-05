@@ -1,5 +1,5 @@
 {
- "about": "Each place's coordinates for the menu's map, read by `wp tiagsspace menu places-geo` (matched by name; ids are production's). From Nominatim (29 Nov 2026), four fixed by hand; kind none = no dot.",
+ "about": "Each place's coordinates for the menu's map, read by `wp tiagsspace places import` (matched by name; ids are production's). From Nominatim (29 Nov 2026), four fixed by hand; kind none = no dot.",
  "places": {
   "359": {
    "name": "Algarve",

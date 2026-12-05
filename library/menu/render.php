@@ -86,7 +86,8 @@ function tiagsspace_menu_render() {
 	data-tab="<?php echo esc_attr( $current['tab'] ); ?>"
 	data-key="<?php echo esc_attr( $current['key'] ); ?>"
 	data-map="<?php echo esc_url( tiagsspace_menu_asset_url( '/library/js/menu/menu-map.js' ) ); ?>"
-	data-land="<?php echo esc_url( tiagsspace_menu_asset_url( '/library/menu/land.json' ) ); ?>"
+	data-land="<?php echo esc_url( tiagsspace_places_land_url() ); ?>"
+	data-projection="<?php echo esc_url( tiagsspace_places_projection_url() ); ?>"
 	data-words="<?php echo esc_attr( wp_json_encode( $words ) ); ?>">
 	<nav class="menu__body" aria-label="<?php echo esc_attr( $words['menu'] ); ?>">
 		<div class="menu__head">

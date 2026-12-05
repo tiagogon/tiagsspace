@@ -25,6 +25,7 @@ require_once('library/media/content.php');    // <audio> in post text -> the mix
 require_once('library/media/registry.php');   // Player kinds + tiagsspace_media_open() (the outer element, the loader once)
 require_once('library/media/enqueue.php');    // <html> tg-media / tg-touch, the module loader and its version
 require_once('library/page-title/page-title.php'); // Page title: header line, entry titles, hover labels (crumbs + renderer)
+require_once('library/places/places.php');       // Places: each place's spot (looked up in the background, confirmed in the admin), the coast; wp tiagsspace places
 require_once('library/menu/menu.php');         // The menu: rows built here, drawn by library/js/menu/ (REST, cache, small pictures, wp tiagsspace menu)
 
 // Admin Functions

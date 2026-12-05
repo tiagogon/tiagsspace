@@ -553,12 +553,13 @@ export function createMenu(root, toggle) {
 		phoneMap(open.has('map'));
 	}
 
-	/* ---------- Place: the map (library/js/menu/menu-map.js, loaded the first time Place shows) ---------- */
+	/* ---------- Place: the map (library/js/menu/menu-map.js, with the coast and its projection from library/places/, loaded the first time Place shows) ---------- */
 	let mapReq = null;
 	function loadMap() {
 		if (!mapReq) {
 			mapReq = Promise.all([
 				import(root.dataset.map),
+				import(root.dataset.projection),
 				fetch(root.dataset.land).then((r) => { if (!r.ok) { throw new Error('HTTP ' + r.status); } return r.json(); })
 			]).catch((e) => { mapReq = null; throw e; });
 		}
@@ -567,10 +568,11 @@ export function createMenu(root, toggle) {
 	function drawMap() {
 		const fig = page && page.querySelector('.menu-map');
 		if (!fig) { return; }
-		loadMap().then(([mod, land]) => {
+		loadMap().then(([mod, proj, land]) => {
 			if (!fig.isConnected || !page.contains(fig)) { return; }   // another tab was chosen meanwhile
 			state.map = mod.createMap(fig, {
 				land,
+				projector: proj.projector,
 				rows: state.data.tabs.place || [],
 				words: words.map || {},
 				marked: START.tab === 'place' ? START.key : '',

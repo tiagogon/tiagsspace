@@ -5,7 +5,6 @@
  *   wp tiagsspace menu dump [--tab=<tab>] [--format=json]   what each tab will show (no cache)
  *   wp tiagsspace menu rebuild                               throw the cache away and build it now
  *   wp tiagsspace menu thumbs [--force] [--limit=<n>]        make the strips' small pictures, still and moving
- *   wp tiagsspace menu places-geo <file> [--dry-run]         lat / lng on the places, from a JSON file
  *
  * `dump` is the guard for any change here: run it before and after, and diff.
  */
@@ -48,35 +47,7 @@ WP_CLI::add_command( 'tiagsspace menu', function ( $args, $assoc ) {
 		return;
 	}
 
-	if ( 'places-geo' === $sub ) {
-		$file = isset( $args[1] ) ? $args[1] : '';
-		$json = ( $file && is_readable( $file ) ) ? json_decode( file_get_contents( $file ), true ) : null;
-		if ( ! $json || empty( $json['places'] ) ) {
-			WP_CLI::error( 'Give a JSON file with { "places": { "<id>": { "name", "lat", "lng", "kind" } } } (library/menu/places-geo.json).' );
-		}
-		$dry = (bool) \WP_CLI\Utils\get_flag_value( $assoc, 'dry-run', false );
-		$tax = tiagsspace_menu_config()['taxonomies']['place'];
-		$set = 0;
-		foreach ( $json['places'] as $p ) {
-			if ( empty( $p['name'] ) || ( isset( $p['kind'] ) && 'none' === $p['kind'] ) || ! isset( $p['lat'], $p['lng'] ) ) {
-				continue;
-			}
-			// By name: the file's ids are production's, and a local copy may differ.
-			$term = get_term_by( 'name', $p['name'], $tax );
-			if ( ! $term ) {
-				WP_CLI::warning( 'No place called ' . $p['name'] );
-				continue;
-			}
-			if ( ! $dry ) {
-				tiagsspace_menu_set_place_geo( $term->term_id, $p['lat'], $p['lng'] );
-			}
-			$set++;
-		}
-		WP_CLI::success( sprintf( '%s %d places.', $dry ? 'Would set' : 'Set', $set ) );
-		return;
-	}
-
-	WP_CLI::error( 'Usage: wp tiagsspace menu dump|rebuild|thumbs|places-geo' );
+	WP_CLI::error( 'Usage: wp tiagsspace menu dump|rebuild|thumbs' );
 } );
 
 /**

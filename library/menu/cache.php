@@ -107,9 +107,9 @@ add_action( 'created_term', $tiagsspace_menu_term_watch, 10, 3 );
 add_action( 'edited_term', $tiagsspace_menu_term_watch, 10, 3 );
 add_action( 'delete_term', $tiagsspace_menu_term_watch, 10, 3 );
 
-// A term field the menu reads: a branch archived, a place's coordinates.
+// A term field the menu reads: a branch archived, a place's spot or its No dot (library/places/).
 $tiagsspace_menu_term_meta_watch = function ( $meta_id, $term_id, $meta_key ) {
-	if ( in_array( $meta_key, array( 'is_archived', 'lat', 'lng' ), true ) ) {
+	if ( in_array( $meta_key, array( 'is_archived', 'lat', 'lng', 'geo_kind' ), true ) ) {
 		tiagsspace_menu_flush();
 	}
 };
