@@ -5152,13 +5152,11 @@ body {
 
 :where(body) {
   --tg-ink: #000;
-  --tg-paper: #fff;
   --tg-paper-bottom: #F2EFE3;
   --tg-paper-top: #E3E5F2; }
 
 :where(body.background-w-dark-color) {
   --tg-ink: #fff;
-  --tg-paper: #000;
   --tg-paper-bottom: #1d1a17;
   --tg-paper-top: #16161b; }
 
@@ -5166,7 +5164,6 @@ body {
   :where(body.white-darkmode),
   :where(body.tiagsssss-color) {
     --tg-ink: #fff;
-    --tg-paper: #000;
     --tg-paper-bottom: #1d1a17;
     --tg-paper-top: #16161b; } }
 html {
@@ -7064,7 +7061,7 @@ html.menu-open:not(.menu-docked) #lower-header {
   overflow-y: auto;
   overscroll-behavior: contain;
   color: var(--tg-ink);
-  background: var(--tg-paper);
+  background: linear-gradient(0deg, var(--tg-paper-bottom), var(--tg-paper-top));
   visibility: hidden;
   transform: translateX(100%);
   transition: transform var(--menu-close) ease-in, visibility 0s linear var(--menu-close); }
@@ -7783,7 +7780,9 @@ html.menu-vt-close::view-transition-group(tg-menu) {
   display: flex;
   align-items: center;
   padding-left: 3em;
-  background: linear-gradient(to right, transparent, var(--tg-paper) 3em);
+  background: linear-gradient(0deg, var(--tg-paper-bottom), var(--tg-paper-top)) fixed;
+  -webkit-mask-image: linear-gradient(to right, transparent, #000 3em);
+  mask-image: linear-gradient(to right, transparent, #000 3em);
   font-size: 22px;
   line-height: 1;
   white-space: nowrap;

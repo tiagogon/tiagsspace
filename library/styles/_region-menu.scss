@@ -5,7 +5,7 @@
 // Tiago's design (28 Nov – 4 Dec 2026): change a look here and in menu.js directly.
 //
 // Type: the table at $font-size (30), its column heads too (5 Dec 2026; they were 22px).
-// Colour: the page's ink and plain paper only (--tg-ink, --tg-paper, _foundations-themes.scss),
+// Colour: the page's ink and its gradient only (--tg-ink, --tg-paper-*, _foundations-themes.scss),
 // so light, dark and the pages that turn dark with the system follow by themselves.
 // Text is always the ink, never grey. One ink line only, under the column heads; the row
 // pointed at gets a line above and below it.
@@ -128,7 +128,9 @@ html.menu-open:not(.menu-docked) #lower-header {
   overflow-y: auto;
   overscroll-behavior: contain;
   color: var(--tg-ink);
-  background: var(--tg-paper);
+  // The page's own gradient, light or dark as the page (Tiago, 5 Dec 2026; before, plain white /
+  // black), held to the window: the sheet does not scroll, its rows do
+  background: linear-gradient(0deg, var(--tg-paper-bottom), var(--tg-paper-top));
   visibility: hidden;
   transform: translateX(100%);
   transition: transform var(--menu-close) ease-in, visibility 0s linear var(--menu-close);
@@ -628,7 +630,9 @@ html.menu-vt-close::view-transition-group(tg-menu) {
   aspect-ratio: var(--ar);
 }
 // "+N" at the strip's right end, the column's edge (Tiago, 5 Dec 2026): the pictures run under
-// it and fade into the paper over the first 3em, the number on plain paper
+// it and fade into the paper over the first 3em, the number on the paper. The paper is the
+// sheet's gradient, painted against the window (fixed) as the sheet's is, so it matches
+// whatever the row's height; a mask fades it in.
 .menu .menu-strip__more {
   position: absolute;
   top: 0;
@@ -637,7 +641,9 @@ html.menu-vt-close::view-transition-group(tg-menu) {
   display: flex;
   align-items: center;
   padding-left: 3em;
-  background: linear-gradient(to right, transparent, var(--tg-paper) 3em);
+  background: linear-gradient(0deg, var(--tg-paper-bottom), var(--tg-paper-top)) fixed;
+  -webkit-mask-image: linear-gradient(to right, transparent, #000 3em);
+  mask-image: linear-gradient(to right, transparent, #000 3em);
   font-size: $font-size-content;
   line-height: 1;
   white-space: nowrap;
