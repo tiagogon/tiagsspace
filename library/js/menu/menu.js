@@ -1330,11 +1330,17 @@ export function createMenu(root, toggle) {
 	// Back to a page kept in the back/forward cache: covering, the menu shows closed, without its
 	// slide; docked it stays as it was left
 	window.addEventListener('pageshow', (e) => {
+		if (!e.persisted) { return; }
 		root.querySelectorAll('tr.is-pending').forEach((r) => r.classList.remove('is-pending'));
-		const opt = document.getElementById('tg-page-vt');   // back from the next page: no transition left on
+		// Back from the next page: no transition left on. Only then: pageshow also fires on an
+		// ordinary load, right after its load event, which lands inside the transition from the
+		// menu's link (or before the page's first frame); removing the opt-in and the class there
+		// broke that transition (a flash of empty paper, 5 Dec 2026). On arrival menu-restore.js
+		// removes them once the transition is done.
+		const opt = document.getElementById('tg-page-vt');
 		if (opt) { opt.remove(); }
 		html.classList.remove('menu-vt-page');
-		if (!e.persisted || !state.open || docked()) { return; }
+		if (!state.open || docked()) { return; }
 		root.classList.add('is-instant');
 		setOpen(false, true);
 		requestAnimationFrame(() => requestAnimationFrame(() => root.classList.remove('is-instant')));
