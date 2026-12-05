@@ -164,8 +164,7 @@ function tiagsspace_menu_words() {
 			'year'   => 'Year',
 			'place'  => 'Place',
 			'medium' => 'Medium',
-			'from'   => 'From',
-			'to'     => 'To',
+			'years'  => 'Years',   // screen readers only: the head is empty on screen
 			'images' => 'Images',
 		),
 		// Time's months, three capitals (Tiago, 5 Dec 2026)

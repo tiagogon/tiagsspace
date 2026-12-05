@@ -7693,15 +7693,12 @@ html.menu-vt-close::view-transition-group(tg-menu) {
     vertical-align: middle;
     overflow: hidden;
     text-overflow: ellipsis; }
-  .menu-table .menu-table__yr, .menu-table--time .menu-table__name,
-  .menu-table .menu-table__rgp {
+  .menu-table .menu-table__yr, .menu-table--time .menu-table__name {
     font-variant-numeric: tabular-nums; }
   .menu-table td.menu-table__name {
     white-space: nowrap; }
   .menu-table td.menu-table__im {
     padding-right: 0; }
-  .menu-table td.menu-table__rgp {
-    display: none; }
   .menu-table tr[hidden] {
     display: none; }
   .menu-table.menu-table--measure {
@@ -7962,7 +7959,6 @@ html.menu-vt-close::view-transition-group(tg-menu) {
     font-size: 22px; }
     .menu-table thead,
     .menu-table colgroup,
-    .menu-table td.menu-table__yr,
     .menu-table td.menu-table__im {
       display: none; }
     .menu-table tbody {
@@ -7982,7 +7978,7 @@ html.menu-vt-close::view-transition-group(tg-menu) {
     .menu-table td.menu-table__name {
       grid-column: 1;
       white-space: normal; }
-    .menu-table td.menu-table__rgp {
+    .menu-table td.menu-table__yr {
       display: block;
       grid-column: 2;
       text-align: right; }

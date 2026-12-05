@@ -518,8 +518,7 @@ html.menu-vt-close::view-transition-group(tg-menu) {
     text-overflow: ellipsis;
   }
   .menu-table__yr,
-  &--time .menu-table__name,
-  .menu-table__rgp {
+  &--time .menu-table__name {
     font-variant-numeric: tabular-nums;
   }
   td.menu-table__name {
@@ -527,9 +526,6 @@ html.menu-vt-close::view-transition-group(tg-menu) {
   }
   td.menu-table__im {
     padding-right: 0;
-  }
-  td.menu-table__rgp {
-    display: none;
   }
   tr[hidden] {
     display: none;
@@ -871,7 +867,6 @@ $menu-more-fade: 3 * $font-size-content;   // the fade under "+N": its 3em at it
     font-size: $font-size-content;
     thead,
     colgroup,
-    td.menu-table__yr,
     td.menu-table__im {
       display: none;
     }
@@ -896,7 +891,7 @@ $menu-more-fade: 3 * $font-size-content;   // the fade under "+N": its 3em at it
       grid-column: 1;
       white-space: normal;
     }
-    td.menu-table__rgp {
+    td.menu-table__yr {
       display: block;
       grid-column: 2;
       text-align: right;

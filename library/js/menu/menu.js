@@ -355,6 +355,8 @@ export function createMenu(root, toggle) {
 	const twist = (r, label) => '<button type="button" class="menu-tw" aria-expanded="false" data-open="' + esc(r.key) + '" aria-label="' + label + '"><span aria-hidden="true">+</span></button>';
 	// The pictures' column has no word on screen (Tiago, 4 Dec 2026): the strip says it; screen readers still get one
 	const imagesHead = '<span class="sr-only">' + esc(H.images) + '</span>';
+	// The years: one column, "2020–2022", its head empty on screen (Tiago, 5 Dec 2026; before, From and To)
+	const yearsHead = '<span class="sr-only">' + esc(H.years) + '</span>';
 	function table(mod, cols, heads, body) {
 		return '<table class="menu-table menu-table--' + mod + '">'
 			+ '<colgroup>' + cols.map((w) => '<col' + (w ? ' style="width:' + w + '"' : '') + '>').join('') + '</colgroup>'
@@ -367,9 +369,9 @@ export function createMenu(root, toggle) {
 		const kids = kidsOf(rows), d = depths(rows);
 		const body = rows.map((r) => rowStart(r, d[r.key], ' is-archive')
 			+ nameCell('series', r, kids.has(r.key) ? twist(r, fmt(words.open, r.name)) : '')
-			+ cell('yr', r.from || '') + cell('yr', r.to || '') + cell('rgp', range(r.from, r.to))
+			+ cell('yr', range(r.from, r.to))
 			+ cell('im', strip(r)) + '</tr>').join('');
-		return table('series', ['9em', '3.6em', '3.6em', ''], [[esc(H.series)], [esc(H.from), 'yr'], [esc(H.to), 'yr'], [imagesHead]], body);
+		return table('series', ['9em', '6em', ''], [[esc(H.series)], [yearsHead, 'yr'], [imagesHead]], body);
 	}
 
 	// Time: a row per year posted, its months behind its "+", nested under it in the same column
@@ -382,9 +384,9 @@ export function createMenu(root, toggle) {
 		return table('time', ['6em', ''], [[esc(H.year)], [imagesHead]], body);
 	}
 
-	// Place: the table, most sets first (the heads re-sort by name and years), then the map (menu-map.js).
+	// Place: the table, most sets first (the name's head re-sorts by name), then the map (menu-map.js).
 	// No Sets column on Time, Place and Medium (Tiago, 4 Dec 2026): the strip and its "+N" show how many.
-	const SORTS = { name: (r) => r.name, from: (r) => r.from || 0, to: (r) => r.to || 0, n: (r) => r.count };
+	const SORTS = { name: (r) => r.name, n: (r) => r.count };
 	function placeTable(rows) {
 		const sort = state.sort || { k: 'n', dir: -1 };
 		const val = SORTS[sort.k] || SORTS.n;
@@ -397,9 +399,9 @@ export function createMenu(root, toggle) {
 			' aria-sort="' + (sort.k === k ? (sort.dir > 0 ? 'ascending' : 'descending') : 'none') + '"'
 		];
 		const body = sorted.map((r) => rowStart(r, 0, ' is-archive') + nameCell('place', r)
-			+ cell('yr', r.from || '') + cell('yr', r.to || '') + cell('rgp', range(r.from, r.to))
+			+ cell('yr', range(r.from, r.to))
 			+ cell('im', strip(r)) + '</tr>').join('');
-		return table('place', ['12em', '3.6em', '3.6em', ''], [th(H.place, 'name'), th(H.from, 'from', 'yr'), th(H.to, 'to', 'yr'), [imagesHead]], body);
+		return table('place', ['12em', '6em', ''], [th(H.place, 'name'), [yearsHead, 'yr'], [imagesHead]], body);
 	}
 	const mapFigure = () => '<figure class="menu-map menu-in" aria-label="' + esc((words.map || {}).places) + '"></figure>';
 	// Phones: the list fills the screen, the map comes when asked: its line ("Map +") held at
@@ -432,9 +434,9 @@ export function createMenu(root, toggle) {
 		const kids = kidsOf(rows), d = depths(rows);
 		const body = rows.map((r) => rowStart(r, d[r.key], ' is-archive')
 			+ nameCell('medium', r, kids.has(r.key) ? twist(r, fmt(words.openKinds, r.name)) : '')
-			+ cell('yr', r.from || '') + cell('yr', r.to || '') + cell('rgp', range(r.from, r.to))
+			+ cell('yr', range(r.from, r.to))
 			+ cell('im', strip(r)) + '</tr>').join('');
-		return table('medium', ['11em', '3.6em', '3.6em', ''], [[esc(H.medium)], [esc(H.from), 'yr'], [esc(H.to), 'yr'], [imagesHead]], body);
+		return table('medium', ['11em', '6em', ''], [[esc(H.medium)], [yearsHead, 'yr'], [imagesHead]], body);
 	}
 
 	// Links and About: the names alone, at the right of the page; no column heads, no line, no

@@ -85,7 +85,7 @@ A row about sets:
   - the Log, with its branches under it (open branches by latest post, archived ones last ended first);
   - the closed series, last ended first.
 - **Time** (Tiago, 5 Dec 2026: the date of publication only, for now): one row per year sets went up, newest first, to `/2022/`; one column, then the pictures. The year's "+" shows its months (collapsed by default), in three capitals, DEC, NOV… (`config.php` words `months`), newest first, each nested under the year in the same column (no Month column, Tiago, 5 Dec 2026), to `/2022/03/`. The Dated rows (the material's years, `/from/2022/`) were dropped; their code is in git history (last in commit 457f90d). A `/from/` page opens on Time with no row marked.
-- **Place**: most sets first. The column heads (name, From, To) re-sort in the browser. The map is held at the bottom of the window, the table scrolling above it.
+- **Place**: most sets first. The name's column head re-sorts by name in the browser. The years are one column ("2020–2022") with an empty head (Tiago, 5 Dec 2026). The map is held at the bottom of the window, the table scrolling above it.
 - **Medium**: the tree, alphabetical at each level (Tiago, 5 Dec 2026; was most sets first). A term counts its kinds' sets too ("Photography" includes the iPhone sets).
 - **Links**: the Index page first (type Pages), then About, Email, the platforms and the lists.
 
