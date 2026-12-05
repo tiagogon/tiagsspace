@@ -596,10 +596,10 @@ html.menu-vt-close::view-transition-group(tg-menu) {
 // menu.js keeps those that fit and writes "+N", what is left, as a link to the row's page.
 // Each box has its picture's ratio (--ar), so the fit is right before anything loads.
 
+$menu-more-fade: 3 * $font-size-content;   // the fade under "+N": its 3em at its own size
+
 .menu-strip {
   position: relative;
-  display: flex;
-  gap: 4px;   // GAP in menu.js
   height: var(--menu-strip-h);
   overflow: hidden;
   a {
@@ -626,7 +626,16 @@ html.menu-vt-close::view-transition-group(tg-menu) {
 .menu-strip__i {
   aspect-ratio: var(--ar);
 }
-// The pictures ride on a track, which slides while its row is pointed at (menu.js, slideOn())
+// The pictures ride on a track, which slides while its row is pointed at (menu.js, slideOn()),
+// inside a view that fades them out under "+N" (--more-w: its width, written by fitStrips())
+.menu-strip__view {
+  height: 100%;
+  overflow: hidden;
+  .menu-strip.has-more & {
+    -webkit-mask-image: linear-gradient(to left, transparent calc(var(--more-w) - #{$menu-more-fade}), #000 var(--more-w));
+    mask-image: linear-gradient(to left, transparent calc(var(--more-w) - #{$menu-more-fade}), #000 var(--more-w));
+  }
+}
 .menu-strip__track {
   display: flex;
   flex: none;
@@ -637,9 +646,9 @@ html.menu-vt-close::view-transition-group(tg-menu) {
   will-change: transform;
 }
 // "+N" at the strip's right end, the column's edge (Tiago, 5 Dec 2026): the pictures run under
-// it and fade into the paper over the first 3em, the number on the paper. The paper is the
-// sheet's gradient, painted against the window (fixed) as the sheet's is, so it matches
-// whatever the row's height; a mask fades it in.
+// it and fade into the paper over the first 3em, the number on the paper. Nothing is painted
+// over them: they fade out themselves (the view's mask above), so the sheet's own paper shows
+// through on every browser (a `fixed` paper here was a band on iOS, which ignores `fixed`).
 .menu .menu-strip__more {
   position: absolute;
   top: 0;
@@ -647,10 +656,7 @@ html.menu-vt-close::view-transition-group(tg-menu) {
   bottom: 0;
   display: flex;
   align-items: center;
-  padding-left: 3em;
-  background: linear-gradient(0deg, var(--tg-paper-bottom), var(--tg-paper-top)) fixed;
-  -webkit-mask-image: linear-gradient(to right, transparent, #000 3em);
-  mask-image: linear-gradient(to right, transparent, #000 3em);
+  padding-left: $menu-more-fade;
   font-size: $font-size-content;
   line-height: 1;
   white-space: nowrap;

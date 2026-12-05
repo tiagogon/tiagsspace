@@ -94,19 +94,20 @@ export function createMenu(root, toggle) {
 
 	/* ---------- Strips: the latest sets' pictures, whole, at one height ---------- */
 	// Every picture leads to the row's page, never to a single set (Tiago, 3 Dec 2026).
-	// fitStrips() runs them to the column's edge; "+N" stands at the right over a fade.
+	// fitStrips() runs them to the column's edge; "+N" stands at the right, where they fade out
+	// (the pictures ride on a track inside a view, which the fade's mask is on).
 	function strip(r) {
 		if (phone()) { return ''; }   // nothing written, so nothing asked for
 		const sets = state.data.sets || {};
 		const items = (r.sets || []).map((id) => sets[id]).filter((s) => s && s.image);
 		const total = r.pictures || items.length;
-		return '<div class="menu-strip" data-total="' + total + '" aria-hidden="true"><div class="menu-strip__track">' + items.map((s, k) => {
+		return '<div class="menu-strip" data-total="' + total + '" aria-hidden="true"><div class="menu-strip__view"><div class="menu-strip__track">' + items.map((s, k) => {
 			const w = s.image.w || 480, h = s.image.h || 360;
 			return '<a href="' + esc(r.url) + '" class="menu-strip__i menu-to-archive" tabindex="-1" style="--ar:' + w + '/' + h + '">'
 				+ '<img src="' + esc(s.image.src) + '" alt="" width="' + w + '" height="' + h + '" style="--k:' + k + '" loading="lazy" decoding="async">'
 				+ (s.teaser ? '<video class="menu-strip__vid" muted loop playsinline disablepictureinpicture preload="none" data-src="' + esc(s.teaser.src) + '"></video>' : '')
 				+ '</a>';
-		}).join('') + '</div><a href="' + esc(r.url) + '" class="menu-strip__more menu-to-archive" tabindex="-1" hidden></a></div>';
+		}).join('') + '</div></div><a href="' + esc(r.url) + '" class="menu-strip__more menu-to-archive" tabindex="-1" hidden></a></div>';
 	}
 
 	// Every column but the pictures' is as wide as its widest cell, so the gap between columns is
@@ -143,7 +144,7 @@ export function createMenu(root, toggle) {
 			const items = st.querySelectorAll('.menu-strip__i');
 			const total = +st.dataset.total || items.length;
 			// The pictures run to the column's edge, the last one cut there; "+N" stands at the right
-			// end over a fade into the paper (.menu-strip__more), so every strip ends in the same
+			// end, where they fade into the paper, so every strip ends in the same
 			// place (Tiago, 5 Dec 2026). N counts what is not wholly clear of the fade.
 			const more = st.querySelector('.menu-strip__more');
 			more.textContent = '+' + total;   // the widest it can be
@@ -162,6 +163,9 @@ export function createMenu(root, toggle) {
 			const left = total - whole;
 			more.textContent = '+' + left;
 			more.hidden = all || left <= 0;
+			// The pictures fade out under "+N" (a mask on .menu-strip__view, _region-menu.scss)
+			st.classList.toggle('has-more', !more.hidden);
+			if (!more.hidden) { st.style.setProperty('--more-w', more.offsetWidth + 'px'); }
 		});
 	}
 	/* ---------- The row pointed at slides, slowly, like a departures board ---------- */
@@ -718,8 +722,9 @@ export function createMenu(root, toggle) {
 		s.old.remove();
 		s.fresh.style.transform = '';
 	}
-	// The old page comes back (a swipe let go too soon)
-	function restore(s) {
+	// The old page comes back (a swipe let go too soon). Not restore(): that is the next page's
+	// reopening, below, and a second function of the same name would replace this one
+	function slideBack(s) {
 		s.fresh.remove();
 		page = s.old;
 		s.old.inert = false;
@@ -784,7 +789,7 @@ export function createMenu(root, toggle) {
 				select(g.next);
 				run(g.s, g.s.w, Math.max(150, M.slide * (1 - g.s.x / g.s.w)), () => { commit(g.s); dropMap(); settlePage(g.s.tab); });
 			} else {
-				run(g.s, 0, 250, () => restore(g.s));
+				run(g.s, 0, 250, () => slideBack(g.s));
 			}
 		} else if (go) {   // reduced motion: nothing follows the finger, the tab changes at once
 			show(g.next, false);

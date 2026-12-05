@@ -7745,8 +7745,6 @@ html.menu-vt-close::view-transition-group(tg-menu) {
 
 .menu-strip {
   position: relative;
-  display: flex;
-  gap: 4px;
   height: var(--menu-strip-h);
   overflow: hidden; }
   .menu-strip a {
@@ -7769,6 +7767,13 @@ html.menu-vt-close::view-transition-group(tg-menu) {
 .menu-strip__i {
   aspect-ratio: var(--ar); }
 
+.menu-strip__view {
+  height: 100%;
+  overflow: hidden; }
+  .menu-strip.has-more .menu-strip__view {
+    -webkit-mask-image: linear-gradient(to left, transparent calc(var(--more-w) - 66px), #000 var(--more-w));
+    mask-image: linear-gradient(to left, transparent calc(var(--more-w) - 66px), #000 var(--more-w)); }
+
 .menu-strip__track {
   display: flex;
   flex: none;
@@ -7785,10 +7790,7 @@ html.menu-vt-close::view-transition-group(tg-menu) {
   bottom: 0;
   display: flex;
   align-items: center;
-  padding-left: 3em;
-  background: linear-gradient(0deg, var(--tg-paper-bottom), var(--tg-paper-top)) fixed;
-  -webkit-mask-image: linear-gradient(to right, transparent, #000 3em);
-  mask-image: linear-gradient(to right, transparent, #000 3em);
+  padding-left: 66px;
   font-size: 22px;
   line-height: 1;
   white-space: nowrap;
