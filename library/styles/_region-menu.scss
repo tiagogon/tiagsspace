@@ -567,10 +567,8 @@ html.menu-vt-close::view-transition-group(tg-menu) {
   tbody a:not([aria-current]):focus-visible {
     text-decoration: none;
   }
-  // While a row is pointed at, the other rows' pictures step back; text never does
-  tbody.has-focus tr:not(.is-on) .menu-strip {
-    opacity: .3;
-  }
+  // The other rows' pictures stay whole while a row is pointed at (Tiago, 5 Dec 2026; they
+  // stepped back to .3)
 }
 @media (hover: hover) {
   .menu-table tbody tr:hover {
@@ -604,7 +602,6 @@ html.menu-vt-close::view-transition-group(tg-menu) {
   gap: 4px;   // GAP in menu.js
   height: var(--menu-strip-h);
   overflow: hidden;
-  transition: opacity .4s var(--menu-ease);
   a {
     position: relative;
     display: block;

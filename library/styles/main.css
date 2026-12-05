@@ -7726,8 +7726,6 @@ html.menu-vt-close::view-transition-group(tg-menu) {
   .menu-table tbody a:not([aria-current]):hover,
   .menu-table tbody a:not([aria-current]):focus-visible {
     text-decoration: none; }
-  .menu-table tbody.has-focus tr:not(.is-on) .menu-strip {
-    opacity: .3; }
 
 @media (hover: hover) {
   .menu-table tbody tr:hover {
@@ -7750,8 +7748,7 @@ html.menu-vt-close::view-transition-group(tg-menu) {
   display: flex;
   gap: 4px;
   height: var(--menu-strip-h);
-  overflow: hidden;
-  transition: opacity 0.4s var(--menu-ease); }
+  overflow: hidden; }
   .menu-strip a {
     position: relative;
     display: block;
