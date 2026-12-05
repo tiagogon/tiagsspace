@@ -69,9 +69,13 @@ function tiagsspace_menu_config() {
 			'medium' => '23-face-headphones',
 			'links'  => '14-paperclip',
 			'about'  => '17-face',
-			// The menu's lines at the top right: the plus, turning a quarter into a cross that
-			// closes while the menu is open (Tiago, 4 Dec 2026, chosen on graphics.html)
-			'lines'  => '09-plus',
+			// The menu's lines at the top right: the circled X, turned to a plus at rest and
+			// upright, a cross that closes, while the menu is open (Tiago, 5 Dec 2026; before,
+			// 09-plus, chosen on graphics.html on 4 Dec)
+			'lines'  => '18-circled-x',
+			// Its angle in degrees at rest and while open; it turns clockwise from one to the
+			// other. 09-plus was array( 0, 45 ).
+			'lines_turn' => array( -45, 0 ),
 			// Before the site's name, when there is no folder: a mark only, no link (Tiago,
 			// 4 Dec 2026: THG drawn like the picture's TSH; the torn flag 08 before). Empty for none.
 			'name'   => '25-thg',

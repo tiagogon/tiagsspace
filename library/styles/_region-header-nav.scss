@@ -314,15 +314,17 @@ $menu-emoji-size: $font-size;
     .menu-lines__l2 { scale: 0 1; }
     .menu-lines__l3 { translate: 0 -8px; rotate: -45deg; }
   }
-  // With 'icons' => 'marks': the picture's plus (library/menu/icons.php), turning a quarter
-  // into a cross while the menu is open (Tiago, 4 Dec 2026).
+  // With 'icons' => 'marks': the picture's circled X (library/menu/icons.php), turned to a
+  // plus at rest and upright, a cross that closes, while the menu is open (Tiago, 5 Dec 2026).
+  // The angles come from config.php 'lines_turn' (--turn-rest / --turn-open on the mark);
+  // the fallbacks are the plus's (09), which turned the other way.
   .menu-lines__mark {
     @include menu-mark(map-get($cursor-sizes, folder));
-    rotate: 0deg;
+    rotate: var(--turn-rest, 0deg);
     transition: rotate var(--lines-dur) cubic-bezier(.45, 0, .2, 1);
   }
   .menu-lines.is-open .menu-lines__mark {
-    rotate: 45deg;
+    rotate: var(--turn-open, 45deg);
   }
   .menu-lines[data-input="keys"]:focus-visible {
     outline: 1px solid var(--tg-ink);

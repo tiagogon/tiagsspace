@@ -175,7 +175,7 @@ html.menu-restoring {
     display: inline-flex;
   }
   #site-header .menu-lines {
-    .menu-lines__mark { rotate: 45deg; }
+    .menu-lines__mark { rotate: var(--turn-open, 45deg); }
     .menu-lines__l1 { translate: 0 8px; rotate: 45deg; }
     .menu-lines__l2 { scale: 0 1; }
     .menu-lines__l3 { translate: 0 -8px; rotate: -45deg; }

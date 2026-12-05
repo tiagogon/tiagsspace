@@ -36,15 +36,20 @@ function tiagsspace_menu_icon_style() {
  *
  * @param string $name  File name without .png.
  * @param string $class The span's class.
+ * @param array  $vars  More custom properties for its style, name (without --) => value.
  * @return string Empty when the file is missing.
  */
-function tiagsspace_menu_mark( $name, $class ) {
+function tiagsspace_menu_mark( $name, $class, $vars = array() ) {
 	$rel = 'library/images/menu-marks/' . sanitize_file_name( $name ) . '.png';
 	if ( ! is_file( get_template_directory() . '/' . $rel ) ) {
 		return '';
 	}
-	$url = add_query_arg( 'ver', tiagsspace_asset_ver( '/' . $rel ), get_template_directory_uri() . '/' . $rel );
-	return '<span class="' . esc_attr( $class ) . '" style="' . esc_attr( '--mark:url("' . esc_url( $url ) . '")' ) . '" aria-hidden="true"></span>';
+	$url   = add_query_arg( 'ver', tiagsspace_asset_ver( '/' . $rel ), get_template_directory_uri() . '/' . $rel );
+	$style = '--mark:url("' . esc_url( $url ) . '")';
+	foreach ( $vars as $prop => $value ) {
+		$style .= ';--' . sanitize_key( $prop ) . ':' . $value;
+	}
+	return '<span class="' . esc_attr( $class ) . '" style="' . esc_attr( $style ) . '" aria-hidden="true"></span>';
 }
 
 /**

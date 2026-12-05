@@ -147,14 +147,19 @@ function tiagsspace_menu_ways_render() {
  * in and open on the page's own tab.
  * Drawn like the folder: the 36-unit grid, the cursor's line, the page's ink. With 'icons' =>
  * 'marks' it holds the illustration of tiagsspace_menu_config() 'marks' 'lines' instead (the
- * plus, turning into a cross while open).
+ * circled X, turned to a plus at rest and upright while open), at the angles of 'lines_turn'.
  */
 function tiagsspace_menu_lines_render() {
 	$words = tiagsspace_menu_words();
 	?>
 <button type="button" class="menu-lines" aria-controls="site-menu" aria-expanded="false" aria-label="<?php echo esc_attr( $words['lines']['open'] ); ?>"<?php echo empty( tiagsspace_menu_config()['folder'] ) ? '' : ' data-tab="links"'; ?> hidden><?php
 	$marks = tiagsspace_menu_config()['marks'];
-	$mark  = ( 'marks' === tiagsspace_menu_icon_style() && ! empty( $marks['lines'] ) ) ? tiagsspace_menu_mark( $marks['lines'], 'menu-lines__mark' ) : '';
+	$turn  = isset( $marks['lines_turn'] ) ? array_values( (array) $marks['lines_turn'] ) : array();
+	$turn  = 2 === count( $turn ) ? array(
+		'turn-rest' => (float) $turn[0] . 'deg',
+		'turn-open' => (float) $turn[1] . 'deg',
+	) : array();
+	$mark  = ( 'marks' === tiagsspace_menu_icon_style() && ! empty( $marks['lines'] ) ) ? tiagsspace_menu_mark( $marks['lines'], 'menu-lines__mark', $turn ) : '';
 	if ( $mark ) :
 		echo $mark; // phpcs:ignore WordPress.Security.EscapeOutput -- escaped in tiagsspace_menu_mark()
 	else :

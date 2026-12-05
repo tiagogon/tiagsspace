@@ -6934,10 +6934,10 @@ div.pswp__img--placeholder,
     background: var(--tg-ink);
     -webkit-mask: var(--mark) center / 30px 30px no-repeat;
     mask: var(--mark) center / 30px 30px no-repeat;
-    rotate: 0deg;
+    rotate: var(--turn-rest, 0deg);
     transition: rotate var(--lines-dur) cubic-bezier(0.45, 0, 0.2, 1); }
   #site-header .menu-lines.is-open .menu-lines__mark {
-    rotate: 45deg; }
+    rotate: var(--turn-open, 45deg); }
   #site-header .menu-lines[data-input="keys"]:focus-visible {
     outline: 1px solid var(--tg-ink);
     outline-offset: -4px; }
@@ -7093,7 +7093,7 @@ html.menu-restoring .menu-ways[hidden] {
 html.menu-restoring #site-header .menu-lines[hidden] {
   display: inline-flex; }
 html.menu-restoring #site-header .menu-lines .menu-lines__mark {
-  rotate: 45deg; }
+  rotate: var(--turn-open, 45deg); }
 html.menu-restoring #site-header .menu-lines .menu-lines__l1 {
   translate: 0 8px;
   rotate: 45deg; }
