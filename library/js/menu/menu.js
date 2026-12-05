@@ -115,7 +115,8 @@ export function createMenu(root, toggle) {
 	// copy of the table is laid out at its natural widths, rows behind a "+" included (opening
 	// one never moves the columns), the strips left out; its heads give the widths.
 	function fitColumns(force) {
-		panel.querySelectorAll('table.menu-table').forEach((t) => {
+		if (!page || phone()) { return; }   // phones: a list, no columns
+		page.querySelectorAll('table.menu-table').forEach((t) => {
 			const cols = t.querySelectorAll('col');
 			if (cols.length < 2 || (!force && t.dataset.cols)) { return; }
 			const m = t.cloneNode(true);
@@ -132,24 +133,59 @@ export function createMenu(root, toggle) {
 		});
 	}
 
+	// "+N"'s width without laying out each label: its digits are tabular, so it is the "+" and
+	// its padding plus one digit's width per digit. Two unseen labels are measured once ("+0" and
+	// "+" with ten digits) and kept until the fonts arrive (fitStrips(true) below).
+	let label = null;
+	function labelMetrics() {
+		if (label) { return label; }
+		const probe = (t) => {
+			const a = document.createElement('a');
+			a.className = 'menu-strip__more';
+			a.style.cssText = 'visibility:hidden;left:0;right:auto';
+			a.textContent = t;
+			panel.appendChild(a);
+			return a;
+		};
+		const one = probe('+0'), ten = probe('+0000000000');
+		const w1 = one.getBoundingClientRect().width, w10 = ten.getBoundingClientRect().width;
+		one.remove();
+		ten.remove();
+		const digit = (w10 - w1) / 9;
+		if (!w1) { return { plus: 0, digit: 0 }; }   // not shown yet: measured next time
+		label = { plus: w1 - digit, digit };
+		return label;
+	}
+	const labelWidth = (n) => Math.ceil(label.plus + String(n).length * label.digit);
+
+	// Only the page on screen (never one leaving in a slide), in two passes: every strip's box is
+	// read, then every strip is written, so the browser lays the page out once, not once a row.
 	function fitStrips(force) {
 		fitColumns(force);
-		panel.querySelectorAll('.menu-strip').forEach((st) => {
+		if (!page) { return; }
+		const todo = [];
+		const strips = page.querySelectorAll('.menu-strip');
+		if (!strips.length) { return; }
+		labelMetrics();
+		if (!label) { return; }
+		strips.forEach((st) => {
 			const W = st.clientWidth, Ht = st.clientHeight;
 			if (!W || !Ht) { return; }   // in a hidden row: fitted when it opens
 			const key = W + 'x' + Ht;
 			if (!force && st.dataset.fit === key) { return; }
+			todo.push([st, W, Ht, key]);
+		});
+		todo.forEach(([st, W, Ht, key]) => {
 			if (st.classList.contains('is-looped')) { paintStrip(st); return; }   // a strip that has slid keeps every picture (below)
 			st.dataset.fit = key;
 			const items = st.querySelectorAll('.menu-strip__i');
 			const total = +st.dataset.total || items.length;
 			// The pictures run to the column's edge, the last one cut there; "+N" stands at the right
-			// end, where they fade into the paper, so every strip ends in the same
-			// place (Tiago, 5 Dec 2026). N counts what is not wholly clear of the fade.
+			// end, where they fade into the paper, so every strip ends in the same place (Tiago,
+			// 5 Dec 2026). N counts what is not wholly clear of the fade, which is as wide as "+N"
+			// at its widest.
 			const more = st.querySelector('.menu-strip__more');
-			more.textContent = '+' + total;   // the widest it can be
-			more.hidden = false;
-			const clear = W - more.offsetWidth;
+			const clear = W - labelWidth(total);
 			let x = 0, n = 0, whole = 0;
 			for (; n < items.length; n++) {
 				const [w, h] = items[n].style.getPropertyValue('--ar').split('/').map(Number);
@@ -161,11 +197,12 @@ export function createMenu(root, toggle) {
 			items.forEach((a, k) => { a.hidden = k >= n; });
 			const all = n === items.length && total <= items.length && x <= W;   // everything shows: no "+N"
 			const left = total - whole;
+			const shows = !all && left > 0;
 			more.textContent = '+' + left;
-			more.hidden = all || left <= 0;
+			more.hidden = !shows;
 			// The pictures fade out under "+N" (a mask on .menu-strip__view, _region-menu.scss)
-			st.classList.toggle('has-more', !more.hidden);
-			if (!more.hidden) { st.style.setProperty('--more-w', more.offsetWidth + 'px'); }
+			st.classList.toggle('has-more', shows);
+			if (shows) { st.style.setProperty('--more-w', labelWidth(left) + 'px'); }
 		});
 	}
 	/* ---------- The row pointed at slides, slowly, like a departures board ---------- */
@@ -232,9 +269,16 @@ export function createMenu(root, toggle) {
 	});
 	panel.addEventListener('pointerleave', () => slideOn(null));
 
-	let fitRaf = 0;
-	new ResizeObserver(() => { cancelAnimationFrame(fitRaf); fitRaf = requestAnimationFrame(() => fitStrips(false)); }).observe(panel);
-	if (document.fonts) { document.fonts.ready.then(() => fitStrips(true)); }
+	// Only a change of the panel's width changes a strip (rows opened or closed fit their own)
+	let fitRaf = 0, fitW = 0;
+	new ResizeObserver(([e]) => {
+		const w = Math.round(e.contentRect.width);
+		if (w === fitW) { return; }
+		fitW = w;
+		cancelAnimationFrame(fitRaf);
+		fitRaf = requestAnimationFrame(() => fitStrips(false));
+	}).observe(panel);
+	if (document.fonts) { document.fonts.ready.then(() => { label = null; fitStrips(true); }); }
 
 	// The pictures fade in once loaded (a capture listener: load does not bubble)
 	['load', 'error'].forEach((t) => root.addEventListener(t, (e) => {
