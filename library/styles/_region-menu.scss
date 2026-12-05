@@ -33,13 +33,10 @@
   }
 }
 
-// The sheet's paper: pure white, pure black on a dark page (Tiago, 5 Dec 2026; before, the
-// page's gradient, as the lightbox), at the lightbox's 95%, so the page shows faintly through
-// below xl (its bgOpacity .95 in library/js/lightbox.js). No shadow. What is held while the list scrolls (the menu's line, the column
-// heads, the map) has no background of its own, so the paper is one everywhere (a second
-// 95% layer would make it more solid): menu.js cuts the rows where they pass under it
-// (clipRows()). Browsers without color-mix() get the paper opaque.
-$menu-paper-alpha: 95%;
+// The sheet's paper: pure white, pure black on a dark page, fully opaque (Tiago, 5 Dec 2026;
+// before, the page's gradient at the lightbox's 95%). No shadow. What is held while the list
+// scrolls (the menu's line, the column heads, the map) has no background of its own, so the
+// paper is one everywhere: menu.js cuts the rows where they pass under it (clipRows()).
 @mixin menu-underline {
   text-decoration: underline;
   text-decoration-thickness: 1px;
@@ -130,9 +127,7 @@ html.menu-open:not(.menu-docked) #lower-header {
   overflow-y: auto;
   overscroll-behavior: contain;
   color: var(--tg-ink);
-  // Pure white, pure black on a dark page (Tiago, 5 Dec 2026; was the page's gradient)
   background: var(--tg-paper);
-  background: color-mix(in srgb, var(--tg-paper) #{$menu-paper-alpha}, transparent);
   visibility: hidden;
   transform: translateX(100%);
   transition: transform var(--menu-close) ease-in, visibility 0s linear var(--menu-close);
@@ -521,6 +516,16 @@ html.menu-vt-close::view-transition-group(tg-menu) {
   }
   tr[hidden] {
     display: none;
+  }
+  // The unseen copy menu.js (fitColumns()) lays out at its natural widths to size the columns
+  &.menu-table--measure {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: auto;
+    table-layout: auto;
+    visibility: hidden;
+    pointer-events: none;
   }
 
   // The line under the column heads draws in on opening

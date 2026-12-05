@@ -7065,7 +7065,6 @@ html.menu-open:not(.menu-docked) #lower-header {
   overscroll-behavior: contain;
   color: var(--tg-ink);
   background: var(--tg-paper);
-  background: color-mix(in srgb, var(--tg-paper) 95%, transparent);
   visibility: hidden;
   transform: translateX(100%);
   transition: transform var(--menu-close) ease-in, visibility 0s linear var(--menu-close); }
@@ -7701,6 +7700,14 @@ html.menu-vt-close::view-transition-group(tg-menu) {
     display: none; }
   .menu-table tr[hidden] {
     display: none; }
+  .menu-table.menu-table--measure {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: auto;
+    table-layout: auto;
+    visibility: hidden;
+    pointer-events: none; }
   .menu-table thead tr {
     background-image: linear-gradient(var(--tg-ink), var(--tg-ink));
     background-repeat: no-repeat;

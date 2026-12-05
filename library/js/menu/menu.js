@@ -104,7 +104,30 @@ export function createMenu(root, toggle) {
 		}).join('') + '<a href="' + esc(r.url) + '" class="menu-strip__more menu-to-archive" tabindex="-1" hidden></a></div>';
 	}
 
+	// Every column but the pictures' is as wide as its widest cell, so the gap between columns is
+	// the cells' own 1em everywhere (Tiago, 5 Dec 2026; the columns had fixed widths). An unseen
+	// copy of the table is laid out at its natural widths, rows behind a "+" included (opening
+	// one never moves the columns), the strips left out; its heads give the widths.
+	function fitColumns(force) {
+		panel.querySelectorAll('table.menu-table').forEach((t) => {
+			const cols = t.querySelectorAll('col');
+			if (cols.length < 2 || (!force && t.dataset.cols)) { return; }
+			const m = t.cloneNode(true);
+			m.classList.add('menu-table--measure');
+			m.querySelector('colgroup').remove();
+			m.querySelectorAll('tr[hidden]').forEach((tr) => { tr.hidden = false; });
+			m.querySelectorAll('td.menu-table__im').forEach((td) => { td.textContent = ''; });
+			t.after(m);
+			const widths = Array.from(m.querySelectorAll('thead th'), (th) => th.getBoundingClientRect().width).slice(0, -1);
+			m.remove();
+			if (!widths[0]) { return; }   // not laid out as a table (phones: a grid), or not shown yet
+			widths.forEach((w, k) => { cols[k].style.width = Math.ceil(w) + 'px'; });
+			t.dataset.cols = '1';
+		});
+	}
+
 	function fitStrips(force) {
+		fitColumns(force);
 		panel.querySelectorAll('.menu-strip').forEach((st) => {
 			const W = st.clientWidth, Ht = st.clientHeight;
 			if (!W || !Ht) { return; }   // in a hidden row: fitted when it opens
