@@ -822,19 +822,30 @@ $menu-more-fade: 3 * $font-size-content;   // the fade under "+N": its 3em at it
     opacity: 1;
   }
 }
-// Motion: the coast draws in from the left, then the dots fade in
-.menu-map__line {
-  clip-path: inset(-10% 100% -10% -10%);
-  transition: clip-path var(--menu-close) var(--menu-ease);
+// Motion: the coast draws in from the left, then the dots fade in. A strip of the map's own
+// paper lies over the coast and slides off to the right (5 Dec 2026; before, a clip-path on the
+// line, which repainted the whole coast every frame: frames of 200 ms on a slower CPU). The
+// coast is painted once and the graphics card moves the strip; the paper is vertical, so the
+// sideways move shows no seam. Its slice: the map's (menu-paper(100%) on .menu-map), whose
+// bottom is the gutter below this box.
+.menu-map__draw::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  @include menu-paper(calc(100% + var(--menu-gutter)));
+  transform: translateX(0);
+  transition: transform var(--menu-close) var(--menu-ease);
 }
 .menu-map__dots {
   opacity: 0;
   transition: opacity var(--menu-close) var(--menu-ease);
 }
 .menu.is-open .menu__panel.is-ready {
-  .menu-map__line {
-    clip-path: inset(-10% -10% -10% -10%);
-    transition: clip-path calc(var(--menu-open) * 2.2) var(--menu-ease) calc(var(--menu-stagger) * 2);
+  .menu-map__draw::after {
+    transform: translateX(100%);
+    transition: transform calc(var(--menu-open) * 2.2) var(--menu-ease) calc(var(--menu-stagger) * 2);
   }
   .menu-map__dots {
     opacity: 1;
@@ -842,9 +853,9 @@ $menu-more-fade: 3 * $font-size-content;   // the fade under "+N": its 3em at it
   }
 }
 @media (prefers-reduced-motion: reduce) {
-  .menu .menu-map__line,
+  .menu .menu-map__draw::after,
   .menu .menu-map__dots,
-  .menu.is-open .menu__panel.is-ready .menu-map__line,
+  .menu.is-open .menu__panel.is-ready .menu-map__draw::after,
   .menu.is-open .menu__panel.is-ready .menu-map__dots {
     transition: none;
   }

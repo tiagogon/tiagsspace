@@ -7928,25 +7928,34 @@ html.menu-vt-close::view-transition-group(tg-menu) {
   .menu-map__hint.is-on {
     opacity: 1; }
 
-.menu-map__line {
-  clip-path: inset(-10% 100% -10% -10%);
-  transition: clip-path var(--menu-close) var(--menu-ease); }
+.menu-map__draw::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  background-image: linear-gradient(0deg, var(--tg-paper-bottom), var(--tg-paper-top));
+  background-position: 0 calc(100% + var(--menu-gutter));
+  background-size: 100% var(--menu-h, 100vh);
+  background-repeat: no-repeat;
+  transform: translateX(0);
+  transition: transform var(--menu-close) var(--menu-ease); }
 
 .menu-map__dots {
   opacity: 0;
   transition: opacity var(--menu-close) var(--menu-ease); }
 
-.menu.is-open .menu__panel.is-ready .menu-map__line {
-  clip-path: inset(-10% -10% -10% -10%);
-  transition: clip-path calc(var(--menu-open) * 2.2) var(--menu-ease) calc(var(--menu-stagger) * 2); }
+.menu.is-open .menu__panel.is-ready .menu-map__draw::after {
+  transform: translateX(100%);
+  transition: transform calc(var(--menu-open) * 2.2) var(--menu-ease) calc(var(--menu-stagger) * 2); }
 .menu.is-open .menu__panel.is-ready .menu-map__dots {
   opacity: 1;
   transition: opacity var(--menu-open) var(--menu-ease) calc(var(--menu-open) * 1.2); }
 
 @media (prefers-reduced-motion: reduce) {
-  .menu .menu-map__line,
+  .menu .menu-map__draw::after,
   .menu .menu-map__dots,
-  .menu.is-open .menu__panel.is-ready .menu-map__line,
+  .menu.is-open .menu__panel.is-ready .menu-map__draw::after,
   .menu.is-open .menu__panel.is-ready .menu-map__dots {
     transition: none; } }
 .menu-table--links td.menu-table__name {
