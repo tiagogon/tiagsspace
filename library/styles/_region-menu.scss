@@ -68,15 +68,15 @@ html.menu-open:not(.menu-docked) #lower-header {
 }
 
 // The page stays in view beside the sheet (Tiago, 5 Dec 2026: "not go into a dark room"), its
-// header line too. From xl the sheet takes half the window, never under 720px (at 30px the
-// name and the years take ~490px before a picture), and the line keeps to what is left of it;
-// below xl (where 720px would leave the page under 480px) the sheet takes the whole window and
-// the line keeps only the site's name, the tabs following it in the menu's line (.menu__home
-// holds the name's width there, unseen).
+// header line too. From xl the sheet takes a third of the window (Tiago, 5 Dec 2026; before,
+// half and never under 720px), 400px at 1200, 480 at 1440, 640 at 1920, and the line keeps to
+// what is left of it; below xl the sheet takes the whole window and the line keeps only the
+// site's name, the tabs following it in the menu's line (.menu__home holds the name's width
+// there, unseen).
 :root {
   --menu-w: 100%;
   @include media-breakpoint-up(xl) {
-    --menu-w: #{unquote("max(50vw, 720px)")};
+    --menu-w: #{unquote("calc(100vw / 3)")};
   }
 }
 #site-header .topbar-left .site-title,

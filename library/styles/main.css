@@ -7025,7 +7025,7 @@ html.menu-open:not(.menu-docked) #lower-header {
   --menu-w: 100%; }
   @media (min-width: 1200px) {
     :root {
-      --menu-w: max(50vw, 720px); } }
+      --menu-w: calc(100vw / 3); } }
 
 #site-header .topbar-left .site-title,
 #site-header .topbar-left .site-title * {
