@@ -7025,7 +7025,7 @@ html.menu-open:not(.menu-docked) #lower-header {
   --menu-w: 100%; }
   @media (min-width: 1200px) {
     :root {
-      --menu-w: calc(100vw / 3); } }
+      --menu-w: max(100vw / 3, min(50vw, 800px)); } }
 
 #site-header .topbar-left .site-title,
 #site-header .topbar-left .site-title * {
@@ -7112,7 +7112,7 @@ html.menu-docked body {
 html.menu-docked .hgallery--still .hgallery__item img {
   width: calc(100vw - var(--menu-w)); }
 
-@media (min-width: 1200px) {
+@media (min-width: 1200px) and (max-width: 1791.98px) {
   html.menu-docked .col-md-1 {
     flex: 0 0 2.0833333333%;
     max-width: 2.0833333333%; }
@@ -7674,8 +7674,7 @@ html.menu-vt-close::view-transition-group(tg-menu) {
     top: var(--menu-band, 0px);
     z-index: 3; }
   .menu-table th {
-    padding: 0 1em 8px 0;
-    font-size: 22px;
+    padding: 0 1em 10px 0;
     font-weight: 400;
     text-align: left;
     white-space: nowrap; }

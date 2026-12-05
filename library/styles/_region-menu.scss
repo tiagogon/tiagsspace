@@ -4,7 +4,7 @@
 // Frame: library/menu/render.php. Rows: library/js/menu/menu.js. Read library/menu/README.md.
 // Tiago's design (28 Nov – 4 Dec 2026): change a look here and in menu.js directly.
 //
-// Type: the table's content at $font-size (30), its column heads at $font-size-content (22).
+// Type: the table at $font-size (30), its column heads too (5 Dec 2026; they were 22px).
 // Colour: the page's ink and plain paper only (--tg-ink, --tg-paper, _foundations-themes.scss),
 // so light, dark and the pages that turn dark with the system follow by themselves.
 // Text is always the ink, never grey. One ink line only, under the column heads; the row
@@ -68,15 +68,16 @@ html.menu-open:not(.menu-docked) #lower-header {
 }
 
 // The page stays in view beside the sheet (Tiago, 5 Dec 2026: "not go into a dark room"), its
-// header line too. From xl the sheet takes a third of the window (Tiago, 5 Dec 2026; before,
-// half and never under 720px), 400px at 1200, 480 at 1440, 640 at 1920, and the line keeps to
-// what is left of it; below xl the sheet takes the whole window and the line keeps only the
+// header line too. From xl the sheet takes half the window up to 1600, holds 800px until a third
+// catches up at 2400, then a third (Tiago, 5 Dec 2026): it never jumps and a bigger window never
+// gets a narrower sheet. 600 at 1200, 720 at 1440, 800 at 1600–2400, 853 at 2560. The line keeps
+// to what is left of it. Below xl the sheet takes the whole window and the line keeps only the
 // site's name, the tabs following it in the menu's line (.menu__home holds the name's width
 // there, unseen).
 :root {
   --menu-w: 100%;
   @include media-breakpoint-up(xl) {
-    --menu-w: #{unquote("calc(100vw / 3)")};
+    --menu-w: #{unquote("max(100vw / 3, min(50vw, 800px))")};
   }
 }
 #site-header .topbar-left .site-title,
@@ -180,9 +181,10 @@ html.menu-restoring {
 }
 
 // ---------- Docked (from xl): the page live beside the sheet ----------
-// The page keeps to what the sheet leaves (Tiago, 5 Dec 2026). Its columns become the tablet
-// ones (col-md-N, offset-md-N win over lg/xl), the layout the theme already has for a 560–960px
-// page: archive grid, galleries, Masonry sizers, text columns. Order and display utilities are
+// The page keeps to what the sheet leaves (Tiago, 5 Dec 2026). Until it is 992px wide (lg; the
+// window at 1792, less the sheet's 800) its columns become the tablet ones (col-md-N,
+// offset-md-N win over lg/xl), the layout the theme already has for a 600–990px page: archive
+// grid, galleries, Masonry sizers, text columns. From 1792 the page keeps its own lg/xl columns. Order and display utilities are
 // left alone (no page uses lg-only ones outside the fixed header). menu.js lays the grids out
 // again in the same frame and keeps the visitor's place (reflow()).
 html.menu-docked body {
@@ -192,7 +194,8 @@ html.menu-docked body {
 html.menu-docked .hgallery--still .hgallery__item img {
   width: calc(100vw - var(--menu-w));
 }
-@include media-breakpoint-up(xl) {
+$menu-docked-page-lg: 1792px;   // 992 for the page + the sheet's 800
+@media (min-width: map-get($grid-breakpoints, xl)) and (max-width: $menu-docked-page-lg - .02px) {
   @for $i from 1 through $grid-columns {
     html.menu-docked .col-md-#{$i} {
       flex: 0 0 percentage($i / $grid-columns);
@@ -484,8 +487,7 @@ html.menu-vt-close::view-transition-group(tg-menu) {
     z-index: 3;
   }
   th {
-    padding: 0 1em 8px 0;
-    font-size: $font-size-content;
+    padding: 0 1em 10px 0;   // the heads read as a row: the rows' size and spacing (Tiago, 5 Dec 2026)
     font-weight: 400;
     text-align: left;
     white-space: nowrap;
