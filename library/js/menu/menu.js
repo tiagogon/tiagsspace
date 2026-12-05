@@ -282,11 +282,11 @@ export function createMenu(root, toggle) {
 	const mapFigure = () => '<figure class="menu-map menu-in" aria-label="' + esc((words.map || {}).places) + '"></figure>';
 	// Phones: the list fills the screen, the map comes when asked: its line ("Map +") held at
 	// the top opens it, held at the bottom as elsewhere; nothing is fetched or drawn before
-	const mapLine = () => '<p class="menu-mapline menu-in"><button type="button" class="menu-mapline__tw" data-map aria-expanded="false" aria-label="' + esc((words.map || {}).show) + '">'
+	const mapLine = () => '<p class="menu-mapline menu-in"><button type="button" class="menu-mapline__tw" data-map-tw aria-expanded="false" aria-label="' + esc((words.map || {}).show) + '">'
 		+ esc((words.map || {}).name) + '<span class="menu-tw" aria-hidden="true">+</span></button></p>';
 	const tablePlace = (rows) => '<div class="menu-place">' + (phone() ? mapLine() + placeTable(rows) : placeTable(rows) + mapFigure()) + '</div>';
 	function phoneMap(on) {
-		const btn = page && page.querySelector('[data-map]');
+		const btn = page && page.querySelector('[data-map-tw]');
 		if (!btn) { return; }   // from 576 up the map is always there: what phones chose is kept
 		state.phoneMap = on;
 		const W = words.map || {};
@@ -813,7 +813,7 @@ export function createMenu(root, toggle) {
 			saveSoon();
 			return;
 		}
-		const mt = e.target.closest('[data-map]');
+		const mt = e.target.closest('[data-map-tw]');
 		if (mt) {
 			phoneMap(mt.getAttribute('aria-expanded') !== 'true');
 			saveSoon();
