@@ -100,13 +100,13 @@ export function createMenu(root, toggle) {
 		const sets = state.data.sets || {};
 		const items = (r.sets || []).map((id) => sets[id]).filter((s) => s && s.image);
 		const total = r.pictures || items.length;
-		return '<div class="menu-strip" data-total="' + total + '" aria-hidden="true">' + items.map((s, k) => {
+		return '<div class="menu-strip" data-total="' + total + '" aria-hidden="true"><div class="menu-strip__track">' + items.map((s, k) => {
 			const w = s.image.w || 480, h = s.image.h || 360;
 			return '<a href="' + esc(r.url) + '" class="menu-strip__i menu-to-archive" tabindex="-1" style="--ar:' + w + '/' + h + '">'
 				+ '<img src="' + esc(s.image.src) + '" alt="" width="' + w + '" height="' + h + '" style="--k:' + k + '" loading="lazy" decoding="async">'
 				+ (s.teaser ? '<video class="menu-strip__vid" muted loop playsinline disablepictureinpicture preload="none" data-src="' + esc(s.teaser.src) + '"></video>' : '')
 				+ '</a>';
-		}).join('') + '<a href="' + esc(r.url) + '" class="menu-strip__more menu-to-archive" tabindex="-1" hidden></a></div>';
+		}).join('') + '</div><a href="' + esc(r.url) + '" class="menu-strip__more menu-to-archive" tabindex="-1" hidden></a></div>';
 	}
 
 	// Every column but the pictures' is as wide as its widest cell, so the gap between columns is
@@ -138,6 +138,7 @@ export function createMenu(root, toggle) {
 			if (!W || !Ht) { return; }   // in a hidden row: fitted when it opens
 			const key = W + 'x' + Ht;
 			if (!force && st.dataset.fit === key) { return; }
+			if (st.classList.contains('is-looped')) { paintStrip(st); return; }   // a strip that has slid keeps every picture (below)
 			st.dataset.fit = key;
 			const items = st.querySelectorAll('.menu-strip__i');
 			const total = +st.dataset.total || items.length;
@@ -163,6 +164,70 @@ export function createMenu(root, toggle) {
 			more.hidden = all || left <= 0;
 		});
 	}
+	/* ---------- The row pointed at slides, slowly, like a departures board ---------- */
+	// Pointing at a row with a mouse, its pictures travel gently from right to left, round and round;
+	// pointing at another, the first stops where it is and the new one goes on from where it
+	// last stopped (Tiago, 5 Dec 2026). Mouse and pen only; none under reduced motion. The first
+	// time, the strip shows all its pictures and a copy of them follows (no video in the copy),
+	// so the loop has no seam: the track moves left by pos, and after one round (period) the
+	// copy stands exactly where the pictures began.
+	const SLIDE_SPEED = 18;   // px a second
+	const slider = { st: null, raf: 0, t: 0 };
+	function loopStrip(st) {
+		if (st.classList.contains('is-looped')) { return true; }
+		const track = st.querySelector('.menu-strip__track');
+		const items = Array.from(track.children);
+		if (!items.length) { return false; }
+		const more = st.querySelector('.menu-strip__more');
+		if (more.hidden) { return false; }   // everything already shows: nothing to slide to
+		items.forEach((a) => { a.hidden = false; });
+		items.forEach((a) => {
+			const c = a.cloneNode(true);
+			c.querySelectorAll('video').forEach((v) => v.remove());
+			track.appendChild(c);
+		});
+		st.classList.add('is-looped');
+		st.dataset.pos = st.dataset.pos || '0';
+		paintStrip(st);
+		return true;
+	}
+	function period(st) {
+		const track = st.querySelector('.menu-strip__track');
+		const half = track.children.length / 2;
+		return track.children[half].offsetLeft - track.children[0].offsetLeft;
+	}
+	function paintStrip(st) {
+		const P = period(st);
+		const pos = P ? (+st.dataset.pos || 0) % P : 0;
+		st.dataset.pos = pos;
+		st.querySelector('.menu-strip__track').style.transform = 'translateX(' + (-pos) + 'px)';
+	}
+	function slideStep(t) {
+		const st = slider.st;
+		if (!st || !st.isConnected || !state.open) { slider.st = null; slider.raf = 0; return; }
+		const dt = slider.t ? Math.min(t - slider.t, 100) : 0;
+		slider.t = t;
+		st.dataset.pos = (+st.dataset.pos || 0) + SLIDE_SPEED * dt / 1000;
+		paintStrip(st);
+		slider.raf = requestAnimationFrame(slideStep);
+	}
+	function slideOn(st) {
+		if (st === slider.st) { return; }
+		cancelAnimationFrame(slider.raf);
+		slider.st = null;
+		slider.raf = 0;
+		slider.t = 0;
+		if (!st || still() || !loopStrip(st)) { return; }
+		slider.st = st;
+		slider.raf = requestAnimationFrame(slideStep);
+	}
+	panel.addEventListener('pointerover', (e) => {
+		if (e.pointerType !== 'mouse' && e.pointerType !== 'pen') { return; }
+		const tr = e.target.closest('tbody tr');
+		slideOn(tr ? tr.querySelector('.menu-strip') : null);
+	});
+	panel.addEventListener('pointerleave', () => slideOn(null));
+
 	let fitRaf = 0;
 	new ResizeObserver(() => { cancelAnimationFrame(fitRaf); fitRaf = requestAnimationFrame(() => fitStrips(false)); }).observe(panel);
 	if (document.fonts) { document.fonts.ready.then(() => fitStrips(true)); }

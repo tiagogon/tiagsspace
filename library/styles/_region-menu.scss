@@ -626,6 +626,16 @@ html.menu-vt-close::view-transition-group(tg-menu) {
 .menu-strip__i {
   aspect-ratio: var(--ar);
 }
+// The pictures ride on a track, which slides while its row is pointed at (menu.js, slideOn())
+.menu-strip__track {
+  display: flex;
+  flex: none;
+  gap: 4px;   // GAP in menu.js
+  height: 100%;
+}
+.menu-strip.is-looped .menu-strip__track {
+  will-change: transform;
+}
 // "+N" at the strip's right end, the column's edge (Tiago, 5 Dec 2026): the pictures run under
 // it and fade into the paper over the first 3em, the number on the paper. The paper is the
 // sheet's gradient, painted against the window (fixed) as the sheet's is, so it matches

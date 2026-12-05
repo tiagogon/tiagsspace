@@ -122,6 +122,8 @@ A set whose archive teaser is a video (`video_thumbnail`) also gets `teaser.src`
 
 **Every strip ends at the column's right edge** (Tiago, 5 Dec 2026): the pictures run to it, the last one cut there, and "+N" stands at the right end over a fade into the paper (`.menu-strip__more`, the sheet's gradient painted against the window, faded in over 3em by a mask), so the strips read as one block. N counts the pictures not wholly clear of the label; a strip that shows everything has no "+N". `fitStrips()` in `menu.js` does the sums.
 
+**The row pointed at slides** (Tiago, 5 Dec 2026): with a mouse or pen over a row, its pictures travel slowly from right to left (`SLIDE_SPEED`, 18px a second), round and round like a departures board; pointing at another row stops the first where it is, and each row goes on from where it last stopped (`data-pos` on the strip, kept until the tab is drawn again). The first time, `loopStrip()` shows all the row's pictures (up to `strip_max`) and appends a copy of them without videos, so the loop has no seam; the pictures ride on `.menu-strip__track`, moved by `translateX(-pos)`. A strip with nothing hidden does not slide; none slides under reduced motion or on touch. The other rows' pictures stay whole (they no longer step back to .3).
+
 ## Map
 
 Each place's dot comes from the ACF fields lat / lng on its term. A place without coordinates has no dot.

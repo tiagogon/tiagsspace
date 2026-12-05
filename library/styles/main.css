@@ -7769,6 +7769,15 @@ html.menu-vt-close::view-transition-group(tg-menu) {
 .menu-strip__i {
   aspect-ratio: var(--ar); }
 
+.menu-strip__track {
+  display: flex;
+  flex: none;
+  gap: 4px;
+  height: 100%; }
+
+.menu-strip.is-looped .menu-strip__track {
+  will-change: transform; }
+
 .menu .menu-strip__more {
   position: absolute;
   top: 0;
