@@ -2,8 +2,8 @@
 /**
  * Menu module — the frame (printed by template-parts/header-menu.php) and its script.
  *
- * The page carries only the frame: the menu's line (an unseen copy of the site's name, then
- * the tabs, tiagsspace_menu_ways_render()) and an empty panel. The plus at the top right
+ * The page carries only the frame: the menu's line (the tabs,
+ * tiagsspace_menu_ways_render()) and an empty panel. The plus at the top right
  * (tiagsspace_menu_lines_render(), below) is in the header. The rows come from the REST route when the visitor
  * is about to open the menu (library/js/menu/menu.js), so a cached page never holds
  * stale counts and a page that is never opened costs nothing.
@@ -80,11 +80,6 @@ function tiagsspace_menu_asset_url( $path ) {
 function tiagsspace_menu_render() {
 	$words   = tiagsspace_menu_words();
 	$current = tiagsspace_menu_current();
-	// The site's name exactly as the header line writes it ("S" on phones, "Tiags' Space"
-	// above): the header's name is the menu's name while the menu opens and closes, and
-	// the two swap in one frame at the same pixel (menu.js, setOpen()).
-	$site    = tiagsspace_page_title_config( 'site' );
-	$site    = is_array( $site ) && isset( $site['label'] ) ? $site : array( 'label' => get_bloginfo( 'name' ) );
 	?>
 <div class="menu" id="site-menu" role="dialog" aria-label="<?php echo esc_attr( $words['menu'] ); ?>" inert
 	data-src="<?php echo esc_url( tiagsspace_menu_rest_url() ); ?>"
@@ -96,7 +91,6 @@ function tiagsspace_menu_render() {
 	<nav class="menu__body" aria-label="<?php echo esc_attr( $words['menu'] ); ?>">
 		<div class="menu__head">
 			<div class="menu__line">
-				<a class="menu__home" href="<?php echo esc_url( home_url( '/' ) ); ?>" tabindex="-1" aria-hidden="true"><?php echo tiagsspace_render_crumb( $site, false ); // phpcs:ignore WordPress.Security.EscapeOutput -- escaped inside ?></a>
 				<?php tiagsspace_menu_ways_render(); ?>
 			</div>
 		</div>
@@ -122,7 +116,7 @@ add_filter( 'body_class', function ( $classes ) {
 
 /**
  * The tabs: an emoji each (or a drawing; icons.php), one row at the top left of the sheet, in
- * the menu's line after the site's name (Tiago, 5 Dec 2026: the sheet comes in from the side,
+ * the menu's line (Tiago, 5 Dec 2026: the sheet comes in from the side,
  * the tabs with it; before, they slid out of the header's icons). Printed by
  * tiagsspace_menu_render(). The word of each tab stays, for screen readers. `hidden` until
  * menu.js runs.

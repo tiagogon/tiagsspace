@@ -86,29 +86,19 @@ html.menu-open:not(.menu-docked) #lower-header {
 // header line too. From xl the sheet takes half the window up to 1600, holds 800px until a third
 // catches up at 2400, then a third (Tiago, 5 Dec 2026): it never jumps and a bigger window never
 // gets a narrower sheet. 600 at 1200, 720 at 1440, 800 at 1600–2400, 853 at 2560. The line keeps
-// to what is left of it. Below xl the sheet takes the whole window and the line keeps only the
-// site's name, the tabs following it in the menu's line (.menu__home holds the name's width
-// there, unseen).
+// to what is left of it. Below xl the sheet takes the whole window and the header line goes
+// behind it (Tiago, 5 Dec 2026): the tabs never cross the site's name.
 :root {
   --menu-w: 100%;
   @include media-breakpoint-up(xl) {
     --menu-w: #{unquote("max(100vw / 3, min(50vw, 800px))")};
   }
 }
-#site-header .topbar-left .site-title,
-#site-header .topbar-left .site-title * {
-  transition: color .3s ease-out;
-}
+// Under the sheet (999) at all times there, not only while open, so it is covered on the way
+// in and on the way out too
 @include media-breakpoint-down(lg) {
-  html.menu-open #site-header .topbar-left {
-    .site-title,
-    .site-title * {
-      color: transparent;
-    }
-    .site-title > a:first-child,
-    .site-title > a:first-child * {
-      color: $white;
-    }
+  #site-header .topbar-left {
+    z-index: 998;
   }
 }
 @include media-breakpoint-up(xl) {
@@ -118,15 +108,6 @@ html.menu-open:not(.menu-docked) #lower-header {
   html.menu-open body.menu-folder #site-header .topbar-left,
   html.menu-open body.menu-name-mark #site-header .topbar-left {
     max-width: calc(100vw - var(--menu-w) - #{2 * $grid-gutter-width + $header-title-shift});
-  }
-}
-.menu__home {
-  visibility: hidden;
-  .menu.shows-name & {
-    visibility: visible;   // the header's name is not on its pixel (a phone single scrolled down, menu.js)
-  }
-  @include media-breakpoint-up(xl) {
-    display: none;
   }
 }
 
@@ -384,9 +365,8 @@ html.menu-vt-page {
 }
 
 // The menu's line at the sheet's top: the tabs, an icon each (render.php,
-// tiagsspace_menu_ways_render(); Tiago, 5 Dec 2026), on the header line's own height. Below lg,
-// where the sheet takes the whole window, they follow the header's site name (.menu__home holds
-// its width). Held at the top while the menu scrolls.
+// tiagsspace_menu_ways_render(); Tiago, 5 Dec 2026), on the header line's own height. Held at
+// the top while the menu scrolls.
 .menu__head {
   position: sticky;
   top: 0;
@@ -394,15 +374,15 @@ html.menu-vt-page {
   margin: 0 calc(var(--menu-gutter) * -1);
   @include menu-paper(0);   // held at the sheet's top
   // The top is the header line's (#site-header .topbar-left, top: $grid-gutter-width) less
-  // half of what the icons (42px) are taller than its line box (36px), so the icons and the
-  // name's copy are centred on the header's own line
+  // half of what the icons (42px) are taller than its line box (36px), so the icons are
+  // centred on the header's own line
   padding: $grid-gutter-width - 3px var(--menu-gutter) calc(42px - #{$grid-gutter-width});
 }
 .menu__line {
   display: flex;
   align-items: center;
   margin-right: 56px;   // the plus at the top right
-  min-height: map-get($cursor-sizes, folder) + 6px;   // the icons' height at every width, so the name's copy sits on the header's line
+  min-height: map-get($cursor-sizes, folder) + 6px;   // the icons' height at every width
   padding-bottom: 6px;   // room for the chosen tab's line
   overflow: auto hidden;
   scrollbar-width: none;
@@ -411,13 +391,6 @@ html.menu-vt-page {
   line-height: 1.2;
   &::-webkit-scrollbar {
     display: none;
-  }
-  // The name's copy starts where the header's name does (after the mark or the folder)
-  body.menu-folder &,
-  body.menu-name-mark & {
-    @include media-breakpoint-down(lg) {
-      padding-left: $header-title-shift;
-    }
   }
 }
 .menu-ways {
@@ -429,12 +402,7 @@ html.menu-vt-page {
   &[hidden] {
     display: none;
   }
-  .menu__home + & {
-    @include media-breakpoint-down(lg) {
-      margin-left: 4px;   // after the name: the header's gap between the mark and the name
-    }
-  }
-  // On phones the name, the six tabs and the cross share 375px: 36px steps
+  // On phones the six tabs and the cross share 375px: 36px steps
   @include media-breakpoint-down(xs) {
     --ways-w: 36px;
     --ways-icon: 32px;
@@ -871,7 +839,8 @@ $menu-more-fade: 3 * $font-size-content;   // the fade under "+N": its 3em at it
 }
 
 // ---------- Phones: a plain list, one line per row ----------
-// The name at the left, its years at the right, at $font-size-content (22): no column heads, no
+// The name at the left, its years at the right, at $font-size-content (22), under the column
+// heads; no
 // pictures (menu.js writes no strip: nothing to look at or load; Tiago, 5 Dec 2026). A long
 // name wraps, never "…"; every row is at least 44px tall, a finger's target.
 
@@ -879,13 +848,18 @@ $menu-more-fade: 3 * $font-size-content;   // the fade under "+N": its 3em at it
   .menu-table {
     display: block;
     font-size: $font-size-content;
-    thead,
     colgroup,
+    th:last-child,
     td.menu-table__im {
       display: none;
     }
+    thead,
     tbody {
       display: block;
+    }
+    th {
+      display: block;
+      padding: 0;
     }
     tr {
       display: grid;
@@ -911,13 +885,18 @@ $menu-more-fade: 3 * $font-size-content;   // the fade under "+N": its 3em at it
       text-align: right;
     }
   }
+  // Place: the column head is held under the map's line (6 + 44 + 6px)
+  .menu-mapline + .menu-table thead {
+    top: calc(var(--menu-band, 0px) + 56px);
+    background-position: 0 calc(var(--menu-band-up, 0px) - 56px);
+  }
   .menu-table--links td.menu-table__name {
     grid-column: 1 / -1;
   }
 }
 
-// Phones, Place: the map's line, held at the top on its slice of the paper, as the column heads
-// elsewhere; "Map +" brings the map, held at the bottom as on big screens
+// Phones, Place: the map's line, held at the top on its slice of the paper, above the column
+// heads; "Map +" brings the map, held at the bottom as on big screens
 .menu-mapline {
   position: sticky;
   top: var(--menu-band, 0px);

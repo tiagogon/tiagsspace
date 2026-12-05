@@ -516,11 +516,10 @@ export function createMenu(root, toggle) {
 	}
 	const childRows = (key) => Array.from(page.querySelectorAll('tr[data-parent="' + CSS.escape(key) + '"]'));
 	// The marked row may sit behind a "+" (a Log branch, a month, a kind): its parents open at
-	// once. Its own rows open too (the Log's branches, a year's months): the page shown is that
-	// row's, and they are the next step in (Tiago, 5 Dec 2026)
+	// once. Its own rows stay behind its "+": only the "+" opens rows (Tiago, 5 Dec 2026)
 	function openToMarked(tab) {
 		if (tab !== START.tab || !START.key) { return; }
-		const chain = [START.key];
+		const chain = [];
 		let tr = page.querySelector('tr[data-key="' + CSS.escape(START.key) + '"]');
 		while (tr && tr.dataset.parent) {
 			chain.unshift(tr.dataset.parent);
@@ -533,10 +532,10 @@ export function createMenu(root, toggle) {
 		});
 	}
 
-	// Medium opens with its first level open (Tiago, 5 Dec 2026): every kind of a top medium
-	// shows; deeper kinds stay behind their "+"
+	// Series opens with the Log's branches showing; every other "+" starts shut, Medium's too
+	// (Tiago, 5 Dec 2026)
 	function openDefaults(tab) {
-		if (tab !== 'medium') { return; }
+		if (tab !== 'series') { return; }
 		page.querySelectorAll('tbody tr:not([data-parent]) [data-open]').forEach((btn) => {
 			setTwist(btn, true);
 			childRows(btn.dataset.open).forEach((r) => { r.hidden = false; });
@@ -717,7 +716,7 @@ export function createMenu(root, toggle) {
 	function beginSlide(tab, dir) {
 		endSlide();
 		const old = page;
-		const held = Array.from(old.querySelectorAll('thead, .menu-map'));
+		const held = Array.from(old.querySelectorAll('.menu-mapline, thead, .menu-map'));
 		const before = held.map((el) => el.getBoundingClientRect().top);
 		const was = root.scrollTop;
 		stopVideos();
@@ -1022,18 +1021,6 @@ export function createMenu(root, toggle) {
 			inerted.push(el);
 		});
 	}
-	// Below lg the sheet takes the whole window and its tabs follow the header's own site name,
-	// whose width an unseen copy holds (.menu__home). Where the header's name is not on that
-	// pixel (a phone single scrolled down: that header scrolls away) the copy shows instead.
-	const home = root.querySelector('.menu__home');
-	function nameShown() {
-		const name = document.querySelector('#site-header .topbar-left .site-title > a:first-child');
-		if (!home || !home.offsetParent) { return; }
-		const box = (el) => { const r = document.createRange(); r.selectNodeContents(el); return r.getBoundingClientRect(); };   // the words, not the boxes
-		const a = name ? box(name) : null, b = box(home);
-		const dx = root.getBoundingClientRect().left - (html.clientWidth - root.offsetWidth);   // the sheet's slide, not yet in
-		root.classList.toggle('shows-name', !a || !a.width || Math.abs(a.top - b.top) > 1 || Math.abs(a.left - (b.left - dx)) > 1);
-	}
 	/* ---------- Docked: the page live beside the sheet (from 1200px) ---------- */
 	// From xl the sheet takes the right of the window and the page keeps working in what is
 	// left (Tiago, 5 Dec 2026): it scrolls, its links work, its grids narrow to the tablet
@@ -1180,7 +1167,7 @@ export function createMenu(root, toggle) {
 		if (open === state.open) { return; }
 		state.open = open;
 		if (open) {
-			opener = by || toggle || lines; root.scrollTop = 0; nameShown();
+			opener = by || toggle || lines; root.scrollTop = 0;
 			// The coast, so the map is drawn whole when Place is chosen (phones: behind its own line)
 			if (!phone() && !saveData()) { loadMap().catch(() => {}); }
 		}
@@ -1230,15 +1217,7 @@ export function createMenu(root, toggle) {
 		if (to.origin + to.pathname + to.search !== location.origin + location.pathname + location.search) { return; }
 		e.preventDefault();
 		window.scrollTo({ top: 0, behavior: still() ? 'auto' : 'smooth' });
-		openRowOf(a);
 	});
-	// A row with rows behind its "+" opens them when its link is followed (Tiago, 5 Dec 2026: the
-	// Log clicked shows its branches, to go further in); the next page finds them open
-	function openRowOf(a) {
-		const tr = a.closest('tr');
-		const tw = tr && tr.querySelector('[data-open][aria-expanded="false"]');
-		if (tw) { setTwist(tw, true); unfold(tr, childRows(tw.dataset.open)); saveSoon(); }
-	}
 
 	/* ---------- Across pages: the menu stays open (docked, from 1200px) ---------- */
 	// A click on one of the menu's links leaves a note for the next page (menu-restore.js reads
@@ -1279,7 +1258,6 @@ export function createMenu(root, toggle) {
 		const to = new URL(a.href, location.href);
 		if (to.origin !== location.origin || !/^https?:$/.test(to.protocol)) { return; }
 		const tr = a.closest('tr');
-		openRowOf(a);
 		try {
 			sessionStorage.setItem(NEXT, JSON.stringify(Object.assign(snapshot(), {
 				url: to.href.split('#')[0],
