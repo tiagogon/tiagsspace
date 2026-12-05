@@ -26,7 +26,7 @@ if ( ! function_exists( 'tiagsspace_render_crumbs' ) ) {
      *     @type bool         $links          false: no anchors (the hover label).
      *     @type string|false $responsive     Bootstrap breakpoint ('sm', 'md', 'lg', 'xl') from which the long
      *                                        form of a crumb shows; false prints the long form only.
-     *     @type string       $before         Text before everything, e.g. ' > Space' (the old label root).
+     *     @type string       $before         Text before everything (unused since the hover label lost its ' > Space' root, 5 Dec 2026).
      *     @type bool         $leading_sep    Start with the separator (a label appended after the header text).
      *     @type string       $separator      Between crumbs. ' / ' by default.
      *     @type string[]     $heading_attrs  Attributes for the heading element, e.g. [ 'itemprop' => 'headline' ].

@@ -352,8 +352,8 @@ Index of posts for Home and Archives
                       // Hover label: what the fixed header shows while the mouse is over this
                       // thumbnail. On an archive, showText() appends it after the page title,
                       // so it starts with the separator; on the archive of one series it is the
-                      // title alone, elsewhere the series (or Log and branch) comes first, and
-                      // taxonomy pages keep their " > Space" root. On a single work (the related
+                      // title alone, elsewhere the series (or Log and branch) comes first (the old
+                      // " > Space" root on taxonomy pages is gone, Tiago 5 Dec 2026). On a single work (the related
                       // sets) it replaces everything after "Tiags' Space / " in the header, so it
                       // uses the header's own short-form rule (sm) and no leading separator.
                       // A series' added word (4K Lento's "Mixes") shows from md on the home page
@@ -364,10 +364,9 @@ Index of posts for Home and Archives
                       $label_single = is_singular();
                       $label_omit   = is_post_type_archive() ? array( 'type', 'branch' ) : array();
                       $label_bp     = in_array( $post_type, $label_config['label_always_full'], true ) ? false : ( $label_single ? 'sm' : ( ( is_home() || is_front_page() ) ? 'md' : 'xl' ) );
-                      $label_before = ( ! $label_single && is_tax() && ! is_tax( 'log-branch' ) ) ? ' > Space' : '';
                       $post_title   = tiagsspace_render_crumbs(
                           tiagsspace_entry_crumbs( $post->ID, array( 'omit' => $label_omit ) ),
-                          array( 'links' => false, 'responsive' => $label_bp, 'before' => $label_before, 'leading_sep' => ! $label_single, 'wrap' => false )
+                          array( 'links' => false, 'responsive' => $label_bp, 'leading_sep' => ! $label_single, 'wrap' => false )
                       );
 
                       ?>
