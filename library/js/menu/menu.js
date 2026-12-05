@@ -1095,22 +1095,30 @@ export function createMenu(root, toggle) {
 		if (state.open && state.data && page) { state.restoring = Object.assign(snapshot(), { keys: false }); show(state.tab, false); }
 	});
 
-	// The pictures on screen glide from their old box to their new one while the page narrows
+	// The pictures on screen, before or after, glide from their old box to their new one while the page narrows
 	// or widens (Tiago, 5 Dec 2026): each gets a name of its own for the length of the
 	// transition, so the browser moves it instead of cross-fading the page under it. Text and
 	// year separators stay in the page's cross-fade; a horizontal strip's pictures too (named,
 	// they would escape the strip's clip). At most GLIDE_MAX, so a big window never captures
 	// hundreds of layers.
+	// Not only the ones on screen: narrowing shrinks the page, so pictures from below the window
+	// come into it (widening, from above too). One named only once on screen would fade in where
+	// it lands instead of travelling with the others, so those within a window above and two
+	// below are named before the change; the ones on screen come first, the nearest next.
 	const GLIDE = '.masonry-item:not(.year-separator), .thumbnail.item:not(.hgallery__item)';
-	const GLIDE_MAX = 80;
+	const GLIDE_MAX = 160;
 	let gliding = null;   // the pictures named for the transition running now
 	function nameInView(named) {
 		const w = window.innerWidth, h = window.innerHeight;
+		const near = [];
 		for (const el of document.querySelectorAll(GLIDE)) {
-			if (named.length >= GLIDE_MAX) { return; }
 			if (el.style.viewTransitionName || root.contains(el)) { continue; }
 			const r = el.getBoundingClientRect();
-			if (!r.width || !r.height || r.bottom <= 0 || r.top >= h || r.right <= 0 || r.left >= w) { continue; }
+			if (!r.width || !r.height || r.bottom <= -h || r.top >= 3 * h || r.right <= 0 || r.left >= w) { continue; }
+			near.push({ el, away: Math.max(0, r.top - h, -r.bottom) });   // 0: on screen
+		}
+		near.sort((x, y) => x.away - y.away);
+		for (const { el } of near.slice(0, Math.max(0, GLIDE_MAX - named.length))) {
 			el.style.viewTransitionName = 'tg-g' + named.length;
 			el.style.viewTransitionClass = 'tg-glide';
 			named.push(el);
