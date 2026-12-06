@@ -130,3 +130,40 @@ body.wp-admin.dark-mode .notice span.tg-places-notice__arrow {
 .tg-places-geo__results .button-link[aria-current]::before {
 	content: "✓ ";
 }
+
+/* ── The Places screen ──────────────────────────────────────────────── */
+
+.column-tg_geo {
+	width: 30%;
+}
+.tg-places-muted,
+body.wp-admin.dark-mode table.widefat tr td span.tg-places-muted {
+	color: var(--tgp-muted);
+}
+.tg-places-osm {
+	white-space: nowrap;
+}
+.tg-places-overview {
+	margin: 16px 0 0;
+}
+.tg-places-overview__draw {
+	aspect-ratio: 1000 / 787.4;
+	background: var(--tgp-paper);
+	border: 1px solid var(--tgp-line);
+}
+.tg-places-overview__draw svg {
+	display: block;
+	width: 100%;
+	height: 100%;
+}
+.tg-places-overview a:hover .tg-places-geo__dot,
+.tg-places-overview a:focus .tg-places-geo__dot {
+	fill: var(--wp-admin-theme-color, #2271b1);
+}
+.tg-places-overview a:hover .tg-places-geo__ring,
+.tg-places-overview a:focus .tg-places-geo__ring {
+	stroke: var(--wp-admin-theme-color, #2271b1);
+}
+.tg-places-overview figcaption {
+	margin-top: 4px;
+}

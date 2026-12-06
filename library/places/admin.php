@@ -111,7 +111,7 @@ function tiagsspace_places_edit_page_term() {
 // ----- Assets -----
 
 add_action( 'admin_enqueue_scripts', function () {
-	$box    = tiagsspace_places_edit_page_term() && tiagsspace_places_can_edit();
+	$box    = ( tiagsspace_places_edit_page_term() || tiagsspace_places_is_list_screen() ) && tiagsspace_places_can_edit();
 	$notice = (bool) tiagsspace_places_notice_ids();
 	if ( ! $box && ! $notice ) {
 		return;
@@ -187,6 +187,7 @@ add_action( 'admin_notices', function () {
  * or, from geo-admin.js, with `ajax=1` (a JSON answer, the row removed in place).
  */
 add_action( 'admin_post_tiagsspace_place_geo_answer', function () {
+	// A form post (the notice), or a nonced link (the Places screen's row actions).
 	$ajax = ! empty( $_POST['ajax'] );
 	$fail = function ( $message, $code = 400 ) use ( $ajax ) {
 		if ( $ajax ) {
@@ -194,10 +195,10 @@ add_action( 'admin_post_tiagsspace_place_geo_answer', function () {
 		}
 		wp_die( esc_html( $message ), '', array( 'response' => $code, 'back_link' => true ) );
 	};
-	if ( ! isset( $_POST['_tgnonce'] ) || ! wp_verify_nonce( sanitize_key( wp_unslash( $_POST['_tgnonce'] ) ), 'tiagsspace_place_geo_answer' ) ) {
+	if ( ! isset( $_REQUEST['_tgnonce'] ) || ! wp_verify_nonce( sanitize_key( wp_unslash( $_REQUEST['_tgnonce'] ) ), 'tiagsspace_place_geo_answer' ) ) {
 		$fail( 'This link has expired. Reload the page and try again.', 403 );
 	}
-	$answer = isset( $_POST['answer'] ) ? sanitize_key( wp_unslash( $_POST['answer'] ) ) : '';
+	$answer = isset( $_REQUEST['answer'] ) ? sanitize_key( wp_unslash( $_REQUEST['answer'] ) ) : '';
 
 	if ( 'later' === $answer ) {
 		if ( ! tiagsspace_places_can_edit() ) {
@@ -208,7 +209,7 @@ add_action( 'admin_post_tiagsspace_place_geo_answer', function () {
 			'ids'   => tiagsspace_place_geo_waiting(),
 		) );
 	} else {
-		$term_id = isset( $_POST['term'] ) ? (int) $_POST['term'] : 0;
+		$term_id = isset( $_REQUEST['term'] ) ? (int) $_REQUEST['term'] : 0;
 		if ( ! tiagsspace_is_place( $term_id ) || ! current_user_can( 'edit_term', $term_id ) ) {
 			$fail( 'You cannot edit this place.', 403 );
 		}
@@ -228,7 +229,7 @@ add_action( 'admin_post_tiagsspace_place_geo_answer', function () {
 	if ( $ajax ) {
 		wp_send_json_success( array( 'left' => count( tiagsspace_place_geo_waiting() ) ) );
 	}
-	$back = isset( $_POST['back'] ) ? esc_url_raw( wp_unslash( $_POST['back'] ) ) : '';
+	$back = isset( $_REQUEST['back'] ) ? esc_url_raw( wp_unslash( $_REQUEST['back'] ) ) : '';
 	wp_safe_redirect( $back ? $back : admin_url() );
 	exit;
 } );
@@ -285,7 +286,14 @@ add_action( TIAGSSPACE_PLACES_TAX . '_edit_form', function ( $term ) {
 		<tr>
 			<th scope="row"><?php echo esc_html( $w['lookup'] ); ?></th>
 			<td>
-				<p class="tg-places-geo__status tg-places-geo__status--<?php echo esc_attr( $status ); ?>"><?php echo esc_html( $line ); ?></p>
+				<p class="tg-places-geo__status tg-places-geo__status--<?php echo esc_attr( $status ); ?>"><?php echo esc_html( $line ); ?>
+					<?php
+					$at = 'confirmed' === $status ? $geo : $suggest;
+					if ( $at ) :
+						?>
+						<a href="<?php echo esc_url( tiagsspace_places_osm_url( $at['lat'], $at['lng'], $at['kind'] ) ); ?>" target="_blank" rel="noopener noreferrer">OpenStreetMap<span class="screen-reader-text"> (opens in a new tab)</span> ↗</a>
+					<?php endif; ?>
+					</p>
 				<?php if ( $suggest ) : ?>
 					<p><button type="button" class="button" data-use-suggestion><?php echo esc_html( $w['use'] ); ?></button></p>
 				<?php endif; ?>

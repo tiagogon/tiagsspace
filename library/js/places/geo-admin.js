@@ -9,7 +9,21 @@
  * the menu's own coast (land.json) in its own projection (projection.js, imported from
  * the versioned URL the page gives), the fields' spot as a dot, the waiting suggestion
  * as a ring, close up around the spot or the whole map.
+ *
+ * The Places screen: the overview map under the table (library/places/admin-list.php),
+ * every confirmed place a dot and every suggestion a ring, each a link to its place.
  */
+
+/* ---------- The coast, once per page ---------- */
+
+const coasts = {};
+const loadCoast = (projUrl, landUrl) => coasts[landUrl] || (coasts[landUrl] = Promise.all([
+	import(projUrl),
+	fetch(landUrl).then((r) => { if (!r.ok) { throw new Error('HTTP ' + r.status); } return r.json(); })
+]).then(([proj, land]) => {
+	const level = Object.keys(land.line).sort((x, y) => x - y)[0];
+	return { land, project: proj.projector(land), line: land.line[level] };
+}).catch((e) => { delete coasts[landUrl]; throw e; }));   // a failed load is tried again on the next draw
 
 /* ---------- The notice ---------- */
 
@@ -58,7 +72,6 @@ if (box) {
 	const draw = box.querySelector('.tg-places-geo__draw');
 	const zoomBtn = box.querySelector('[data-zoom]');
 	let whole = false;
-	let geo = null;   // { land, project, line }
 
 	const num = (el) => (el && el.value !== '' && Number.isFinite(Number(el.value)) ? Number(el.value) : null);
 	const spot = () => {
@@ -66,13 +79,7 @@ if (box) {
 		return a === null || b === null || (kind && kind.value === 'none') ? null : [a, b];
 	};
 
-	const load = () => geo || (geo = Promise.all([
-		import(box.dataset.projection),
-		fetch(box.dataset.land).then((r) => { if (!r.ok) { throw new Error('HTTP ' + r.status); } return r.json(); })
-	]).then(([proj, land]) => {
-		const level = Object.keys(land.line).sort((x, y) => x - y)[0];
-		return { land, project: proj.projector(land), line: land.line[level] };
-	}).catch((e) => { geo = null; throw e; }));   // a failed load is tried again on the next draw
+	const load = () => loadCoast(box.dataset.projection, box.dataset.land);
 
 	const render = () => {
 		const here = spot();
@@ -165,4 +172,31 @@ if (box) {
 	});
 
 	render();
+}
+
+/* ---------- The Places screen: the overview ---------- */
+
+const overview = document.getElementById('tg-places-overview');
+if (overview) {
+	const dots = JSON.parse(overview.dataset.dots || '[]');
+	const draw = overview.querySelector('.tg-places-overview__draw');
+	const esc = (t) => String(t).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+	const render = () => loadCoast(overview.dataset.projection, overview.dataset.land).then(({ land, project, line }) => {
+		const vb = land.viewBox;
+		overview.hidden = false;
+		const r = 4 * vb[2] / (draw.clientWidth || 600);   // 4 screen px
+		// Rings first, dots over them
+		const sorted = dots.slice().sort((a, b) => (b.ring ? 1 : 0) - (a.ring ? 1 : 0));
+		draw.innerHTML = '<svg viewBox="' + vb.join(' ') + '" preserveAspectRatio="xMidYMid meet">'
+			+ '<path class="tg-places-geo__coast" d="' + line + '" aria-hidden="true"/>'
+			+ sorted.map((d) => {
+				const [x, y] = project(d.lat, d.lng);
+				return '<a href="' + esc(d.edit) + '" aria-label="' + esc(d.name) + '"><title>' + esc(d.name) + '</title>'
+					+ '<circle class="' + (d.ring ? 'tg-places-geo__ring' : 'tg-places-geo__dot') + '" cx="' + x.toFixed(2) + '" cy="' + y.toFixed(2) + '" r="' + r.toFixed(2) + '"/></a>';
+			}).join('')
+			+ '</svg>';
+	}, () => { overview.hidden = true; });
+	render();
+	let t = 0;
+	window.addEventListener('resize', () => { clearTimeout(t); t = setTimeout(render, 150); });
 }

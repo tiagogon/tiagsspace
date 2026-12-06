@@ -12,6 +12,7 @@ The menu's Place map is the first reader. Others may follow: a place archive's o
 | `geo.php` | The model: the waiting state, the one state setter, the lookup job, the hooks that queue a place. |
 | `geocoder.php` | The outside lookup service (Nominatim). The only file that knows it: replacing the service means replacing this file. |
 | `admin.php` | The admin notice, the box on a place's edit page, the block editor message, their handlers. |
+| `admin-list.php` | The Places screen: views by state, the Map column, row actions, the overview map. |
 | `cli.php` | `wp tiagsspace places import \| status \| lookup`. |
 | `places-geo.json` | The 74 places of 29 Nov 2026 (Nominatim, four fixed by hand, three No dot), read by `import`. |
 | `land.json` | The coast: Natural Earth 1:10m, public domain (no credit line), built by `bin/menu-land.py`. |
@@ -78,7 +79,8 @@ Every state change goes through `tiagsspace_place_geo_set_state()`. The places t
 
    **Update saves what is in the fields: saving is confirming** (`acf/save_post`). Kind No dot keeps the decision and drops the coordinates. Empty fields queue the place again, unless an answer for this name is already waiting.
 5. **A rename** of a place still waiting looks it up again under the new name. A confirmed spot never moves on a rename.
-6. **The block editor**: after a post is saved, a note for each of its places still waiting, with a link to the place. Admin notices are not shown in the block editor.
+6. **The Places screen** (Posts → Places): views above the table, **All · On the map · To answer · Being looked up · No dot · Not looked up** (`?geo=<view>`, with counts; a view with none is left out), a **Map** column (the state in words, the suggestion's address, a link to the spot on OpenStreetMap), row actions **Confirm** (suggested) and **No dot** on places still open (nonced links to the notice's own handler), and under the table an overview map: confirmed places as dots, suggestions as rings, each a link to its place. The edit page's status line links to OpenStreetMap too.
+7. **The block editor**: after a post is saved, a note for each of its places still waiting, with a link to the place. Admin notices are not shown in the block editor.
 
 The menu's cache is cleared by its own watch on `lat`, `lng` and `geo_kind` (`library/menu/cache.php`).
 

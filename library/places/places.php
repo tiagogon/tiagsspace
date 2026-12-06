@@ -11,6 +11,7 @@
  *   geo.php           the model: spot, kind, waiting state, the lookup job, the hooks
  *   geocoder.php      the outside lookup service (Nominatim), the only file that knows it
  *   admin.php         the admin notice, the place's edit page, the block editor message
+ *   admin-list.php    the Places screen: views by state, the Map column, row actions, overview map
  *   cli.php           wp tiagsspace places import | status | lookup
  *   places-geo.json   the 74 places of 29 Nov 2026, read by `wp tiagsspace places import`
  *   land.json         the coast (Natural Earth, public domain), built by bin/menu-land.py
@@ -27,6 +28,7 @@ define( 'TIAGSSPACE_PLACES_TAX', 'places' );
 require_once __DIR__ . '/geocoder.php';
 require_once __DIR__ . '/geo.php';
 require_once __DIR__ . '/admin.php';
+require_once __DIR__ . '/admin-list.php';
 require_once __DIR__ . '/cli.php';
 
 /**
