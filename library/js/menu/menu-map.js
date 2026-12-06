@@ -9,7 +9,7 @@
  * wheel and a trackpad pinch zoom around the pointer, a plain wheel scrolls the menu (a
  * hint says how to zoom); double-click zooms in (Shift: out). Touch: two fingers move and
  * pinch, one finger scrolls the menu (with a hint), double-tap zooms in. Buttons + − Whole
- * map; keys on the focused map: arrows, + −, 0. From 1× to 24×; the line and the dots keep
+ * map; keys on the focused map: arrows, + −, 0. From 1× to 48×; the line and the dots keep
  * their size on screen; the map's edge never passes the middle of the frame.
  *
  * Two coasts (Tiago, 6 Dec 2026): the whole map draws land.json, a simple line; past FINE_FROM
@@ -19,7 +19,7 @@
  * line still reads.
  */
 
-const ZMAX = 24;   // one step more than the first 12× (Tiago, 6 Dec 2026)
+const ZMAX = 48;   // two steps more than the first 12× (Tiago, 6 Dec 2026)
 const ZSTEP = 2;
 const HIT_R = 12;   // px: the pointing area round each dot
 const FINE_FROM = 2.5;   // zoom from which the fine coast is drawn: the first step (2×) keeps the simple one

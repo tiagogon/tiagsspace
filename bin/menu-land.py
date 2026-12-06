@@ -31,8 +31,8 @@ What it does:
   is about 6.6 km), islands narrower than MIN_ISLAND left out. Area-based on purpose: Douglas-
   Peucker keeps a fjord's spike, so the coarse coast was as jagged as the fine one;
 - land-fine.json: Douglas-Peucker at FINE (0.2: at 12x one unit is 6 to 10 screen px, so 0.2
-  strays 1 to 2 px from the source, under the line's width; at 24x, the map's limit since
-  6 Dec 2026, 2 to 4 px), coarser outside the viewBox; a
+  strays 1 to 2 px from the source, under the line's width; at 48x, the map's limit since
+  6 Dec 2026, 4 to 8 px), coarser outside the viewBox; a
   closed ring smaller than the tolerance is dropped, a larger one keeps at least a triangle;
 - writes one SVG path per file, relative coordinates at 0.1 unit, rounded from the absolute
   positions so nothing drifts. Lines only, no fill.
