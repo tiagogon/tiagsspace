@@ -15,7 +15,7 @@
  */
 
 const DATA_VERSION = 7;   // library/menu/data.php, TIAGSSPACE_MENU_DATA_VERSION
-const GAP = 4;            // px between the pictures of a strip (.menu-strip's gap)
+const GAP = 2;            // px between the pictures of a strip (.menu-strip's gap)
 
 const esc = (t) => String(t == null ? '' : t).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const fmt = (s, ...a) => String(s || '').replace(/%(?:(\d)\$)?s/g, (m, n) => esc(a[n ? n - 1 : 0]));

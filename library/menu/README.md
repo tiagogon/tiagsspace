@@ -105,7 +105,7 @@ It is flushed by:
 
 ## Pictures
 
-Strips show each set's archive picture (its featured image) 56px tall. `thumbnail` (480 wide) would make one opening pull several MB. So each archive picture, and only those (about 530), gets a copy 112px tall, about 6 KB each.
+Strips show each set's archive picture (its featured image) 51px tall, 2px apart (56px and 4px until 6 Dec 2026). `thumbnail` (480 wide) would make one opening pull several MB. So each archive picture, and only those (about 530), gets a copy 112px tall, about 6 KB each.
 
 The copy is **not** in the attachment's `sizes`:
 - a size there slips into core's srcsets;

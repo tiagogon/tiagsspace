@@ -6994,7 +6994,7 @@ body #lower-header a:hover {
   --menu-rise: 4px;
   --menu-ease: ease-out;
   --menu-gutter: 12px;
-  --menu-strip-h: 56px; }
+  --menu-strip-h: 51px; }
   @media (min-width: 992px) {
     .menu {
       --menu-gutter: 16px; } }
@@ -7773,7 +7773,7 @@ html.menu-vt-page::view-transition-old(root), html.menu-vt-page::view-transition
 .menu-strip__track {
   display: flex;
   flex: none;
-  gap: 4px;
+  gap: 2px;
   height: 100%; }
 
 .menu .menu-strip__more {
