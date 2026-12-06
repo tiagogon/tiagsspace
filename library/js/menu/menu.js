@@ -1088,7 +1088,7 @@ export function createMenu(root, toggle) {
 		if (state.open && state.data && page) { state.restoring = Object.assign(snapshot(), { keys: false }); show(state.tab, false); }
 	});
 
-	// The pictures on screen, before or after, glide from their old box to their new one while the page narrows
+	// The pictures on screen (a film too), before or after, glide from their old box to their new one while the page narrows
 	// or widens (Tiago, 5 Dec 2026): each gets a name of its own for the length of the
 	// transition, so the browser moves it instead of cross-fading the page under it. Text and
 	// year separators stay in the page's cross-fade; a horizontal strip's pictures too (named,
@@ -1098,13 +1098,26 @@ export function createMenu(root, toggle) {
 	// come into it (widening, from above too). One named only once on screen would fade in where
 	// it lands instead of travelling with the others, so those within a window above and two
 	// below are named before the change; the ones on screen come first, the nearest next.
+	// What is named is the picture's own box, never the grid item around it: the item carries
+	// fixed pixels (its padding, a figure's margins, edit controls), so its proportions differ
+	// docked and undocked, and a snapshot stretched across such a box is cropped differently on
+	// every frame (Tiago, 6 Dec 2026: Strings and 4K Lento grew down first, then sideways, in
+	// Firefox). `.imgcontainer` keeps the picture's exact ratio (padding-bottom %) for images,
+	// gallery videos and archive thumbnails; a film is its `.media--film` box (16:9).
 	const GLIDE = '.masonry-item:not(.year-separator), .thumbnail.item:not(.hgallery__item)';
+	const GLIDE_FILM = '.media--film';
 	const GLIDE_MAX = 160;
 	let gliding = null;   // the pictures named for the transition running now
+	function glideTargets() {
+		const out = [];
+		for (const item of document.querySelectorAll(GLIDE)) { out.push(item.querySelector('.imgcontainer') || item); }
+		for (const film of document.querySelectorAll(GLIDE_FILM)) { out.push(film); }
+		return out;
+	}
 	function nameInView(named) {
 		const w = window.innerWidth, h = window.innerHeight;
 		const near = [];
-		for (const el of document.querySelectorAll(GLIDE)) {
+		for (const el of glideTargets()) {
 			if (el.style.viewTransitionName || root.contains(el)) { continue; }
 			const r = el.getBoundingClientRect();
 			if (!r.width || !r.height || r.bottom <= -h || r.top >= 3 * h || r.right <= 0 || r.left >= w) { continue; }

@@ -244,18 +244,26 @@ html.menu-vt {
     mix-blend-mode: normal;
   }
   // One picture before and after, only bigger or smaller: no fade between the two, the new
-  // one fills the box (a ratio a rounding pixel off never shows a seam). A picture only on
-  // one side (it leaves or comes on screen) fades. (Chrome refuses :not(:only-child) here,
-  // so the pair is the rule and :only-child the exception.)
+  // one on top (undocking keeps the old one under it, below). A picture only on one side (it
+  // leaves or comes on screen) fades. (Chrome
+  // refuses :not(:only-child) here, so the pair is the rule and :only-child the exception.)
+  // The snapshot keeps the browser's own size and place (full width, its own height): never
+  // force it to the box (height: 100%, object-fit). A picture larger than the window is
+  // captured only in part (Firefox: the window and a margin that is small on a Retina screen;
+  // Chrome: past twice the window), and only the browser knows where that part goes.
   &::view-transition-old(*.tg-glide),
   &::view-transition-new(*.tg-glide) {
-    height: 100%;
-    object-fit: cover;
     animation: none;
     mix-blend-mode: normal;
   }
   &::view-transition-old(*.tg-glide) {
     opacity: 0;
+  }
+  // Undocking, the new picture is the big one and may be captured only in part: the part a
+  // box still smaller than it leaves empty, below or above the window, shows the old one,
+  // docked and captured whole, held under it at the same size and place
+  &.menu-vt-close::view-transition-old(*.tg-glide) {
+    opacity: 1;
   }
   &::view-transition-old(*.tg-glide):only-child {
     opacity: 1;

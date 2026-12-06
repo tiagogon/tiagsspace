@@ -7448,12 +7448,12 @@ html.menu-vt::view-transition-old(tg-menu), html.menu-vt::view-transition-new(tg
   animation: none;
   mix-blend-mode: normal; }
 html.menu-vt::view-transition-old(*.tg-glide), html.menu-vt::view-transition-new(*.tg-glide) {
-  height: 100%;
-  object-fit: cover;
   animation: none;
   mix-blend-mode: normal; }
 html.menu-vt::view-transition-old(*.tg-glide) {
   opacity: 0; }
+html.menu-vt.menu-vt-close::view-transition-old(*.tg-glide) {
+  opacity: 1; }
 html.menu-vt::view-transition-old(*.tg-glide):only-child {
   opacity: 1;
   animation: menu-vt-fade-out var(--menu-move) var(--menu-move-ease) both; }
