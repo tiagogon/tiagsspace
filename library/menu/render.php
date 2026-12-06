@@ -40,7 +40,10 @@ add_action( 'wp_enqueue_scripts', function () {
 add_action( 'wp_head', function () {
 	$file = get_template_directory() . '/library/js/menu/menu-restore.js';
 	if ( is_readable( $file ) ) {
-		echo "<script>\n" . file_get_contents( $file ) . "</script>\n"; // phpcs:ignore WordPress.Security.EscapeOutput,WordPress.WP.AlternativeFunctions -- the theme's own file
+		// A page where the menu opens by itself (wide windows only, see current.php) says on which tab
+		$here = tiagsspace_menu_opens_here();
+		$here = $here ? 'window.tiagsspaceMenuHere=' . wp_json_encode( $here ) . ";\n" : '';
+		echo "<script>\n" . $here . file_get_contents( $file ) . "</script>\n"; // phpcs:ignore WordPress.Security.EscapeOutput,WordPress.WP.AlternativeFunctions -- the theme's own file
 	}
 }, 1 );
 

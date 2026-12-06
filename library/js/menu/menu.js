@@ -1130,6 +1130,7 @@ export function createMenu(root, toggle) {
 	let opener = toggle || lines;
 	function setOpen(open, quiet, tab, by) {
 		if (open === state.open) { return; }
+		if (!quiet) { shut(!open); }
 		const moves = open ? docks() : docked();
 		if (moves && !quiet && document.startViewTransition && !still() && document.visibilityState === 'visible') {
 			const at = pageAnchor();
@@ -1168,6 +1169,15 @@ export function createMenu(root, toggle) {
 		[lines, toggle].forEach((b) => {
 			if (b && b.getAnimations) { b.getAnimations({ subtree: true }).forEach((a) => { a.currentTime = at; }); }
 		});
+	}
+	// Closed by hand while docked: the archives that open with the menu (menu-restore.js) open
+	// without it for the rest of this tab's visit; opened by hand, they open with it again
+	// (Tiago, 6 Dec 2026). Per tab, never sent anywhere.
+	function shut(closed) {
+		try {
+			if (!closed) { sessionStorage.removeItem('tiagsspace-menu-shut'); }
+			else if (docked()) { sessionStorage.setItem('tiagsspace-menu-shut', '1'); }
+		} catch (e) { /* no storage: the default open simply comes back */ }
 	}
 	function applyOpen(open, quiet, tab, by, at) {
 		if (open === state.open) { return; }
@@ -1304,7 +1314,7 @@ export function createMenu(root, toggle) {
 		state.restoring = null;
 		if (m.open) { setOpenRows(m.open); }
 		fitStrips(true);
-		root.scrollTop = m.scroll || 0;
+		root.scrollTop = m.here ? markedScroll() : m.scroll || 0;   // opened by itself: the page's own row in the middle
 		if (m.keys) {
 			const tr = m.key ? page.querySelector('tr[data-key="' + CSS.escape(m.key) + '"]') : null;
 			const target = (tr && tr.querySelector('.menu-table__name a')) || tabs.find((b) => b.dataset.tab === state.tab);

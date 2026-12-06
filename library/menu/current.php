@@ -52,3 +52,24 @@ function tiagsspace_menu_current() {
 	}
 	return $at;
 }
+
+/**
+ * The tab the menu opens on by itself on this page, or '' (Tiago, 6 Dec 2026): a series'
+ * archive, a Log branch, a Place, a Medium and a year or month of publication. menu-restore.js
+ * opens it only on a window of 1600px or more, never after the visitor closed the menu by hand
+ * in that tab, and never when the page's own history entry says it was closed.
+ *
+ * @return string
+ */
+function tiagsspace_menu_opens_here() {
+	$cfg = tiagsspace_menu_config();
+	$tax = $cfg['taxonomies'];
+	$yes = is_post_type_archive( $cfg['series'] )
+		|| is_tax( array( $tax['place'], $tax['medium'], $tax['branch'] ) )
+		|| ( is_date() && get_query_var( 'year' ) );
+	if ( ! $yes ) {
+		return '';
+	}
+	$at = tiagsspace_menu_current();
+	return $at['tab'];
+}

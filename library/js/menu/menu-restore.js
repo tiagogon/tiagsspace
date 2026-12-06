@@ -32,6 +32,21 @@
 			note.keys = false;   // Back or a reload: the focus stays on the page
 			note.t = 0;          // and no transition: the page left was not the menu's
 		}
+		// A series, a Place, a Medium, a year or month of publication opens with the menu
+		// (library/menu/current.php, window.tiagsspaceMenuHere printed before this file; Tiago,
+		// 6 Dec 2026): only from 1600px, where the page beside the sheet keeps 800px; not when
+		// this page's history entry has the menu closed (a reload, Back), not once the visitor
+		// has closed it by hand in this tab (menu.js, 'tiagsspace-menu-shut'), not when the
+		// device asks to save data. It is drawn open at once, as after one of its links.
+		var opensOn = window.tiagsspaceMenuHere;
+		if ( ! note && opensOn
+			&& ! ( history.state && typeof history.state === 'object' && 'tgMenu' in history.state )
+			&& window.matchMedia( '(min-width: 1600px)' ).matches
+			&& ! sessionStorage.getItem( 'tiagsspace-menu-shut' )
+			&& ! ( navigator.connection && navigator.connection.saveData )
+			&& ! window.matchMedia( '(prefers-reduced-data: reduce)' ).matches ) {
+			note = { tab: opensOn, here: true, keys: false, t: 0 };
+		}
 		if ( ! note ) {
 			return;
 		}
