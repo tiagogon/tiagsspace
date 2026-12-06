@@ -15,7 +15,8 @@ The menu's Place map is the first reader. Others may follow: a place archive's o
 | `admin-list.php` | The Places screen: views by state, the Map column, row actions, the overview map. |
 | `cli.php` | `wp tiagsspace places import \| status \| lookup`. |
 | `places-geo.json` | The 74 places of 29 Nov 2026 (Nominatim, four fixed by hand, three No dot), read by `import`. |
-| `land.json` | The coast: Natural Earth 1:10m, public domain (no credit line), built by `bin/menu-land.py`. |
+| `land.json` | The whole map's coast, a simple line (fjords and small islands left out, 38 KB): Natural Earth 1:10m, public domain (no credit line), built by `bin/menu-land.py`. Drawn by the menu's map at 1× and the Places screen's overview. |
+| `land-fine.json` | The fine coast (195 KB), drawn once a map is zoomed: the menu's map past 2.5×, fetched the first time; the place's edit page preview. Same build. |
 | `library/js/places/projection.js` | The projection the coast is drawn in, shared by the menu's map and the edit page. |
 | `library/js/places/geo-admin.js` | The notice's buttons in place, the edit page's preview and search. |
 | `library/js/places/geo-editor.js` | The block editor message. |
@@ -29,7 +30,8 @@ The fields themselves are the ACF group "Place on the map", 5b in `library/acf-f
 tiagsspace_place_geo( $term_id )                        // [ lat, lng, kind ] or null (none confirmed, or No dot)
 tiagsspace_place_set_geo( $term_id, $lat, $lng, $kind ) // confirm a spot (kind: point / region / country)
 tiagsspace_place_set_no_dot( $term_id )                 // No dot, as a decision
-tiagsspace_places_land_url()                            // land.json, versioned
+tiagsspace_places_land_url()                            // land.json (whole map), versioned
+tiagsspace_places_land_fine_url()                       // land-fine.json (zoomed), versioned
 tiagsspace_places_projection_url()                      // projection.js, versioned
 ```
 

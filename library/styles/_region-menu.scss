@@ -57,7 +57,7 @@
   text-decoration-thickness: 1px;
   text-underline-offset: .14em;
 }
-// The row lines: drawn as two 1px backgrounds, so they can grow in
+// The row lines: drawn as two 1px backgrounds (they show at once, no growing in)
 @mixin menu-lines($top, $bottom) {
   background-size: $top 1px, $bottom 1px;
 }
@@ -353,7 +353,8 @@ html.menu-vt-page {
     outline: none;
   }
   .menu-map__dot:focus-visible .menu-map__spot {
-    stroke: none;
+    stroke: var(--tg-paper-bottom);
+    stroke-width: 4px;
   }
 }
 
@@ -565,8 +566,7 @@ html.menu-vt-page {
     background-image: linear-gradient(var(--tg-ink), var(--tg-ink)), linear-gradient(var(--tg-ink), var(--tg-ink));
     background-repeat: no-repeat;
     background-position: 0 0, 0 100%;
-    @include menu-lines(0, 0);
-    transition: background-size .25s var(--menu-ease);
+    @include menu-lines(0, 0);   // no transition: the lines show and go at once (Tiago, 6 Dec 2026)
   }
   tbody.has-focus tr.is-on {
     @include menu-lines(100%, 100%);
@@ -724,7 +724,7 @@ $menu-more-fade: 3 * $font-size-content;   // the fade under "+N": its 3em at it
     outline: none;
   }
   &:focus-visible {
-    outline: 1.5px solid var(--tg-ink);
+    outline: 1px solid var(--tg-ink);
     outline-offset: 4px;
   }
   svg {
@@ -738,7 +738,7 @@ $menu-more-fade: 3 * $font-size-content;   // the fade under "+N": its 3em at it
 .menu-map__line {
   fill: none;
   stroke: var(--tg-ink);
-  stroke-width: 1.5px;
+  stroke-width: 1px; // as the row lines and the ring of the place in focus (Tiago, 6 Dec 2026)
   stroke-linejoin: round;
   stroke-linecap: round;
   vector-effect: non-scaling-stroke;
@@ -746,16 +746,30 @@ $menu-more-fade: 3 * $font-size-content;   // the fade under "+N": its 3em at it
 .menu-map__dot {
   circle {
     fill: var(--tg-ink);
-    transition: opacity .4s var(--menu-ease);
   }
   .menu-map__hit {
     fill: transparent;
     stroke: none;
   }
+  // The place pointed at (from its row or its dot): a thin ring close round it, just outside
+  // the paper ring (Tiago, 6 Dec 2026). The page's own place has none
   .menu-map__ring {
     fill: none;
     stroke: var(--tg-ink);
-    stroke-width: 1.5px;
+    stroke-width: 1px;
+    vector-effect: non-scaling-stroke;
+    opacity: 0;
+    transition: opacity .2s var(--menu-ease);
+  }
+  &.is-on .menu-map__ring {
+    opacity: 1;
+  }
+  // A ring of paper round each dot (2px outside it, the stroke drawn under the fill), so a dot
+  // on the coast or on another dot still reads (Tiago, 6 Dec 2026)
+  .menu-map__spot {
+    stroke: var(--tg-paper-bottom);
+    stroke-width: 4px;
+    paint-order: stroke;
     vector-effect: non-scaling-stroke;
   }
   &:focus-visible {
@@ -765,25 +779,6 @@ $menu-more-fade: 3 * $font-size-content;   // the fade under "+N": its 3em at it
     stroke: var(--tg-ink);
     stroke-width: 6px;
     vector-effect: non-scaling-stroke;
-  }
-}
-.menu-map.has-focus .menu-map__dot:not(.is-on) circle {
-  opacity: .3;
-}
-.menu-map__label {
-  position: absolute;
-  font-size: $font-size-content;
-  line-height: 1.2;
-  white-space: nowrap;
-  pointer-events: none;
-  transform: translate(12px, -50%);
-  opacity: 0;
-  transition: opacity .2s var(--menu-ease);
-  &.is-left {
-    transform: translate(calc(-100% - 12px), -50%);
-  }
-  &.is-on {
-    opacity: 1;
   }
 }
 // + − Whole map: words in ink, no box, no halo (Tiago, 4 Dec 2026: no shadows)
@@ -810,7 +805,7 @@ $menu-more-fade: 3 * $font-size-content;   // the fade under "+N": its 3em at it
       display: none;
     }
     &:focus-visible {
-      outline: 1.5px solid var(--tg-ink);
+      outline: 1px solid var(--tg-ink);
       outline-offset: -4px;
     }
   }

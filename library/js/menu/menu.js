@@ -572,6 +572,7 @@ export function createMenu(root, toggle) {
 			if (!fig.isConnected || !page.contains(fig)) { return; }   // another tab was chosen meanwhile
 			state.map = mod.createMap(fig, {
 				land,
+				fineUrl: root.dataset.landFine,
 				projector: proj.projector,
 				rows: state.data.tabs.place || [],
 				words: words.map || {},
@@ -589,7 +590,7 @@ export function createMenu(root, toggle) {
 		state.tapped = undefined;
 		clearTimeout(state.centerTimer);
 	}
-	// A place pointed at, from its row or its dot: the row gets its lines, the dot its name
+	// A place pointed at, from its row or its dot: the row gets its lines (the map shows no name)
 	function placeFocus(key) {
 		const tb = page && page.querySelector('.menu-table--place tbody');
 		if (tb) {
@@ -862,8 +863,8 @@ export function createMenu(root, toggle) {
 	/* ---------- Pointing, clicking, keys inside ---------- */
 	// A row pointed at gets its two lines, and the other rows' pictures step back.
 	// Place follows the pointer's own moves (pointermove), not pointerover, so content scrolling
-	// under a still pointer never changes what is pointed at. A dot pointed at for a moment shows
-	// its name and brings its row to the middle of the space above the map.
+	// under a still pointer never changes what is pointed at. A dot pointed at for a moment
+	// brings its row to the middle of the space above the map.
 	panel.addEventListener('pointermove', (e) => {
 		if (state.tab !== 'place' || state.mapBusy) { return; }
 		const tr = e.target.closest('tbody tr');
@@ -876,6 +877,9 @@ export function createMenu(root, toggle) {
 		clearTimeout(state.centerTimer);
 		if (dot && HOVER.matches) {
 			state.centerTimer = setTimeout(() => centerRow(dot.dataset.key), 180);
+		} else if (tr && key != null && HOVER.matches) {
+			// A row pointed at for a moment glides the map to its place (menu-map.js show())
+			state.centerTimer = setTimeout(() => { if (state.map) { state.map.show(key); } }, 180);
 		}
 	});
 	panel.addEventListener('focusin', (e) => {
@@ -900,7 +904,7 @@ export function createMenu(root, toggle) {
 	});
 	panel.addEventListener('click', (e) => {
 		if (e.target.closest('.menu__retry')) { show(state.tab, false); return; }
-		// A touch screen has no pointing: the first tap on a dot shows its name and brings its row
+		// A touch screen has no pointing: the first tap on a dot gives its row its lines and brings it
 		// above the map, a second one opens it
 		const dot = e.target.closest('.menu-map__dot');
 		if (dot && NO_HOVER.matches && state.tapped !== dot.dataset.key) {

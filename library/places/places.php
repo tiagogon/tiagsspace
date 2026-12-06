@@ -14,7 +14,8 @@
  *   admin-list.php    the Places screen: views by state, the Map column, row actions, overview map
  *   cli.php           wp tiagsspace places import | status | lookup
  *   places-geo.json   the 74 places of 29 Nov 2026, read by `wp tiagsspace places import`
- *   land.json         the coast (Natural Earth, public domain), built by bin/menu-land.py
+ *   land.json         the whole map's coast, a simple line (Natural Earth, public domain)
+ *   land-fine.json    the fine coast, for a zoomed map; both built by bin/menu-land.py
  *
  * Read README.md before changing it.
  */
@@ -90,10 +91,17 @@ function tiagsspace_places_asset_url( $path ) {
 }
 
 /**
- * The coast, versioned.
+ * The coast for the whole map (a simple line), versioned.
  */
 function tiagsspace_places_land_url() {
 	return tiagsspace_places_asset_url( '/library/places/land.json' );
+}
+
+/**
+ * The fine coast, drawn once a map is zoomed, versioned.
+ */
+function tiagsspace_places_land_fine_url() {
+	return tiagsspace_places_asset_url( '/library/places/land-fine.json' );
 }
 
 /**

@@ -1,43 +1,50 @@
 #!/usr/bin/env python3
-"""Build the menu map's coastline (library/places/land.json) from Natural Earth.
+"""Build the menu map's two coasts (library/places/land.json, land-fine.json) from Natural Earth.
 
 Usage (stdlib only, no GDAL / pyshp / Pillow):
 
     python3 -I bin/menu-land.py <ne_10m_land.geojson> [<ne_10m_minor_islands.geojson>] \
-        [--out library/places/land.json] [--levels 0.7,0.2] [--all-levels]
+        [--out library/places/land.json] [--out-fine library/places/land-fine.json]
+    python3 -I bin/menu-land.py --from library/places/land-fine.json     # land.json only
 
 Source: Natural Earth 1:10m physical vectors, "Land" and "Minor islands", as GeoJSON from
 github.com/nvkelso/natural-earth-vector (geojson/ne_10m_land.geojson,
 geojson/ne_10m_minor_islands.geojson) or naturalearthdata.com. Natural Earth is in the
 public domain, so the map needs no credit line (the OpenStreetMap coast first tried on the
 menu's design page, Nov 2026, is ODbL and would). Keep the downloads out of the repo:
-only the output file is committed.
+only the output files are committed.
+
+Two coasts (Tiago, 6 Dec 2026): the whole map draws land.json, a simple line; once the map is
+zoomed it fetches land-fine.json and draws that instead. At 1x the fine coast's fjords and
+archipelagos (Norway, Stockholm, Turku, Denmark, Dalmatia) were knots of line that hid the dots.
 
 What it does:
 - projects every ring with the same Lambert azimuthal equal-area as the menu's first coast
   (lat0 50, lon0 22, R 6371 km), and keeps that file's "archive" extent exactly (viewBox,
   origin in km, scale in px per km), so the framing and the place dots are unchanged;
-- clips each ring as a line against the drawing box (CLIP: the viewBox plus the same bleed the
-  OpenStreetMap file has, since the SVG shows past its viewBox in a frame wider or taller than
-  787.4 / 1000; the finer level a smaller ZOOM_CLIP, all a 3x view can reach): only the real
-  coast is drawn, never the box's edge (a ring that leaves the box becomes open pieces; a ring
-  wholly inside stays closed, Z);
-- simplifies each piece with Douglas-Peucker at each level (tolerance in viewBox units: the
-  box is 1000 wide, so 1 unit is about 6.6 km); a closed ring smaller than the tolerance is
-  dropped, a larger one keeps at least a triangle;
-- writes the finest level only, one SVG path, relative coordinates at 0.1 unit, rounded from
-  the absolute positions so nothing drifts. Lines only, no fill. The coarser levels are still
-  worked out, because the finest takes its box and its tolerance's cap from them;
-  --all-levels writes every level (to compare them).
+- clips each ring as a line against a box: land.json against CLIP (the viewBox plus the bleed a
+  wide or tall frame shows at 1x), land-fine.json against ZOOM_CLIP (all a zoomed view reaches;
+  written into the file as "clip", and the map keeps the whole-map coast for a view that goes
+  past it): only the real coast is drawn, never the box's edge (a ring that leaves the box
+  becomes open pieces; a ring wholly inside stays closed, Z);
+- land.json: Visvalingam-Whyatt at COARSE_AREA (units squared; the box is 1000 wide, so 1 unit
+  is about 6.6 km), islands narrower than MIN_ISLAND left out. Area-based on purpose: Douglas-
+  Peucker keeps a fjord's spike, so the coarse coast was as jagged as the fine one;
+- land-fine.json: Douglas-Peucker at FINE (0.2: at 12x one unit is 6 to 10 screen px, so 0.2
+  strays 1 to 2 px from the source, under the line's width; at 24x, the map's limit since
+  6 Dec 2026, 2 to 4 px), coarser outside the viewBox; a
+  closed ring smaller than the tolerance is dropped, a larger one keeps at least a triangle;
+- writes one SVG path per file, relative coordinates at 0.1 unit, rounded from the absolute
+  positions so nothing drifts. Lines only, no fill.
 
-The map draws the finest level at every zoom ("Fine", Tiago, 3 Dec 2026; it once drew the
-coarser one and switched from 3x). 0.2 (Dec 2026): at 12x one unit is 6 to 10 screen px, so 0.2
-strays 1 to 2 px from the source, under the line's width; 0.1 (the source's own detail) cost
-90 KB more for nothing visible. Output: about 195 KB, 65 KB gzipped (with both levels, which
-the map never drew, 390 KB until 5 Dec 2026).
+--from rebuilds land.json from the fine coast already in the theme, without the downloads (how
+it was first made, 6 Dec 2026; its bleed is then ZOOM_CLIP's, not CLIP's). Sizes: land.json about
+38 KB, land-fine.json about 195 KB (65 KB gzipped).
 """
+import heapq
 import json
 import math
+import re
 import sys
 
 # The "archive" extent chosen on the menu's design page (29 Nov 2026). Never change these on
@@ -72,9 +79,10 @@ def project(lng, lat):
 # the OpenStreetMap file (x -269..1773, y -626..1711: the Atlantic islands to the Urals and Persian
 # Gulf, Svalbard to the Sahel), so a wide or tall frame shows land to its edges as before.
 CLIP = (-270.0, -627.0, 1775.0, 1712.0)
-# The finer levels are drawn from 3x zoom only, and the map's zoom keeps the view's centre within
-# (1 - 1/zoom) / 2 of the whole map from its middle: at 3x even a 4:1 frame (a wide screen, map
-# above the table) or a 1:2 one (map beside the table) sees no further than this.
+# The fine coast's box: the map's zoom keeps the view's centre within (1 - 1/zoom) / 2 of the
+# whole map from its middle, so at 3x even a 4:1 frame (a wide screen, map above the table) or a
+# 1:2 one (map beside the table) sees no further than this. Nearer 1x a view can go past it, and
+# then the map draws the whole-map coast (the file says "clip").
 ZOOM_CLIP = (-350.0, -160.0, 1350.0, 950.0)
 
 
@@ -143,6 +151,13 @@ def clip_ring(ring, box):
 # and Norway's fjords and the Arctic islands out there would otherwise triple the file.
 GROW = 50.0
 
+# The fine coast (land-fine.json, drawn once the map is zoomed): Douglas-Peucker at FINE, growing
+# to FINE_CAP outside the viewBox. The whole-map coast (land.json): Visvalingam-Whyatt at
+# COARSE_AREA units squared (1 unit is about 6.6 km), islands narrower than MIN_ISLAND units left
+# out (Tiago, 6 Dec 2026: at 1x the fine coast's fjords and archipelagos drew knots that hid dots).
+FINE, FINE_CAP = 0.2, 0.7
+COARSE_AREA, MIN_ISLAND = 2.0, 4.0
+
 
 def outside_by(p):
     vx1, vy1 = VIEWBOX[0] + VIEWBOX[2], VIEWBOX[1] + VIEWBOX[3]
@@ -188,6 +203,43 @@ def dp(pts, tol):
             stack.append((i, bi))
             stack.append((bi, j))
     return [p for p, k in zip(pts, keep) if k]
+
+
+def tri(a, b, c):
+    return abs((b[0] - a[0]) * (c[1] - a[1]) - (c[0] - a[0]) * (b[1] - a[1])) / 2
+
+
+def vw(pts, area, closed=False):
+    """Visvalingam-Whyatt: drop the point with the smallest triangle until every triangle is at
+    least `area` (viewBox units squared). Unlike Douglas-Peucker it drops narrow spikes, so a
+    fjord or a sound goes and the coast reads as one line at the whole map's scale."""
+    n = len(pts)
+    if n < (4 if closed else 3):
+        return pts[:]
+    prev, nxt = [i - 1 for i in range(n)], [i + 1 for i in range(n)]
+    if closed:
+        prev[0], nxt[n - 1] = n - 1, 0
+    ends = range(n) if closed else range(1, n - 1)
+    alive, A, heap = [True] * n, [0.0] * n, []
+    for i in ends:
+        A[i] = tri(pts[prev[i]], pts[i], pts[nxt[i]])
+        heapq.heappush(heap, (A[i], i))
+    left, floor = n, 3 if closed else 2
+    while heap and left > floor:
+        a, i = heapq.heappop(heap)
+        if not alive[i] or a != A[i]:
+            continue
+        if a >= area:
+            break
+        alive[i] = False
+        left -= 1
+        p, q = prev[i], nxt[i]
+        nxt[p], prev[q] = q, p
+        for j in (p, q):
+            if alive[j] and (closed or 0 < j < n - 1):
+                A[j] = max(tri(pts[prev[j]], pts[j], pts[nxt[j]]), a)   # never below one removed
+                heapq.heappush(heap, (A[j], j))
+    return [p for p, k in zip(pts, alive) if k]
 
 
 def far_index(pts, a):
@@ -242,6 +294,25 @@ def path(pieces):
     return ''.join(out)
 
 
+NUM = re.compile(r'-?(?:\d+\.?\d*|\.\d+)')
+
+
+def pieces_of_land(data):
+    """The pieces of a coast file this script wrote (its finest level), back in viewBox units:
+    ('closed' | 'open', points). Lets the whole coast be built again without the downloads."""
+    d = data['line'][min(data['line'], key=float)]
+    for sub in d.split('M')[1:]:
+        closed = sub.rstrip().endswith('z')
+        head, _, tail = sub.rstrip('z ').partition('l')
+        x, y = (float(n) for n in NUM.findall(head))
+        pts = [(x, y)]
+        nums = [float(n) for n in NUM.findall(tail)]
+        for dx, dy in zip(nums[::2], nums[1::2]):
+            x, y = x + dx, y + dy
+            pts.append((x, y))
+        yield ('closed' if closed else 'open', pts)
+
+
 def rings_of(geojson_path):
     with open(geojson_path, encoding='utf-8') as f:
         data = json.load(f)
@@ -253,22 +324,79 @@ def rings_of(geojson_path):
                 yield ring
 
 
+def coarse_of(pieces):
+    """The whole-map coast: Visvalingam-Whyatt at COARSE_AREA, islands under MIN_ISLAND dropped."""
+    out = []
+    for kind, pts in pieces:
+        if kind == 'closed':
+            xs, ys = [p[0] for p in pts], [p[1] for p in pts]
+            if max(max(xs) - min(xs), max(ys) - min(ys)) < MIN_ISLAND:
+                continue
+            r = vw(pts, COARSE_AREA, True)
+            if len(r) >= 3:
+                out.append((True, r))
+        else:
+            out.append((False, vw(pts, COARSE_AREA)))
+    return out
+
+
+def fine_of(pieces):
+    """The zoomed coast: Douglas-Peucker at FINE, coarser outside the viewBox (tolerance())."""
+    tol = tolerance(FINE, FINE_CAP)
+    out = []
+    for kind, pts in pieces:
+        if kind == 'closed':
+            s = simplify_closed(pts, tol)
+            if s:
+                out.append((True, s))
+        else:
+            out.append((False, dp(pts, tol)))
+    return out
+
+
+def write(path_out, level, simp, clip=None):
+    d = path(simp)
+    out = {
+        'source': SOURCE,
+        'license': LICENSE,
+        'projection': PROJECTION,
+        'viewBox': VIEWBOX,
+        'origin': ORIGIN,
+        'scale': SCALE,
+        'line': {level: d},
+    }
+    if clip:
+        out['clip'] = list(clip)
+    with open(path_out, 'w', encoding='utf-8') as f:
+        json.dump(out, f, separators=(',', ':'))
+        f.write('\n')
+    print('%s: %d pieces, %d points, %.0f KB' % (
+        path_out, len(simp), sum(len(p) for _, p in simp), len(d) / 1024), file=sys.stderr)
+
+
 def main(argv):
-    out_path, levels, inputs, every = 'library/places/land.json', [0.7, 0.2], [], False
+    out_path, fine_path, inputs, src_fine = 'library/places/land.json', 'library/places/land-fine.json', [], None
     it = iter(argv)
     for a in it:
-        if a == '--all-levels':
-            every = True
-        elif a == '--out':
+        if a == '--out':
             out_path = next(it)
-        elif a == '--levels':
-            levels = [float(x) for x in next(it).split(',')]
+        elif a == '--out-fine':
+            fine_path = next(it)
+        elif a == '--from':
+            src_fine = next(it)
         elif a.startswith('-'):
             sys.exit(__doc__)
         else:
             inputs.append(a)
-    if not inputs:
+    if not inputs and not src_fine:
         sys.exit(__doc__)
+
+    if src_fine:
+        # Only the whole-map coast is made again, from the fine coast already in the theme
+        with open(src_fine, encoding='utf-8') as f:
+            pieces = list(pieces_of_land(json.load(f)))
+        write(out_path, 'vw%g' % COARSE_AREA, coarse_of(pieces))
+        return
 
     rings = []
     for src in inputs:
@@ -278,41 +406,14 @@ def main(argv):
                    * math.cos((lng - PROJECTION['lon0']) * RAD) < -0.34 for lng, lat in ring):
                 continue
             rings.append([project(lng, lat) for lng, lat in ring])
+    print('%d rings read' % len(rings), file=sys.stderr)
 
-    line = {}
-    for level in levels:
-        tol = tolerance(level, max(levels))
-        box = CLIP if level == max(levels) else ZOOM_CLIP
-        pieces = [pc for ring in rings for pc in clip_ring(ring, box)]
-        simp = []
-        for kind, pts in pieces:
-            if kind == 'closed':
-                s = simplify_closed(pts, tol)
-                if s:
-                    simp.append((True, s))
-            else:
-                simp.append((False, dp(pts, tol)))
-        key = ('%g' % level)
-        line[key] = path(simp)
-        print('level %s: %d pieces, %d points, %.0f KB' % (
-            key, len(simp), sum(len(p) for _, p in simp), len(line[key]) / 1024), file=sys.stderr)
-    if not every:
-        finest = '%g' % min(levels)
-        line = {finest: line[finest]}
-
-    out = {
-        'source': SOURCE,
-        'license': LICENSE,
-        'projection': PROJECTION,
-        'viewBox': VIEWBOX,
-        'origin': ORIGIN,
-        'scale': SCALE,
-        'line': line,
-    }
-    with open(out_path, 'w', encoding='utf-8') as f:
-        json.dump(out, f, separators=(',', ':'))
-        f.write('\n')
-    print('%d rings read, %s written' % (len(rings), out_path), file=sys.stderr)
+    # The whole map can show the bleed (a wide or tall frame at 1x); the fine coast only what a
+    # zoomed view can reach
+    write(out_path, 'vw%g' % COARSE_AREA,
+          coarse_of([pc for ring in rings for pc in clip_ring(ring, CLIP)]))
+    write(fine_path, '%g' % FINE,
+          fine_of([pc for ring in rings for pc in clip_ring(ring, ZOOM_CLIP)]), ZOOM_CLIP)
 
 
 if __name__ == '__main__':

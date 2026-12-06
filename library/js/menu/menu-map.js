@@ -9,13 +9,24 @@
  * wheel and a trackpad pinch zoom around the pointer, a plain wheel scrolls the menu (a
  * hint says how to zoom); double-click zooms in (Shift: out). Touch: two fingers move and
  * pinch, one finger scrolls the menu (with a hint), double-tap zooms in. Buttons + − Whole
- * map; keys on the focused map: arrows, + −, 0. From 1× to 12×; the line and the dots keep
+ * map; keys on the focused map: arrows, + −, 0. From 1× to 24×; the line and the dots keep
  * their size on screen; the map's edge never passes the middle of the frame.
+ *
+ * Two coasts (Tiago, 6 Dec 2026): the whole map draws land.json, a simple line; past FINE_FROM
+ * the fine coast (land-fine.json, fetched the first time) takes its place, as long as the view
+ * stays inside the box it was cut to ("clip"). A row pointed at glides the map to its place, at
+ * the first zoom step at least (show()). Each dot has a ring of paper round it, so a dot on a
+ * line still reads.
  */
 
-const ZMAX = 12;
+const ZMAX = 24;   // one step more than the first 12× (Tiago, 6 Dec 2026)
 const ZSTEP = 2;
 const HIT_R = 12;   // px: the pointing area round each dot
+const FINE_FROM = 2.5;   // zoom from which the fine coast is drawn: the first step (2×) keeps the simple one
+const STEP_MS = 400;     // a zoom step (buttons, keys, double click)
+const GLIDE_MS = 700;    // to a row's place
+// Ease in and out, so a step or a glide starts and lands softly
+const ease = (p) => (p < 0.5 ? 4 * p * p * p : 1 - Math.pow(-2 * p + 2, 3) / 2);
 
 const esc = (t) => String(t == null ? '' : t).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const fmt = (s, ...a) => String(s || '').replace(/%(?:(\d)\$)?s/g, (m, n) => esc(a[n ? n - 1 : 0]));
@@ -27,16 +38,16 @@ const dotR = (n) => (n >= 21 ? 8 : n >= 4 ? 5.5 : 4);
  * Draw the map into `fig` (an empty .menu-map).
  *
  * @param {HTMLElement} fig
- * @param {object} o  land (land.json), projector (projection.js's), rows (the Place rows), words (words.map), marked (the
+ * @param {object} o  land (land.json), fineUrl (land-fine.json), projector (projection.js's), rows (the Place rows), words (words.map), marked (the
  *                    page's place key), still() (reduced motion), onBusy(on) (a drag or a
  *                    pinch is under way: the menu leaves pointing alone)
- * @return {{ nearest(x, y): Element|null, focus(key): void, destroy(): void }}
+ * @return {{ nearest(x, y): Element|null, focus(key): void, show(key): void, destroy(): void }}
  */
 export function createMap(fig, o) {
 	const W = o.words || {};
 	const land = o.land;
-	// The finest level ("Fine", Tiago, 3 Dec 2026): the smallest tolerance in the file
-	const level = Object.keys(land.line).sort((a, b) => a - b)[0];
+	const coarse = Object.values(land.line)[0];
+	let fine = null, fineClip = null, fineReq = null;
 	const project = o.projector(land);
 	const vb = land.viewBox;
 
@@ -44,20 +55,20 @@ export function createMap(fig, o) {
 		.sort((a, b) => b.count - a.count)   // big dots under small ones
 		.map((r) => {
 			const [x, y] = project(r.lat, r.lng).map((n) => n.toFixed(1));
+			// The page's own place is said to screen readers only: no ring on the map (Tiago, 6 Dec 2026)
 			const here = o.marked && String(r.key) === String(o.marked);
 			const at = ' cx="' + x + '" cy="' + y + '"';
 			return '<a href="' + esc(r.url) + '" class="menu-map__dot menu-to-archive" data-key="' + esc(r.key) + '" data-name="' + esc(r.name) + '" data-n="' + r.count + '"'
 				+ ' aria-label="' + fmt(W.dot, r.name, r.count) + '"' + (here ? ' aria-current="page"' : '') + '>'
 				+ '<circle class="menu-map__hit"' + at + ' data-r="' + Math.max(HIT_R, dotR(r.count) + 4) + '"/>'
-				+ (here ? '<circle class="menu-map__ring"' + at + ' data-r="' + (dotR(r.count) + 5) + '"/>' : '')
+				+ '<circle class="menu-map__ring"' + at + ' data-r="' + (dotR(r.count) + 3.5) + '"/>'
 				+ '<circle class="menu-map__spot"' + at + ' data-r="' + dotR(r.count) + '"/></a>';
 		}).join('');
 
 	fig.innerHTML = '<div class="menu-map__draw" tabindex="0" aria-label="' + esc(W.label) + '">'
 		+ '<svg viewBox="' + vb.join(' ') + '" preserveAspectRatio="xMidYMid meet" role="group" aria-label="' + esc(W.places) + '">'
-		+ '<path class="menu-map__line" d="' + land.line[level] + '"/>'
+		+ '<path class="menu-map__line" d="' + coarse + '"/>'
 		+ '<g class="menu-map__dots">' + dots + '</g></svg>'
-		+ '<div class="menu-map__label" aria-hidden="true"></div>'
 		+ '<div class="menu-map__ctl"><button type="button" data-z="in" aria-label="' + esc(W.zoomIn) + '">+</button>'
 		+ '<button type="button" data-z="out" aria-label="' + esc(W.zoomOut) + '">−</button>'
 		+ '<button type="button" data-z="whole" hidden>' + esc(W.whole) + '</button></div>'
@@ -66,10 +77,10 @@ export function createMap(fig, o) {
 
 	const draw = fig.querySelector('.menu-map__draw');
 	const svg = draw.querySelector('svg');
-	const label = draw.querySelector('.menu-map__label');
 	const whole = draw.querySelector('[data-z="whole"]');
 	const hint = draw.querySelector('.menu-map__hint');
-	let focused = null;
+	const line = svg.querySelector('.menu-map__line');
+	let focused = null, drawn = coarse;
 
 	// Dots keep their size in screen pixels whatever the drawing's scale
 	function sizeDots() {
@@ -77,7 +88,7 @@ export function createMap(fig, o) {
 		const k = Math.min(box.width / v.width, box.height / v.height) || 1;
 		svg.querySelectorAll('circle[data-r]').forEach((c) => c.setAttribute('r', (+c.dataset.r / k).toFixed(2)));
 	}
-	const ro = new ResizeObserver(() => { sizeDots(); if (focused) { focus(focused); } });
+	const ro = new ResizeObserver(() => { coast(); sizeDots(); if (focused) { focus(focused); } });
 	ro.observe(fig);
 
 	// Where pointing areas overlap, the dot nearest the pointer wins, not the one drawn on top
@@ -91,22 +102,13 @@ export function createMap(fig, o) {
 		return best;
 	}
 
-	// A place pointed at, from its row or its dot: its dot comes forward with its name and
-	// count, every other dot steps back
+	// A place pointed at, from its row or its dot: its dot gets .is-on, which shows its thin ring
+	// (Tiago, 6 Dec 2026). No name or count on the map and no dot steps back
 	function focus(key) {
 		focused = key == null ? null : String(key);
 		const dot = focused ? draw.querySelector('.menu-map__dot[data-key="' + CSS.escape(focused) + '"]') : null;
-		fig.classList.toggle('has-focus', !!dot);
 		draw.querySelectorAll('.menu-map__dot.is-on').forEach((d) => { if (d !== dot) { d.classList.remove('is-on'); } });
-		if (!dot) { label.classList.remove('is-on'); return; }
-		dot.classList.add('is-on');
-		const fr = draw.getBoundingClientRect(), dr = dot.querySelector('.menu-map__spot').getBoundingClientRect();
-		const x = dr.left + dr.width / 2 - fr.left, y = dr.top + dr.height / 2 - fr.top;
-		label.textContent = dot.dataset.name + '  ' + dot.dataset.n;
-		label.style.left = x + 'px';
-		label.style.top = y + 'px';
-		label.classList.toggle('is-left', x > fr.width * 0.7);
-		label.classList.add('is-on');
+		if (dot) { dot.classList.add('is-on'); }
 	}
 
 	// A real click on a dot goes to the dot nearest the pointer
@@ -129,22 +131,46 @@ export function createMap(fig, o) {
 		const cy = Math.min(B.y + B.h * (1 + f) / 2, Math.max(B.y + B.h * (1 - f) / 2, v.y + v.h / 2));
 		return { x: cx - w / 2, y: cy - h / 2, w, h };
 	}
+	// The coast for the view: the fine one when zoomed past FINE_FROM and the frame shows
+	// nothing outside the box it was cut to; asked for the first time it is needed
+	function coast() {
+		let want = coarse;
+		if (zoomOf(V) > FINE_FROM) {
+			if (fine) {
+				const r = draw.getBoundingClientRect(), k = Math.min(r.width / V.w, r.height / V.h) || 1;
+				const w = r.width / k, h = r.height / k, x = V.x + V.w / 2 - w / 2, y = V.y + V.h / 2 - h / 2;
+				if (!fineClip || (x >= fineClip[0] && y >= fineClip[1] && x + w <= fineClip[2] && y + h <= fineClip[3])) { want = fine; }
+			} else if (!fineReq && o.fineUrl) {
+				fineReq = fetch(o.fineUrl).then((r) => { if (!r.ok) { throw new Error('HTTP ' + r.status); } return r.json(); })
+					.then((f) => { fine = Object.values(f.line)[0]; fineClip = f.clip || null; if (svg.isConnected) { coast(); } })
+					.catch(() => { fineReq = null; });   // tried again at the next zoom
+			}
+		}
+		if (want !== drawn) { line.setAttribute('d', want); drawn = want; }
+	}
 	function write() {
 		raf = 0;
 		svg.setAttribute('viewBox', [V.x, V.y, V.w, V.h].map((n) => n.toFixed(3)).join(' '));
 		whole.hidden = zoomOf(V) < 1.01;
+		coast();
 		sizeDots();
 		if (focused) { focus(focused); }
 	}
-	function set(v, animate) {
+	function set(v, animate, ms) {
 		const to = clamp(v);
 		cancelAnimationFrame(anim);
 		G = to;   // where the view is going: steps in a row (a held arrow key) add up from here
 		if (!animate || o.still()) { V = to; if (!raf) { raf = requestAnimationFrame(write); } return; }
-		const from = V, t0 = performance.now();
+		const from = V, t0 = performance.now(), len = ms || STEP_MS;
+		// Zoom moves by ratio, not by width, so it feels even all the way (a straight line in
+		// width rushes the last part of a zoom in)
+		const lw = Math.log(to.w / from.w);
 		const step = (t) => {
-			const p = Math.min(1, (t - t0) / 250), e = 1 - Math.pow(1 - p, 3);
-			V = { x: from.x + (to.x - from.x) * e, y: from.y + (to.y - from.y) * e, w: from.w + (to.w - from.w) * e, h: from.h + (to.h - from.h) * e };
+			const p = Math.min(1, (t - t0) / len), e = ease(p);
+			const w = from.w * Math.exp(lw * e), h = w * B.h / B.w;
+			const cx = from.x + from.w / 2 + (to.x + to.w / 2 - from.x - from.w / 2) * e;
+			const cy = from.y + from.h / 2 + (to.y + to.h / 2 - from.y - from.h / 2) * e;
+			V = { x: cx - w / 2, y: cy - h / 2, w, h };
 			write();
 			if (p < 1) { anim = requestAnimationFrame(step); }
 		};
@@ -308,11 +334,22 @@ export function createMap(fig, o) {
 		else if (e.key === '0') { e.preventDefault(); set(B, true); }
 	});
 
+	// A row pointed at: the map glides to its place, at the first zoom step at least (a deeper
+	// zoom is kept), unless a drag or a pinch is under way
+	function show(key) {
+		const dot = key == null ? null : draw.querySelector('.menu-map__dot[data-key="' + CSS.escape(String(key)) + '"] .menu-map__spot');
+		if (!dot || drag || touch) { return; }
+		const x = +dot.getAttribute('cx'), y = +dot.getAttribute('cy');
+		const w = Math.min(G.w, B.w / ZSTEP), h = w * B.h / B.w;
+		set({ x: x - w / 2, y: y - h / 2, w, h }, true, GLIDE_MS);
+	}
+
 	sizeDots();
 
 	return {
 		nearest,
 		focus,
+		show,
 		destroy() { ro.disconnect(); cancelAnimationFrame(anim); cancelAnimationFrame(raf); clearTimeout(hintT); }
 	};
 }

@@ -7523,7 +7523,8 @@ html.menu-vt-page::view-transition-old(root), html.menu-vt-page::view-transition
 .menu[data-input="pointer"] :focus-visible {
   outline: none; }
 .menu[data-input="pointer"] .menu-map__dot:focus-visible .menu-map__spot {
-  stroke: none; }
+  stroke: var(--tg-paper-bottom);
+  stroke-width: 4px; }
 
 .menu__body {
   display: block;
@@ -7709,8 +7710,7 @@ html.menu-vt-page::view-transition-old(root), html.menu-vt-page::view-transition
     background-image: linear-gradient(var(--tg-ink), var(--tg-ink)), linear-gradient(var(--tg-ink), var(--tg-ink));
     background-repeat: no-repeat;
     background-position: 0 0, 0 100%;
-    background-size: 0 1px, 0 1px;
-    transition: background-size 0.25s var(--menu-ease); }
+    background-size: 0 1px, 0 1px; }
   .menu-table tbody.has-focus tr.is-on {
     background-size: 100% 1px, 100% 1px; }
   .menu-table tbody.has-focus tr.is-on:first-child {
@@ -7828,7 +7828,7 @@ html.menu-vt-page::view-transition-old(root), html.menu-vt-page::view-transition
   .menu-map__draw:focus {
     outline: none; }
   .menu-map__draw:focus-visible {
-    outline: 1.5px solid var(--tg-ink);
+    outline: 1px solid var(--tg-ink);
     outline-offset: 4px; }
   .menu-map__draw svg {
     position: absolute;
@@ -7840,21 +7840,29 @@ html.menu-vt-page::view-transition-old(root), html.menu-vt-page::view-transition
 .menu-map__line {
   fill: none;
   stroke: var(--tg-ink);
-  stroke-width: 1.5px;
+  stroke-width: 1px;
   stroke-linejoin: round;
   stroke-linecap: round;
   vector-effect: non-scaling-stroke; }
 
 .menu-map__dot circle {
-  fill: var(--tg-ink);
-  transition: opacity 0.4s var(--menu-ease); }
+  fill: var(--tg-ink); }
 .menu-map__dot .menu-map__hit {
   fill: transparent;
   stroke: none; }
 .menu-map__dot .menu-map__ring {
   fill: none;
   stroke: var(--tg-ink);
-  stroke-width: 1.5px;
+  stroke-width: 1px;
+  vector-effect: non-scaling-stroke;
+  opacity: 0;
+  transition: opacity 0.2s var(--menu-ease); }
+.menu-map__dot.is-on .menu-map__ring {
+  opacity: 1; }
+.menu-map__dot .menu-map__spot {
+  stroke: var(--tg-paper-bottom);
+  stroke-width: 4px;
+  paint-order: stroke;
   vector-effect: non-scaling-stroke; }
 .menu-map__dot:focus-visible {
   outline: none; }
@@ -7862,23 +7870,6 @@ html.menu-vt-page::view-transition-old(root), html.menu-vt-page::view-transition
   stroke: var(--tg-ink);
   stroke-width: 6px;
   vector-effect: non-scaling-stroke; }
-
-.menu-map.has-focus .menu-map__dot:not(.is-on) circle {
-  opacity: .3; }
-
-.menu-map__label {
-  position: absolute;
-  font-size: 22px;
-  line-height: 1.2;
-  white-space: nowrap;
-  pointer-events: none;
-  transform: translate(12px, -50%);
-  opacity: 0;
-  transition: opacity 0.2s var(--menu-ease); }
-  .menu-map__label.is-left {
-    transform: translate(calc(-100% - 12px), -50%); }
-  .menu-map__label.is-on {
-    opacity: 1; }
 
 .menu-map__ctl {
   position: absolute;
@@ -7899,7 +7890,7 @@ html.menu-vt-page::view-transition-old(root), html.menu-vt-page::view-transition
     .menu-map__ctl button[hidden] {
       display: none; }
     .menu-map__ctl button:focus-visible {
-      outline: 1.5px solid var(--tg-ink);
+      outline: 1px solid var(--tg-ink);
       outline-offset: -4px; }
 
 .menu-map__hint {

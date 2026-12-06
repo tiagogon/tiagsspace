@@ -276,7 +276,7 @@ add_action( TIAGSSPACE_PLACES_TAX . '_edit_form', function ( $term ) {
 	data-term="<?php echo $id; ?>"
 	data-ajax="<?php echo esc_url( admin_url( 'admin-ajax.php' ) ); ?>"
 	data-nonce="<?php echo esc_attr( wp_create_nonce( 'tiagsspace_place_geo_search' ) ); ?>"
-	data-land="<?php echo esc_url( tiagsspace_places_land_url() ); ?>"
+	data-land="<?php echo esc_url( tiagsspace_places_land_fine_url() ); ?>"
 	data-projection="<?php echo esc_url( tiagsspace_places_projection_url() ); ?>"
 	data-fields="<?php echo esc_attr( wp_json_encode( tiagsspace_place_geo_fields() ) ); ?>"
 	data-suggest="<?php echo esc_attr( wp_json_encode( $suggest ) ); ?>"
